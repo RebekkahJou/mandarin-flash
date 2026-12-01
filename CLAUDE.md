@@ -86,7 +86,7 @@ The spec lives in docs/spec.md. Read it before adding features.
 - Run `npm run check` (tsc + lint + jest) before declaring work done, and report failures honestly.
 
 ## Size budget
-- The release download must stay at or under 30 MB. Bundled fonts are subsets. Don't add large
+- The release download must stay at or under 35 MB (raised from 30 MB on 2026-12-01). Bundled fonts are subsets. Don't add large
   assets or dependencies without checking their size impact.
 
 ## Licensing

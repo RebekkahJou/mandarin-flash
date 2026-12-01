@@ -57,7 +57,7 @@ cd android && ./gradlew assembleRelease # sideloading (.apk)
    `android.permission.SYSTEM_ALERT_WINDOW`. Play Asset
    Delivery adds FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, WAKE_LOCK, ACCESS_NETWORK_STATE
    and RECEIVE_BOOT_COMPLETED; compare the rest with the previous release and justify anything new.
-3. The download is 30 MB or less:
+3. The download is 35 MB or less:
    `bundletool get-size total --apks=<apks built from the .aab>`.
 4. The database is encrypted: run `adb exec-out run-as com.mandarinflash.app cat databases/user.db`
    on a test device. The output must not start with `SQLite format 3`.

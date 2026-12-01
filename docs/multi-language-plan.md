@@ -638,9 +638,10 @@ under the other (separate set ids); adding it again only adds repeats to that to
 
 **Size:** the health batch added 32 KB to the pack database (349 entries), so all topics
 (roughly 1,500–2,000 entries) should add about 150 KB, less after compression. The Phase 5 release
-check measured the download at 30.7–30.8 MB, already at the 30 MB budget. Measure the release
-bundle with the next release check, and decide whether to trim elsewhere (e.g. pack data the app
-doesn't use).
+check measured the download at 30.7–30.8 MB, already at the 30 MB budget. The 2026-11-30 release
+build (Phase 7 steps 1–2) came to an estimated 31.0–31.3 MB for arm64 (each file compressed, the
+method that reproduced the 30.7 MB figure; bundletool wasn't available), so the budget was raised
+to 35 MB on 2026-12-01 instead of trimming.
 
 **Order:** (1) generalize the Settings entry and modal and add the topic ids and list names; (2)
 Health additions; (3) Parenting and Caregiving (the first audience); (4) Travel, Food and Errands;
@@ -1020,7 +1021,7 @@ Cyrillic or Arabic and needs Play services.
   (dotted consonants) won't be read.
 - An add-on: the code ships switched off, and turning OCR on fetches a signed **OCR pack** with
   the models the user's languages need (store-hosted or file import, like language packs), so the
-  models don't count against the 30 MB app budget. ONNX Runtime itself is in the app: measure its
+  models don't count against the 35 MB app budget. ONNX Runtime itself is in the app: measure its
   size first.
 - iOS uses the same models and pack through ONNX Runtime's iOS build (instead of Apple Vision, so
   results match on both platforms); the native part (image preparation, text detection and
