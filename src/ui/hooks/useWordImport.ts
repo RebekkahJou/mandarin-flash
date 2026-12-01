@@ -3,7 +3,7 @@ import type { Word } from '../../domain/word';
 import type { WordList } from '../../domain/wordList';
 import { haveSameMeanings } from '../../domain/wordList';
 import type { ListImportPlan, ParsedCsv } from '../../services/csvImport';
-import { describeImportPlans, planCsvImport } from '../../services/csvImport';
+import { describeImportPlans, describeSavedImport, planCsvImport } from '../../services/csvImport';
 import type { DictionaryEntry } from '../../services/dictionaryLookup';
 import { partsOfSpeechOf } from '../../services/dictionaryLookup';
 import { useAppServices } from '../AppServicesContext';
@@ -20,6 +20,12 @@ export interface WordImportWording {
   confirmLabel: string;
   /** Title of the message when none of the words is new to the lists, e.g. "Nothing to import". */
   nothingNewTitle: string;
+  /** Title of the message once the words are saved, e.g. "Words imported". */
+  doneTitle: string;
+  /** How the saved summary counts them, e.g. "imported" in "Verbs: 8 words imported." */
+  savedVerb: string;
+  /** A line after the saved summary, e.g. what to do next; none if absent. */
+  doneNote?: string;
 }
 
 /** Each list is planned separately, so a word is looked up once instead of once per list. */
@@ -108,6 +114,9 @@ export function useWordImport() {
     const savedWords: Word[] = [];
     for (const listPlan of listPlans) savedWords.push(...(await saveListPlan(listPlan)));
     await characterSplit.offerForBulkAdd(await addedNouns(savedWords, lookUp));
+    const savedSummary = describeSavedImport(listPlans, wording.savedVerb);
+    const doneMessage = wording.doneNote ? `${savedSummary}\n\n${wording.doneNote}` : savedSummary;
+    showMessage(wording.doneTitle, doneMessage);
     return true;
   };
 

@@ -3,8 +3,7 @@ import { MAX_SEARCHED_TEXT_LENGTH } from './textWordFinder';
 import { formatWordCount } from './wordCount';
 
 export const ALREADY_ADDED_NOTE = 'Already added';
-export const FOUND_WORDS_ADDED_MESSAGE =
-  'The words are in your lists. Paste more text to find more.';
+export const FOUND_WORDS_ADDED_MESSAGE = 'Paste more text to find more.';
 
 export function foundWordsSummary(search: TextWordSearch): string {
   if (search.words.length === 0) return 'No dictionary words found in this text.';

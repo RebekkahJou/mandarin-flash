@@ -208,6 +208,20 @@ function describeListPlan({ listName, plan }: ListImportPlan): string {
   return `${summary}\n  Not a usual fit for ${listName}: ${mismatches}`;
 }
 
+/** What each list gained once the words are saved, e.g. "Verbs: 8 words imported." */
+export function describeSavedImport(
+  listPlans: readonly ListImportPlan[],
+  savedVerb: string,
+): string {
+  return listPlans
+    .filter(({ plan }) => plan.wordsToAdd.length > 0)
+    .map(
+      ({ listName, plan }) =>
+        `${listName}: ${formatWordCount(plan.wordsToAdd.length)} ${savedVerb}.`,
+    )
+    .join('\n');
+}
+
 /** One summary for an import into one or more lists, shown before anything is saved. */
 export function describeImportPlans(listPlans: readonly ListImportPlan[]): string {
   const lines = listPlans.map(describeListPlan);

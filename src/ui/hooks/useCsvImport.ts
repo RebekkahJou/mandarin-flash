@@ -15,6 +15,8 @@ const CSV_IMPORT_WORDING: WordImportWording = {
   confirmTitle: 'Import words?',
   confirmLabel: 'Import',
   nothingNewTitle: 'Nothing to import',
+  doneTitle: 'Words imported',
+  savedVerb: 'imported',
 };
 
 /** Picks a CSV file, shows what would be imported into the target lists, then saves it. */

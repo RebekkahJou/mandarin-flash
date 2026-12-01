@@ -16,6 +16,9 @@ const FOUND_WORDS_WORDING: WordImportWording = {
   confirmTitle: 'Add words?',
   confirmLabel: 'Add',
   nothingNewTitle: 'Nothing to add',
+  doneTitle: 'Words added',
+  savedVerb: 'added',
+  doneNote: FOUND_WORDS_ADDED_MESSAGE,
 };
 
 function toCheckableWords(search: TextWordSearch | null): CheckableWord[] {
@@ -94,9 +97,7 @@ export function useFindWordsInText(lists: readonly WordList[]) {
     setIsBusy(true);
     try {
       const rows = foundWordsToImportRows(checkedEntries, Date.now());
-      if (!(await importWords(rows, targetLists, FOUND_WORDS_WORDING))) return;
-      changeText('');
-      showMessage('Words added', FOUND_WORDS_ADDED_MESSAGE);
+      if (await importWords(rows, targetLists, FOUND_WORDS_WORDING)) changeText('');
     } finally {
       setIsBusy(false);
     }

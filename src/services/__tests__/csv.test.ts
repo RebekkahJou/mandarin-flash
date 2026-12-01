@@ -7,6 +7,7 @@ import {
   CsvTooLargeError,
   MAX_CSV_BYTES,
   describeImportPlans,
+  describeSavedImport,
   parseWordCsv,
   planCsvImport,
 } from '../csvImport';
@@ -136,6 +137,23 @@ describe('describeImportPlans', () => {
       'Focus Vocabulary: 0 words to add, 1 already there (skipped).',
       '2 not found and had no meaning: 學生, 㐀',
       'Rows without Chinese characters (skipped): 2',
+    ]);
+  });
+});
+
+describe('describeSavedImport', () => {
+  it('says what each list gained, leaving out lists that gained nothing', async () => {
+    const parsed = parseWordCsv('character\n軟體\n學生', mandarin);
+    const generalPlan = await planCsvImport(parsed, generalList, new Set(), lookUp, RELIABLE);
+    const focusPlan = await planCsvImport(parsed, generalList, new Set(['軟體']), lookUp, RELIABLE);
+    const listPlans = [
+      { listName: 'General Vocabulary', plan: generalPlan },
+      { listName: 'Focus Vocabulary', plan: focusPlan },
+      { listName: 'Verbs', plan: generalPlan },
+    ];
+    expect(describeSavedImport(listPlans, 'imported').split('\n')).toEqual([
+      'General Vocabulary: 1 word imported.',
+      'Verbs: 1 word imported.',
     ]);
   });
 });
