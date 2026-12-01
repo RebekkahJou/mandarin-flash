@@ -7,6 +7,7 @@ import type { SqlDatabase } from '../../data/sqlDatabase';
 import { PartOfSpeech } from '../../domain/partOfSpeech';
 import type { DictionaryForm } from '../dictionaryLookup';
 import { createDictionaryLookup, mergeSameReadings, partsOfSpeechOf } from '../dictionaryLookup';
+import { taiwanUsageMeaningsLast } from '../taiwanUsageMeanings';
 
 const TRADITIONAL_TAIWAN: DictionaryForm = {
   readsVariants: false,
@@ -140,6 +141,30 @@ describe('dictionaryLookup in Simplified with mainland readings', () => {
     const lookup = await createLookup(SIMPLIFIED_MAINLAND);
     const sentences = await lookup.findExampleSentences({ headword: '软件', variant: '軟件' });
     expect(sentences).toEqual([{ text: '我们用軟件。', english: 'We use software.' }]);
+  });
+
+  it('orders meanings the way the language prefers', async () => {
+    const database = createInMemoryDatabase();
+    await writeTestPack(database);
+    const taxi = [
+      '出租車',
+      '出租车',
+      'chu1 zu1 che1',
+      '',
+      '[["(Tw) rental car",1],["taxi",1]]',
+      -1,
+    ];
+    await database.run(INSERT_PACK_ENTRY_SQL, taxi);
+    const mainlandFirst: DictionaryForm = {
+      ...SIMPLIFIED_MAINLAND,
+      orderMeanings: taiwanUsageMeaningsLast,
+    };
+    const simplified = createDictionaryLookup(database, mainlandFirst, RELIABLE);
+    const traditional = createDictionaryLookup(database, TRADITIONAL_TAIWAN, RELIABLE);
+    const [simplifiedTaxi] = await simplified.lookUp('出租车');
+    const [traditionalTaxi] = await traditional.lookUp('出租車');
+    expect(simplifiedTaxi.definitionCandidates[0].text).toBe('taxi');
+    expect(traditionalTaxi.definitionCandidates[0].text).toBe('(Tw) rental car');
   });
 });
 

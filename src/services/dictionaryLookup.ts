@@ -40,6 +40,8 @@ export interface DictionaryForm {
   convertSentence: (text: string) => string;
   /** Makes a pack meaning readable, e.g. its references to other words; unchanged if absent. */
   formatMeaning?: (meaning: string) => string;
+  /** Puts a word's meanings in the order this language prefers; pack order if absent. */
+  orderMeanings?: (candidates: DefinitionCandidate[]) => DefinitionCandidate[];
 }
 
 const unchangedMeaning = (meaning: string) => meaning;
@@ -127,10 +129,11 @@ function definitionCandidatesFrom(
 /** The variant columns are empty when they match the headword's. */
 function toDictionaryEntry(row: PackEntryRow, form: DictionaryForm): DictionaryEntry {
   const hasVariant = row.variant !== '';
-  const definitionCandidates = definitionCandidatesFrom(
+  const packCandidates = definitionCandidatesFrom(
     row.glosses,
     form.formatMeaning ?? unchangedMeaning,
   );
+  const definitionCandidates = form.orderMeanings?.(packCandidates) ?? packCandidates;
   if (!form.readsVariants) {
     return {
       headword: row.headword,
