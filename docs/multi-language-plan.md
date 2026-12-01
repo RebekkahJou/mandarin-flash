@@ -1077,6 +1077,15 @@ until its redirect resets the stack, so the hook now waits for that redirect. Ch
 fix with the app running and closed. A share that arrives while the welcome screen is open
 stacks a second welcome screen (Back shows the first); harmless, left as is.
 
+**Fresh-install checks (2026-11-30 and 2026-12-01).** Debug build, Traditional: first run, share
+during first run (opens Find words in text once the profile exists), adding found words and a
+CSV import all passed. Release build (`RELEASE_BUILD=1`), Simplified: no INTERNET permission,
+starts without Metro, share during first run, Find words in text and a CSV import (Traditional
+rows converted to Simplified) passed. Found and fixed: Simplified showed Taiwan-only meanings
+first (出租车 "(Tw) rental car"; 841 words), now after the mainland ones; CSV imports ended
+without a message, now "Verbs: 8 words imported." Not checkable on a release build: the
+database-encryption check needs `run-as`, which release builds refuse.
+
 Languages that write words with spaces (Phase 8) will split text on spaces and punctuation
 instead of longest match; the language definition says which.
 
