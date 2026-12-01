@@ -7,6 +7,7 @@ import type { SqlDatabase } from '../../data/sqlDatabase';
 import { PartOfSpeech } from '../../domain/partOfSpeech';
 import type { DictionaryForm } from '../dictionaryLookup';
 import { createDictionaryLookup, mergeSameReadings, partsOfSpeechOf } from '../dictionaryLookup';
+import { taiwanUsageMeaningsLast } from '../taiwanUsageMeanings';
 
 const TRADITIONAL_TAIWAN: DictionaryForm = {
   readsVariants: false,
@@ -140,6 +141,30 @@ describe('dictionaryLookup in Simplified with mainland readings', () => {
     const lookup = await createLookup(SIMPLIFIED_MAINLAND);
     const sentences = await lookup.findExampleSentences({ headword: '软件', variant: '軟件' });
     expect(sentences).toEqual([{ text: '我们用軟件。', english: 'We use software.' }]);
+  });
+
+  it('orders meanings the way the language prefers', async () => {
+    const database = createInMemoryDatabase();
+    await writeTestPack(database);
+    const taxi = [
+      '出租車',
+      '出租车',
+      'chu1 zu1 che1',
+      '',
+      '[["(Tw) rental car",1],["taxi",1]]',
+      -1,
+    ];
+    await database.run(INSERT_PACK_ENTRY_SQL, taxi);
+    const mainlandFirst: DictionaryForm = {
+      ...SIMPLIFIED_MAINLAND,
+      orderMeanings: taiwanUsageMeaningsLast,
+    };
+    const simplified = createDictionaryLookup(database, mainlandFirst, RELIABLE);
+    const traditional = createDictionaryLookup(database, TRADITIONAL_TAIWAN, RELIABLE);
+    const [simplifiedTaxi] = await simplified.lookUp('出租车');
+    const [traditionalTaxi] = await traditional.lookUp('出租車');
+    expect(simplifiedTaxi.definitionCandidates[0].text).toBe('taxi');
+    expect(traditionalTaxi.definitionCandidates[0].text).toBe('(Tw) rental car');
   });
 });
 
@@ -293,5 +318,25 @@ describe('dictionaryLookup radical positions', () => {
     await database.exec('DROP TABLE characters');
     const lookup = createDictionaryLookup(database, TRADITIONAL_TAIWAN, RELIABLE);
     expect((await lookup.radicalPositions()).size).toBe(0);
+  });
+});
+
+describe('findKnownWords', () => {
+  it('finds Traditional headwords', async () => {
+    const lookup = await createLookup(TRADITIONAL_TAIWAN);
+    const known = await lookup.findKnownWords(['軟體', '软体', '行', '走路']);
+    expect([...known].sort()).toEqual(['行', '軟體'].sort());
+  });
+
+  it('finds Simplified forms, and headwords that have no Simplified form', async () => {
+    const lookup = await createLookup(SIMPLIFIED_MAINLAND);
+    const known = await lookup.findKnownWords(['软体', '軟體', '行', '垃圾']);
+    expect([...known].sort()).toEqual(['垃圾', '行', '软体'].sort());
+  });
+
+  it('checks more candidates than fit in one query', async () => {
+    const lookup = await createLookup(TRADITIONAL_TAIWAN);
+    const fillers = Array.from({ length: 1000 }, (_, index) => `x${index}`);
+    expect([...(await lookup.findKnownWords([...fillers, '行']))]).toEqual(['行']);
   });
 });
