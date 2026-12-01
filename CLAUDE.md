@@ -25,7 +25,8 @@ The spec lives in docs/spec.md. Read it before adding features.
   packs pass the same signature check as pack files.
 - All user data lives in the encrypted SQLite DB (SQLCipher). Never write user data to plain files,
   AsyncStorage or logs. The DB key lives only in expo-secure-store.
-- Data leaves the device only through an explicit user action (CSV export through the share sheet).
+- Data leaves the app only through an explicit user action: CSV export through the share sheet, or
+  saved to a file the user places with Android's "Save as" screen (e.g. Downloads).
 - Treat imported files as untrusted: validate them, enforce size limits, never eval. Escape formula
   cells on export.
 - Every new dependency must be justified. Reject any that phone home or request extra permissions.
