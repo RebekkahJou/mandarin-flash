@@ -5,12 +5,11 @@ import { isNewWordsList } from '../../domain/newWordsList';
 import { PartOfSpeechWordList } from '../../domain/partOfSpeechWordList';
 import type { WordList, WordListEntry } from '../../domain/wordList';
 import { definitionsForEntry, definitionsOverrideFor } from '../../domain/wordList';
-import { buildWordListCsv, csvFileNameForList } from '../../services/csvExport';
 import { findPartOfSpeechMismatches } from '../../services/partOfSpeechCheck';
 import { WordSortPlace } from '../../services/wordSorting';
 import { useAppServices } from '../AppServicesContext';
 import { confirm } from '../confirm';
-import { shareCsvFile } from '../csvFiles';
+import { useCsvExport } from './useCsvExport';
 import { CsvImportResult, useCsvImport } from './useCsvImport';
 import { useWordSorting } from './useWordSorting';
 
@@ -19,8 +18,9 @@ import { useWordSorting } from './useWordSorting';
  * meanings and CSV import/export.
  */
 export function useWordListDetail(wordListId: number) {
-  const { languageBundle, wordListRepository, dictionaryLookup } = useAppServices();
+  const { wordListRepository, dictionaryLookup } = useAppServices();
   const importCsvIntoLists = useCsvImport();
+  const exportListCsv = useCsvExport();
   const [list, setList] = useState<WordList | null>(null);
   const [mismatchedWordIds, setMismatchedWordIds] = useState<ReadonlySet<number>>(new Set());
 
@@ -85,7 +85,7 @@ export function useWordListDetail(wordListId: number) {
 
   const exportCsv = async () => {
     if (!list) return;
-    await shareCsvFile(csvFileNameForList(list.name), buildWordListCsv(list.words, languageBundle));
+    await exportListCsv(list);
   };
 
   const importCsv = async () => {

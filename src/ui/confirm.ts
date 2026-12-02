@@ -22,6 +22,30 @@ export function confirm(
   });
 }
 
+export interface ChoiceOption<Value> {
+  label: string;
+  value: Value;
+}
+
+/** Asks the user to pick one option (Android shows at most two next to Cancel); null if none. */
+export function choose<Value>(
+  title: string,
+  message: string,
+  options: readonly ChoiceOption<Value>[],
+): Promise<Value | null> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      title,
+      message,
+      [
+        { text: 'Cancel', style: 'cancel', onPress: () => resolve(null) },
+        ...options.map((option) => ({ text: option.label, onPress: () => resolve(option.value) })),
+      ],
+      { cancelable: true, onDismiss: () => resolve(null) },
+    );
+  });
+}
+
 export function showMessage(title: string, message: string): void {
   Alert.alert(title, message);
 }
