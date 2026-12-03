@@ -7,8 +7,10 @@ download and the Play Console declaration wait for the account (docs/RELEASE.md)
 2026-11-22; see "Practice and word list improvements"). **Phase 6 challenges built** (2026-11-24,
 phone-checked; see "Games (Phase 6)"). **Phase 7b built** (2026-11-24, phone-checked; see "All
 words sorting"). **Phase 7 (OCR) in progress:** PaddleOCR was chosen over ML Kit (2026-11-24),
-running on ncnn (2026-12-03; ONNX Runtime was dropped for its telemetry). Steps 1 (Find words in text) and 2 (sharing text into the app on Android) are
-built and phone-checked; step 3 waits for the user's test photos. See "Photo text recognition (Phase 7)".
+running on ncnn (2026-12-03; ONNX Runtime was dropped for its telemetry). Steps 1 (Find words
+in text) and 2 (sharing text into the app on Android) are built and phone-checked, step 3
+(measuring) is done, and step 4 (the add-on) is in progress on branch `ocr-measure`. See "Photo
+text recognition (Phase 7)".
 Update this file as work lands or decisions change.
 
 Phase 5 decisions (2026-11-16):
@@ -1112,8 +1114,23 @@ photo scaled to 544×960 (59 ms at 960×960; 47 ms with 2 threads); recognition 
 to 320 px wide, 26 ms at 640 and 40 ms at 1280. A sign photo with about 10 lines takes roughly a
 quarter of a second of model time, plus decoding and resizing the photo. The first run of each
 model is 2–4 times slower (warm-up). Next: the native module (C++ shared with iOS) so the app can
-run it. The photos stay local
-(`assets/testPhotosOCRChineseCharacters/`, git-ignored) and are deleted before release.
+run it. The photos stay local (`assets/testPhotosOCRChineseCharacters/`, git-ignored) and are
+deleted before release.
+
+**Step 4 decisions (2026-12-03).** Read text goes into Find words in text's text box (low-confidence
+lines dropped), where the user edits it before searching; a screen for tapping lines on the photo
+comes later. The OCR pack comes from Google Play (on-demand asset pack) and from a pack file, like
+language packs. Slices: (1) `modules/ocr-engine`, C++ detection and recognition on ncnn with a thin
+Kotlin wrapper, ncnn downloaded at build time from a pinned release and checked by SHA-256; (2) the
+signed OCR pack and `scripts/build-ocr-pack.ts`; (3) Settings → Add-ons switch; (4) photo picker
+and camera through system intents (no permission); (5) phone check and a release size check.
+
+**Step 4 progress (2026-12-03).** Slices 1 and 2 are done. On the Pixel 8 Pro the module read the
+5 test photos in 0.2–0.7 s each, photo decoding included; clear signs read almost perfectly. The
+library is built for 16 KB memory pages (`ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES`), which Play
+requires. The model sometimes gives a Simplified character on a Traditional sign (喷 for 噴, 资
+for 資), so slice 4 converts read text to Traditional for Traditional profiles. Most misreads score
+under 0.5 confidence. The signed OCR pack is 10.2 MB.
 
 Languages that write words with spaces (Phase 8) will split text on spaces and punctuation
 instead of longest match; the language definition says which.

@@ -1,0 +1,69 @@
+import java.security.MessageDigest
+
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.mandarinflash'
+version = '1.0.0'
+
+expoModule {
+  v2 true
+}
+
+// ncnn (Tencent, BSD-3) runs the OCR models. Its Android release is downloaded once at build time
+// and checked against this SHA-256 before use, so a changed or damaged file stops the build. The
+// app itself never goes online.
+def ncnnVersion = '20261020'
+def ncnnSha256 = '62a9edb493ceb42a5c9cbf2d3a79b3f44bff06c625134ffb64d183dcc42c25fc'
+def ncnnUrl = "https://github.com/Tencent/ncnn/releases/download/${ncnnVersion}/ncnn-${ncnnVersion}-android.zip"
+def ncnnDownloadDir = layout.buildDirectory.dir("ncnn-download").get().asFile
+def ncnnRoot = new File(ncnnDownloadDir, "ncnn-${ncnnVersion}-android")
+
+def sha256Of = { File file ->
+  def digest = MessageDigest.getInstance('SHA-256')
+  file.eachByte(1 << 16) { bytes, count -> digest.update(bytes, 0, count) }
+  digest.digest().encodeHex().toString()
+}
+
+def downloadNcnn = tasks.register('downloadNcnn') {
+  outputs.dir ncnnRoot
+  doLast {
+    def zip = new File(ncnnDownloadDir, "ncnn-${ncnnVersion}-android.zip")
+    if (!zip.exists() || sha256Of(zip) != ncnnSha256) {
+      ncnnDownloadDir.mkdirs()
+      new URL(ncnnUrl).withInputStream { input -> zip.withOutputStream { it << input } }
+    }
+    def actualSha256 = sha256Of(zip)
+    if (actualSha256 != ncnnSha256) {
+      zip.delete()
+      throw new GradleException("ncnn download has SHA-256 ${actualSha256}, expected ${ncnnSha256}")
+    }
+    project.copy {
+      from zipTree(zip)
+      into ncnnDownloadDir
+    }
+  }
+}
+
+android {
+  namespace "expo.modules.ocrengine"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+    consumerProguardFiles 'proguard-rules.pro'
+    externalNativeBuild {
+      cmake {
+        arguments "-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DNCNN_ROOT=${ncnnRoot.absolutePath.replace('\\', '/')}"
+      }
+    }
+  }
+  externalNativeBuild {
+    cmake {
+      path "src/main/cpp/CMakeLists.txt"
+    }
+  }
+}
+
+tasks.named('preBuild') { dependsOn downloadNcnn }
