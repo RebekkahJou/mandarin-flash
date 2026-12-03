@@ -1104,7 +1104,15 @@ photos of Hsinchu and Zhubei signs read the main sign text well (濕巾, 康是�
 通學步道優化); misses were small, distant or decorative text. The model sometimes gives a
 Simplified form on a Traditional sign (喷, 国, 监); Find words in text already converts Simplified
 to Taiwan Traditional, so these still match. Lines under about 0.5 confidence were mostly noise
-and can be dropped. Next: phone speed, with ncnn in a native module. The photos stay local
+and can be dropped.
+
+Phone speed (2026-12-03, Pixel 8 Pro, 4 threads, a command-line ncnn benchmark run over adb in
+/data/local/tmp, removed afterwards): loading each model 20–70 ms; detection 37 ms for a portrait
+photo scaled to 544×960 (59 ms at 960×960; 47 ms with 2 threads); recognition 15 ms per line up
+to 320 px wide, 26 ms at 640 and 40 ms at 1280. A sign photo with about 10 lines takes roughly a
+quarter of a second of model time, plus decoding and resizing the photo. The first run of each
+model is 2–4 times slower (warm-up). Next: the native module (C++ shared with iOS) so the app can
+run it. The photos stay local
 (`assets/testPhotosOCRChineseCharacters/`, git-ignored) and are deleted before release.
 
 Languages that write words with spaces (Phase 8) will split text on spaces and punctuation
