@@ -12,7 +12,3 @@ export interface ReviewEvent {
   answer: ReviewAnswer;
   answeredAtMs: number;
 }
-
-export function isReviewAnswer(value: string): value is ReviewAnswer {
-  return (Object.values(ReviewAnswer) as string[]).includes(value);
-}

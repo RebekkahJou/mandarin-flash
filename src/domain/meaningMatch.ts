@@ -38,10 +38,6 @@ export function parseMeaningMatchRoundCount(text: string | undefined): MeaningMa
   );
 }
 
-export function canPlayMeaningMatch(sharedWordCount: number): boolean {
-  return sharedWordCount >= MEANING_MATCH_OPTION_COUNT;
-}
-
 export function meaningMatchTurnCount(roundCount: number): number {
   return roundCount * 2;
 }

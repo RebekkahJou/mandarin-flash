@@ -3,7 +3,6 @@ import {
   MEANING_MATCH_OPTION_COUNT,
   MEANING_MATCH_PICK_LIST_SIZE,
   addMeaningMatchAnswer,
-  canPlayMeaningMatch,
   meaningMatchOptions,
   meaningMatchPickList,
   meaningMatchTurn,
@@ -73,11 +72,6 @@ describe('scores', () => {
 
   it('ties on equal scores', () => {
     expect(winnerByScore(3, 3, false)).toBe(GameWinner.Tie);
-  });
-
-  it('needs at least 4 shared words', () => {
-    expect(canPlayMeaningMatch(3)).toBe(false);
-    expect(canPlayMeaningMatch(4)).toBe(true);
   });
 });
 

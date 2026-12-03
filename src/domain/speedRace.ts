@@ -77,10 +77,6 @@ export function parseSpeedRaceOptions(texts: SpeedRaceOptionTexts): SpeedRaceOpt
   };
 }
 
-export function canPlaySpeedRace(sharedWordCount: number): boolean {
-  return sharedWordCount >= MINIMUM_SHARED_WORDS_FOR_SPEED_RACE;
-}
-
 /**
  * The shared words for each round: random, no word twice in a round, and no word again in a later
  * round until every shared word has had a turn.

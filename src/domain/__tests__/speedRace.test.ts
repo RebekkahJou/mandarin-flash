@@ -2,7 +2,6 @@ import { GameWinner } from '../gamePlayers';
 import type { SharedWordPair } from '../sharedWords';
 import {
   SpeedRaceCardFront,
-  canPlaySpeedRace,
   parseSpeedRaceOptions,
   planSpeedRaceRounds,
   speedRaceOutcome,
@@ -66,13 +65,6 @@ describe('speedRaceOutcome', () => {
       secondPlayerTotalMs: 105_000,
       winner: GameWinner.First,
     });
-  });
-});
-
-describe('canPlaySpeedRace', () => {
-  it('needs at least 10 shared words', () => {
-    expect(canPlaySpeedRace(9)).toBe(false);
-    expect(canPlaySpeedRace(10)).toBe(true);
   });
 });
 

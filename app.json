@@ -33,7 +33,8 @@
       "expo-asset",
       "./plugins/withOpenedFileActivity.ts",
       "./plugins/withSharedTextActivity.ts",
-      "./plugins/withPlayAssetPacks.ts"
+      "./plugins/withPlayAssetPacks.ts",
+      "./plugins/withoutGifAndWebpSupport.ts"
     ]
   }
 }

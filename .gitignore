@@ -43,3 +43,9 @@ yarn-error.*
 # Build output of local Expo modules
 modules/*/android/build/
 modules/*/android/.cxx/
+
+# Local OCR test photos (may contain location data; delete before release)
+assets/testPhotosOCRChineseCharacters/
+
+# Android Studio project files
+.idea/
