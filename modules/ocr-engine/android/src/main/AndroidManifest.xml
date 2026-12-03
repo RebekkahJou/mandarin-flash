@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Lets the camera app write the photo the user takes into this app's cache; nothing else. -->
+    <provider
+      android:name="expo.modules.ocrengine.OcrPhotoFileProvider"
+      android:authorities="${applicationId}.ocrengine.photos"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/ocr_photo_paths" />
+    </provider>
+  </application>
+</manifest>

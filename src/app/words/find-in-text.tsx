@@ -1,6 +1,7 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { listsForAddingWords } from '../../domain/newWordsList';
+import { PhotoSource } from '../../services/photoTextReader';
 import { MAX_SEARCHED_TEXT_LENGTH } from '../../services/textWordFinder';
 import {
   addFoundWordsButtonLabel,
@@ -12,11 +13,14 @@ import { ListPickerModal } from '../../ui/components/ListPickerModal';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
 import { useFindWordsInText } from '../../ui/hooks/useFindWordsInText';
+import { usePhotoTextReader } from '../../ui/hooks/usePhotoTextReader';
 import { useWordLists } from '../../ui/hooks/useWordLists';
 import { colors, fontSizes, radii, spacing } from '../../ui/theme';
 
 const INTRO =
   'Paste or type text, such as a menu, a sign or a message, to see the dictionary words in it.';
+const INTRO_WITH_PHOTOS =
+  'Paste or type text, such as a menu, a sign or a message, or read it from a photo, to see the dictionary words in it. Check text read from a photo before finding words.';
 const TEXT_INPUT_LINES = 4;
 const TEXT_INPUT_MIN_HEIGHT = 120;
 
@@ -25,6 +29,27 @@ export default function FindInTextScreen() {
   const { lists } = useWordLists();
   const addableLists = listsForAddingWords(lists);
   const finder = useFindWordsInText(addableLists);
+  const photoReader = usePhotoTextReader(finder.changeText);
+  const intro = photoReader.canRead ? INTRO_WITH_PHOTOS : INTRO;
+  const photoButtons = photoReader.canRead ? (
+    <View style={styles.buttonRow}>
+      <PrimaryButton
+        label="Choose a photo"
+        onPress={() => void photoReader.readFrom(PhotoSource.Library)}
+        isDisabled={photoReader.isReading}
+        isOutlined
+      />
+      <PrimaryButton
+        label="Take a photo"
+        onPress={() => void photoReader.readFrom(PhotoSource.Camera)}
+        isDisabled={photoReader.isReading}
+        isOutlined
+      />
+    </View>
+  ) : null;
+  const readingNote = photoReader.isReading ? (
+    <Text style={styles.hint}>Reading the photo…</Text>
+  ) : null;
   const isFindDisabled = finder.isBusy || finder.text.trim().length === 0;
   const isAddDisabled = finder.isBusy || finder.checkedCount === 0;
   const addLabel = addFoundWordsButtonLabel(finder.checkedCount);
@@ -56,7 +81,9 @@ export default function FindInTextScreen() {
 
   return (
     <ScreenContainer isScrollable>
-      <Text style={styles.hint}>{INTRO}</Text>
+      <Text style={styles.hint}>{intro}</Text>
+      {photoButtons}
+      {readingNote}
       <TextInput
         value={finder.text}
         onChangeText={finder.changeText}

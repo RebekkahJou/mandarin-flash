@@ -13,6 +13,12 @@ export interface NativeRecognizedLine {
 declare class OcrEngineNativeModule extends NativeModule {
   /** Reads the text in a photo with the models in modelDirectory (the installed OCR pack). */
   recognizeText(imageUri: string, modelDirectory: string): Promise<NativeRecognizedLine[]>;
+  /** Opens the system photo picker; resolves with the photo's URI, or null if the user backs out. */
+  pickPhoto(): Promise<string | null>;
+  /** Opens the camera app; resolves with the taken photo's URI, or null if the user backs out. */
+  takePhoto(): Promise<string | null>;
+  /** Deletes the photo takePhoto saved in the app's cache. */
+  deleteTakenPhoto(): Promise<void>;
 }
 
 export const OcrEngine = requireOptionalNativeModule<OcrEngineNativeModule>('OcrEngine');

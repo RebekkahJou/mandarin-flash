@@ -1131,6 +1131,10 @@ library is built for 16 KB memory pages (`ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES`),
 requires. The model sometimes gives a Simplified character on a Traditional sign (喷 for 噴, 资
 for 資), so slice 4 converts read text to Traditional for Traditional profiles. Most misreads score
 under 0.5 confidence. The signed OCR pack is 10.2 MB.
+Slices 3 and 4 are built and phone-checked: the Settings → Add-ons switch installs the pack from
+a file, and Find words in text's "Choose a photo" (system photo picker) and "Take a photo" (the
+camera app, through a FileProvider in the app's cache) need no permission. A taken photo is
+deleted once read. Next: slice 5 (release size and permissions check).
 
 Languages that write words with spaces (Phase 8) will split text on spaces and punctuation
 instead of longest match; the language definition says which.
