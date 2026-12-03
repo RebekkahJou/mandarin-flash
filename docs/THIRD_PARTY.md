@@ -16,6 +16,17 @@ Mandarin pack that is `scripts/lib/mandarinPack.ts`.
 | opencc-js | Conversion between Simplified and Traditional characters | MIT + Apache 2.0 (dictionaries) | https://github.com/nk2028/opencc-js |
 | @noble/ed25519 | Verifying language pack signatures (pure JavaScript, no network use) | MIT | https://github.com/paulmillr/noble-ed25519 |
 | Play Asset Delivery (`com.google.android.play:asset-delivery` 2.3.0, Android only) | Asking the Play Store app to download language packs (`modules/play-asset-delivery`). Brings in androidx.work (Apache 2.0) and Google Play services basement and tasks (Android SDK terms) | Play Core Software Development Kit Terms of Service | https://developer.android.com/guide/playcore |
+| ncnn (release 20261020, Android only) | Running the photo text models on the phone (`modules/ocr-engine`, linked into `libocrengine.so`; downloaded at build time and checked by SHA-256) | BSD 3-Clause | https://github.com/Tencent/ncnn |
+| PaddleOCR PP-OCRv5 mobile models | Text detection and recognition, and the recognizer's character list, converted to ncnn (the OCR pack, `dist/store-packs/ocr-chinese-v1.mfpack`; not in the app download) | Apache 2.0 | https://github.com/PaddlePaddle/PaddleOCR |
+| SQLCipher 4.17.0 | Encrypting the user database (built into `expo-sqlite`) | BSD 3-Clause | https://github.com/sqlcipher/sqlcipher |
+| OpenSSL 3.3.2 | SQLCipher's encryption (`libcrypto.so`) | Apache 2.0 | https://github.com/openssl/openssl |
+
+The full license texts that these licenses ask to be shipped (ncnn, the PaddleOCR models, the
+three fonts, OpenCC, noble-ed25519, and SQLCipher 4.17.0 and OpenSSL 3.3.2, which expo-sqlite
+builds into the app) are in `src/ui/licenseTexts.json`, copied unchanged from each project (its
+`source` field says where), and shown on About → Full license texts. When adding or updating one
+of these, update its text there too; `src/ui/__tests__/licenseTexts.test.ts` lists the required
+ones. The CC-licensed data is credited with a link to its license, which those licenses allow.
 
 Play Asset Delivery is free to use but not open source. It is code, not bundled data or fonts, and
 it was accepted on 2026-11-16 for store-hosted packs (route A, docs/multi-language-plan.md).
