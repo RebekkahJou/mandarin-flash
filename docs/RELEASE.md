@@ -64,6 +64,8 @@ cd android && ./gradlew assembleRelease # sideloading (.apk)
 5. docs/THIRD_PARTY.md and the About screen list every bundled data file and font.
 6. The release build starts on a phone. R8 shrinks release code, and a library that looks up
    classes by name can crash only there (WorkManager's Room database did, 2026-11-17).
+7. The local OCR test photos are deleted: `assets/testPhotosOCRChineseCharacters/` is for local
+   testing only and must not be in the release.
 
 ## Language packs
 
