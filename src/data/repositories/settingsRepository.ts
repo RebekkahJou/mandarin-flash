@@ -39,6 +39,8 @@ export interface AppSettings {
   wordListsSubSort: WordSort;
   /** The Challenges add-on (games with another profile) is turned on, so the Challenges tab shows. */
   isGamesAddOnEnabled: boolean;
+  /** The photo text add-on is turned on, so Find words in text can read text in a photo. */
+  isPhotoTextAddOnEnabled: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -56,6 +58,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   wordListsSort: WordSort.Newest,
   wordListsSubSort: WordSort.Newest,
   isGamesAddOnEnabled: false,
+  isPhotoTextAddOnEnabled: false,
 };
 
 type BooleanSettingKey = {
@@ -69,6 +72,7 @@ const BOOLEAN_SETTING_KEYS: readonly BooleanSettingKey[] = [
   'allWordsShowsRetentionWords',
   'allWordsShowsLearningLevel',
   'isGamesAddOnEnabled',
+  'isPhotoTextAddOnEnabled',
 ];
 
 function oneOf<T extends string | number | boolean>(

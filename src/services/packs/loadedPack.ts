@@ -22,6 +22,20 @@ export interface LoadedPack {
   ocrModelDirectory: string | null;
 }
 
+function newestPackServing(
+  packs: readonly LoadedPack[],
+  kind: PackKind,
+  languageId: LanguageId,
+): LoadedPack | undefined {
+  return packs
+    .filter((pack) => pack.kind === kind && pack.metadata.languageIds.includes(languageId))
+    .reduce<LoadedPack | undefined>(
+      (newest, pack) =>
+        !newest || pack.metadata.packVersion > newest.metadata.packVersion ? pack : newest,
+      undefined,
+    );
+}
+
 /**
  * The pack a language reads from: the newest version among packs serving it, so an installed
  * update replaces the built-in pack. Undefined when no pack serves the language.
@@ -30,13 +44,13 @@ export function packForLanguage(
   packs: readonly LoadedPack[],
   languageId: LanguageId,
 ): LoadedPack | undefined {
-  return packs
-    .filter(
-      (pack) => pack.kind === PackKind.Language && pack.metadata.languageIds.includes(languageId),
-    )
-    .reduce<LoadedPack | undefined>(
-      (newest, pack) =>
-        !newest || pack.metadata.packVersion > newest.metadata.packVersion ? pack : newest,
-      undefined,
-    );
+  return newestPackServing(packs, PackKind.Language, languageId);
+}
+
+/** The newest OCR pack that reads a language's text in photos; undefined when none is installed. */
+export function ocrPackForLanguage(
+  packs: readonly LoadedPack[],
+  languageId: LanguageId,
+): LoadedPack | undefined {
+  return newestPackServing(packs, PackKind.Ocr, languageId);
 }

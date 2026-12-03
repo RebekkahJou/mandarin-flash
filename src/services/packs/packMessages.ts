@@ -1,6 +1,6 @@
 import { isLanguageId, languageDefinitionFor } from '../../domain/language';
 import type { PackMetadata } from '../../domain/packMetadata';
-import { PackRejectedError } from '../../domain/packMetadata';
+import { PackKind, PackRejectedError } from '../../domain/packMetadata';
 import type { StorePackProgress } from './storePackDelivery';
 import { StorePackPhase } from './storePackDelivery';
 
@@ -20,8 +20,13 @@ export function packLanguageNames(metadata: { languageIds: readonly string[] }):
     .join(', ');
 }
 
-export function packInstalledMessage(metadata: PackMetadata): string {
-  return `The ${metadata.title} pack (version ${metadata.packVersion}) is installed. ${packLanguageNames(metadata)} now use it.`;
+export function packInstalledMessage(pack: { kind: PackKind; metadata: PackMetadata }): string {
+  const { metadata } = pack;
+  const installed = `The ${metadata.title} pack (version ${metadata.packVersion}) is installed.`;
+  if (pack.kind === PackKind.Ocr) {
+    return `${installed} Find words in text can now read photos in ${packLanguageNames(metadata)}.`;
+  }
+  return `${installed} ${packLanguageNames(metadata)} now use it.`;
 }
 
 const BYTES_PER_MEGABYTE = 1_000_000;

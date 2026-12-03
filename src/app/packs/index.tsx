@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { PackKind } from '../../domain/packMetadata';
 import { LanguagePackRow } from '../../ui/components/LanguagePackRow';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
@@ -17,7 +18,7 @@ const HINT_WITH_STORE_PACKS =
 
 export default function LanguagePacksScreen() {
   const { rows, isInstalling, chooseAndInstall, remove } = useLanguagePackList();
-  const { rows: storeRows, getPack } = useStorePacks();
+  const { rows: storeRows, getPack } = useStorePacks(PackKind.Language);
   const hasStorePacks = storeRows.length > 0;
   const hint = hasStorePacks ? HINT_WITH_STORE_PACKS : HINT;
   const installLabel = isInstalling ? 'Installing…' : 'Install a pack file';

@@ -45,8 +45,16 @@ export function storePacksForBuild(
   return catalog.filter((storePack) => isDevelopmentBuild || !storePack.isTestPack);
 }
 
-export function storePacksOfKind(catalog: readonly StorePack[], kind: PackKind): StorePack[] {
-  return catalog.filter((storePack) => storePack.kind === kind);
+/** Store packs of one kind, and only those serving a language when one is given. */
+export function storePacksOfKind(
+  catalog: readonly StorePack[],
+  kind: PackKind,
+  languageId?: LanguageId,
+): StorePack[] {
+  return catalog.filter(
+    (storePack) =>
+      storePack.kind === kind && (!languageId || storePack.languageIds.includes(languageId)),
+  );
 }
 
 /** A pack, from the store or a file, that the app has open. */

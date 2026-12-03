@@ -37,7 +37,7 @@ export function usePackInstall(sourceUri: string | undefined): PackInstallState 
       .then((pack) =>
         setState({
           status: PackInstallStatus.Installed,
-          message: packInstalledMessage(pack.metadata),
+          message: packInstalledMessage(pack),
         }),
       )
       .catch((error: unknown) =>

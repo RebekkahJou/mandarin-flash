@@ -42,7 +42,7 @@ export function useLanguagePackList() {
     try {
       await pickPackFile(async (uri) => {
         const installed = await installPack(uri);
-        showMessage('Pack installed', packInstalledMessage(installed.metadata));
+        showMessage('Pack installed', packInstalledMessage(installed));
       });
     } catch (error) {
       showMessage('Not installed', packFailureMessage(error));

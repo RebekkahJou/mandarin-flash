@@ -87,4 +87,16 @@ describe('storePacksOfKind', () => {
     expect(storePacksOfKind([languagePack, ocrPack], PackKind.Language)).toEqual([languagePack]);
     expect(storePacksOfKind([languagePack, ocrPack], PackKind.Ocr)).toEqual([ocrPack]);
   });
+
+  it('keeps only packs serving the language, when one is given', () => {
+    const traditional = storePack({ kind: PackKind.Ocr });
+    const simplified = storePack({
+      assetPackName: 'pack_ocr_simplified',
+      kind: PackKind.Ocr,
+      languageIds: [LanguageId.MandarinSimplified],
+    });
+    expect(
+      storePacksOfKind([traditional, simplified], PackKind.Ocr, LanguageId.MandarinSimplified),
+    ).toEqual([simplified]);
+  });
 });

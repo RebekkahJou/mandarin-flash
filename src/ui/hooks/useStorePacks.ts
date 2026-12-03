@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import type { LanguageId } from '../../domain/language';
+import type { PackKind } from '../../domain/packMetadata';
 import type { StorePack } from '../../domain/storePacks';
-import { PackKind } from '../../domain/packMetadata';
 import {
   STORE_PACKS,
   isStorePackInstalled,
@@ -33,10 +34,7 @@ export interface StorePackRowData {
   storePack: StorePack;
 }
 
-const OFFERED_STORE_PACKS = storePacksOfKind(
-  storePacksForBuild(STORE_PACKS, __DEV__),
-  PackKind.Language,
-);
+const STORE_PACKS_FOR_BUILD = storePacksForBuild(STORE_PACKS, __DEV__);
 const delivery = playAssetPacks ? createStorePackDelivery(playAssetPacks) : null;
 
 /** What this screen is doing with a pack right now. */
@@ -70,16 +68,16 @@ function toRow(storePack: StorePack, progress: StorePackProgress, activity: Pack
  * Store packs Google Play can deliver to this phone (route A) that aren't installed yet, and
  * getting one: Play downloads it, then the pack installer checks and installs it like a file.
  */
-export function useStorePacks() {
+export function useStorePacks(kind: PackKind, languageId?: LanguageId) {
   const { packs, installPack } = useLanguagePacks();
   const [progressByName, setProgressByName] = useState(new Map<string, StorePackProgress>());
   const [activityByName, setActivityByName] = useState(new Map<string, PackActivity>());
   const notInstalled = useMemo(() => {
     const openVersions = packs.map((pack) => pack.metadata);
-    return OFFERED_STORE_PACKS.filter(
+    return storePacksOfKind(STORE_PACKS_FOR_BUILD, kind, languageId).filter(
       (storePack) => !isStorePackInstalled(storePack, openVersions),
     );
-  }, [packs]);
+  }, [packs, kind, languageId]);
 
   useEffect(() => {
     if (!delivery) return;
@@ -106,7 +104,7 @@ export function useStorePacks() {
       setActivity(name, PackActivity.Installing);
       const installed = await installPack(fileUri);
       await delivery.discardDownload(storePack);
-      showMessage('Pack installed', packInstalledMessage(installed.metadata));
+      showMessage('Pack installed', packInstalledMessage(installed));
     } catch (error) {
       showMessage('Not installed', packFailureMessage(error));
     } finally {

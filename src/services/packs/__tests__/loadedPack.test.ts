@@ -6,7 +6,7 @@ import { TEST_PACK_METADATA } from '../../../data/testing/testPack';
 import { LanguageId } from '../../../domain/language';
 import { PackKind } from '../../../domain/packMetadata';
 import type { LoadedPack } from '../loadedPack';
-import { packForLanguage } from '../loadedPack';
+import { ocrPackForLanguage, packForLanguage } from '../loadedPack';
 
 function pack(
   packVersion: number,
@@ -43,5 +43,26 @@ describe('packForLanguage', () => {
     const builtIn = pack(1, [LanguageId.MandarinTraditional], true);
     const ocr = pack(3, [LanguageId.MandarinTraditional], false, PackKind.Ocr);
     expect(packForLanguage([builtIn, ocr], LanguageId.MandarinTraditional)).toBe(builtIn);
+  });
+});
+
+describe('ocrPackForLanguage', () => {
+  const ocrPack = (packVersion: number, languageIds: string[]) =>
+    pack(packVersion, languageIds, false, PackKind.Ocr);
+
+  it('picks the newest OCR pack serving the language', () => {
+    const first = ocrPack(1, [LanguageId.MandarinTraditional]);
+    const update = ocrPack(2, [LanguageId.MandarinTraditional]);
+    expect(ocrPackForLanguage([update, first], LanguageId.MandarinTraditional)).toBe(update);
+  });
+
+  it('never picks a language pack', () => {
+    const builtIn = pack(1, [LanguageId.MandarinTraditional], true);
+    expect(ocrPackForLanguage([builtIn], LanguageId.MandarinTraditional)).toBeUndefined();
+  });
+
+  it('ignores OCR packs for other languages', () => {
+    const japanese = ocrPack(1, ['ja']);
+    expect(ocrPackForLanguage([japanese], LanguageId.MandarinSimplified)).toBeUndefined();
   });
 });

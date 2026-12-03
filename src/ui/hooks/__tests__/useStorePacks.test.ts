@@ -76,7 +76,7 @@ beforeEach(() => {
 });
 
 async function renderStorePacks() {
-  const rendered = await renderHook(() => useStorePacks());
+  const rendered = await renderHook(() => useStorePacks(PackKind.Language));
   await waitFor(() => expect(play.getPackStates).toHaveBeenCalled());
   return rendered;
 }
@@ -93,7 +93,7 @@ describe('useStorePacks', () => {
 
   it('hides a store pack whose version, or a newer one, is already open', async () => {
     useLanguagePacksWith([openPack(STORE_PACK.packVersion + 1)]);
-    const { result } = await renderHook(() => useStorePacks());
+    const { result } = await renderHook(() => useStorePacks(PackKind.Language));
     expect(result.current.rows).toEqual([]);
     expect(play.getPackStates).not.toHaveBeenCalled();
   });
