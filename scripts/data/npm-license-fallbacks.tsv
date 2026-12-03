@@ -1,0 +1,8 @@
+# npm packages published without a license file, and the license file of the repository they are
+# published from (checked against each package.json's "repository" on 2026-12-03). Read by
+# scripts/build-dependency-licenses.ts. Columns: package name prefix, then a text file in
+# scripts/data/licenses/ or "npm:<package>" for another installed package's license file.
+@react-native/	npm:react-native
+expo-router	npm:expo
+metro-runtime	metro.txt
+standard-navigation	standard-navigation.txt

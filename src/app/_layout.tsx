@@ -62,6 +62,7 @@ function RootStack() {
       <Stack.Screen name="profiles/add" options={{ title: 'Add a new user' }} />
       <Stack.Screen name="about" options={{ title: 'About & licenses' }} />
       <Stack.Screen name="license-texts" options={{ title: 'License texts' }} />
+      <Stack.Screen name="open-source-libraries" options={{ title: 'Open-source libraries' }} />
       <Stack.Screen name="packs/index" options={{ title: 'Language packs' }} />
       <Stack.Screen name="packs/install" options={{ title: 'Install language pack' }} />
     </Stack>

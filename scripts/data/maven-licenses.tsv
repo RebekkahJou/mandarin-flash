@@ -1,0 +1,40 @@
+# How each Android (Maven) library in the release build is credited, by group or group:artifact
+# prefix; the longest matching prefix wins. Read by scripts/build-dependency-licenses.ts, which
+# stops on any library with no row. Columns: prefix, then a license id, "covered" (the same code
+# is credited through its npm package) or "omit" (nothing to credit), then for a license the text
+# files in scripts/data/licenses/ to show, comma-separated (license, then any NOTICE files), or for
+# covered/omit the reason. Checked against each library's POM and repository on 2026-12-03.
+androidx.	Apache-2.0	apache-2.0.txt
+com.facebook.fbjni	Apache-2.0	apache-2.0.txt
+com.facebook.fresco	MIT	fresco.txt
+com.facebook.infer.annotation	MIT	infer-annotation.txt
+com.facebook.hermes	MIT	hermes.txt
+com.facebook.react	covered	react-native (npm)
+com.facebook.soloader	Apache-2.0	apache-2.0.txt
+com.facebook.yoga	MIT	yoga.txt
+com.google.android.gms	omit	Google's proprietary Android SDK terms; no notice required
+com.google.android.play	omit	Google's Play Core SDK terms; credited by name on the About screen
+com.google.android.material	Apache-2.0	apache-2.0.txt
+com.google.code.findbugs	Apache-2.0	apache-2.0.txt
+com.google.code.gson	Apache-2.0	apache-2.0.txt
+com.google.errorprone	Apache-2.0	apache-2.0.txt
+com.google.guava	Apache-2.0	apache-2.0.txt
+com.parse.bolts	BSD-3-Clause	bolts.txt
+com.squareup.okhttp3	Apache-2.0	apache-2.0.txt,okhttp-publicsuffix-notice.txt
+com.squareup.okio	Apache-2.0	apache-2.0.txt
+com.squareup.zstd	Apache-2.0	apache-2.0.txt,zstd.txt
+commons-codec	Apache-2.0	apache-2.0.txt,commons-codec-notice.txt
+commons-io	Apache-2.0	apache-2.0.txt,commons-io-notice.txt
+expo.modules.	covered	Expo modules (npm)
+host.exp.exponent	covered	Expo modules (npm)
+io.github.expo.kolibri	MIT	kolibri.txt
+io.github.expo.pika	MIT	pika.txt
+io.github.expo:expo-modules-v2-react	MIT	expo-modules-v2-android.txt
+javax.inject	Apache-2.0	apache-2.0.txt
+org.brotli	MIT	brotli.txt
+org.jetbrains.kotlin:kotlin-bom	omit	a version list, no code
+org.jetbrains.kotlinx:kotlinx-coroutines-bom	omit	a version list, no code
+org.jetbrains.kotlin	Apache-2.0	apache-2.0.txt
+org.jetbrains.kotlinx	Apache-2.0	apache-2.0.txt
+org.jetbrains:annotations	Apache-2.0	apache-2.0.txt
+org.jspecify	Apache-2.0	apache-2.0.txt

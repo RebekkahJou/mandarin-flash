@@ -66,6 +66,9 @@ cd android && ./gradlew assembleRelease # sideloading (.apk)
    classes by name can crash only there (WorkManager's Room database did, 2026-11-17).
 7. The local OCR test photos are deleted: `assets/testPhotosOCRChineseCharacters/` is for local
    testing only and must not be in the release.
+8. The open-source license list is current: run `npm run build:dependency-licenses` and commit
+   `src/ui/dependencyLicenses.json` if it changed (it stops on a library it can't credit; add a
+   row to `scripts/data/maven-licenses.tsv` or `scripts/data/npm-license-fallbacks.tsv`).
 
 ## Language packs
 

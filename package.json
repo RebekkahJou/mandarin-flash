@@ -53,6 +53,7 @@
     "extract:taiwan-readings": "tsx scripts/extract-taiwan-readings.ts",
     "extract:radical-strokes": "tsx scripts/extract-radical-strokes.ts",
     "build:ocr-pack": "tsx scripts/build-ocr-pack.ts",
+    "build:dependency-licenses": "tsx scripts/build-dependency-licenses.ts",
     "build:font-characters": "tsx scripts/build-font-character-list.ts",
     "pack:generate-key": "tsx scripts/generate-pack-signing-key.ts",
     "pack:derive": "tsx scripts/derive-pack.ts",

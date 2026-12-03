@@ -92,6 +92,13 @@ export default function AboutScreen() {
           isOutlined
         />
       </View>
+      <View style={styles.buttonRow}>
+        <PrimaryButton
+          label="Open-source libraries"
+          onPress={() => router.push('/open-source-libraries')}
+          isOutlined
+        />
+      </View>
     </ScreenContainer>
   );
 }

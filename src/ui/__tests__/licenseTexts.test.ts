@@ -1,14 +1,13 @@
 import licenseTexts from '../licenseTexts.json';
 
-// Everything the app ships whose license asks for its text to go with it (see docs/THIRD_PARTY.md).
+// What the app ships that scripts/build-dependency-licenses.ts can't find: native code built in
+// from source, the fonts and the OCR pack's models (see docs/THIRD_PARTY.md).
 const REQUIRED_LICENSE_TEXTS = [
   'ncnn',
   'PaddleOCR PP-OCRv5 mobile models',
   'Noto Serif TC',
   'LXGW WenKai TC',
   'jf open-huninn (jf open 粉圓)',
-  'OpenCC (opencc-js)',
-  'noble-ed25519',
   'SQLCipher 4.17.0 (in expo-sqlite)',
   'OpenSSL 3.3.2',
 ];
