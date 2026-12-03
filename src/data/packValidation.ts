@@ -1,5 +1,12 @@
 import type { PackMetadata } from '../domain/packMetadata';
-import { PackRejectedError, parsePackMetadata } from '../domain/packMetadata';
+import { PackMetadataKey, PackRejectedError, parsePackMetadata } from '../domain/packMetadata';
+import {
+  OCR_MODEL_FILE_KIND,
+  OCR_MODEL_FILE_NAMES,
+  OCR_PACK_FORMAT_NAME,
+  OCR_PACK_SCHEMA_VERSION,
+  OCR_PACK_TABLE_COLUMNS,
+} from './ocrPackSchema';
 import {
   CHARACTERS_TABLE_SCHEMA_VERSION,
   COMPONENTS_TABLE_SCHEMA_VERSION,
@@ -49,13 +56,19 @@ function reject(message = DAMAGED_PACK_MESSAGE): never {
   throw new PackRejectedError(message);
 }
 
+type TableColumns = Readonly<Record<string, readonly string[]>>;
+
 /** Only the expected tables and indexes; a view or trigger could run unexpected SQL. */
-async function checkSchemaObjects(database: SqlDatabase, schemaVersion: number): Promise<void> {
+async function checkSchemaObjects(
+  database: SqlDatabase,
+  tableColumns: TableColumns,
+  indexNames: readonly string[],
+): Promise<void> {
   const objects = await database.getAll<{ type: string; name: string }>(
     'SELECT type, name FROM sqlite_master',
   );
-  const expectedTables = new Set(Object.keys(packTableColumnsFor(schemaVersion)));
-  const expectedIndexes = new Set(PACK_INDEX_NAMES);
+  const expectedTables = new Set(Object.keys(tableColumns));
+  const expectedIndexes = new Set(indexNames);
   for (const { type, name } of objects) {
     if (name.startsWith(SQLITE_INTERNAL_PREFIX)) continue;
     const isExpected =
@@ -65,8 +78,8 @@ async function checkSchemaObjects(database: SqlDatabase, schemaVersion: number):
   }
 }
 
-async function checkColumns(database: SqlDatabase, schemaVersion: number): Promise<void> {
-  for (const [table, expectedColumns] of Object.entries(packTableColumnsFor(schemaVersion))) {
+async function checkColumns(database: SqlDatabase, tableColumns: TableColumns): Promise<void> {
+  for (const [table, expectedColumns] of Object.entries(tableColumns)) {
     const rows = await database.getAll<{ name: string }>('SELECT name FROM pragma_table_info(?)', [
       table,
     ]);
@@ -75,8 +88,7 @@ async function checkColumns(database: SqlDatabase, schemaVersion: number): Promi
   }
 }
 
-/** Reads and checks pack_metadata; also used alone for the built-in pack, which is trusted. */
-export async function readPackMetadata(database: SqlDatabase): Promise<PackMetadata> {
+async function readMetadataValues(database: SqlDatabase): Promise<Map<string, string>> {
   const rows = await database.getAll<{ key: unknown; value: unknown }>(
     'SELECT key, value FROM pack_metadata',
   );
@@ -85,7 +97,21 @@ export async function readPackMetadata(database: SqlDatabase): Promise<PackMetad
     if (typeof key !== 'string' || typeof value !== 'string') reject();
     values.set(key, value);
   }
-  const metadata = parsePackMetadata(values, PACK_FORMAT_NAME);
+  return values;
+}
+
+/** The pack's format name, which tells a language pack from an OCR pack; empty if missing. */
+export async function readPackFormat(database: SqlDatabase): Promise<string> {
+  try {
+    return (await readMetadataValues(database)).get(PackMetadataKey.Format) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+/** Reads and checks pack_metadata; also used alone for the built-in pack, which is trusted. */
+export async function readPackMetadata(database: SqlDatabase): Promise<PackMetadata> {
+  const metadata = parsePackMetadata(await readMetadataValues(database), PACK_FORMAT_NAME);
   if (metadata.schemaVersion > PACK_SCHEMA_VERSION) reject(NEWER_SCHEMA_MESSAGE);
   if (metadata.schemaVersion < MIN_SUPPORTED_PACK_SCHEMA_VERSION) reject(OLDER_SCHEMA_MESSAGE);
   return metadata;
@@ -249,8 +275,9 @@ export async function validatePackDatabase(database: SqlDatabase): Promise<PackM
     await checkIntegrity(database);
     // The metadata says which schema version's tables to expect.
     const metadata = await readPackMetadata(database);
-    await checkSchemaObjects(database, metadata.schemaVersion);
-    await checkColumns(database, metadata.schemaVersion);
+    const tableColumns = packTableColumnsFor(metadata.schemaVersion);
+    await checkSchemaObjects(database, tableColumns, PACK_INDEX_NAMES);
+    await checkColumns(database, tableColumns);
     await checkRowCounts(database, metadata.schemaVersion);
     await checkValues(database, metadata.schemaVersion);
     await checkFileNames(database);
@@ -260,4 +287,50 @@ export async function validatePackDatabase(database: SqlDatabase): Promise<PackM
     if (error instanceof PackRejectedError) throw error;
     return reject();
   }
+}
+
+/** Reads and checks an installed OCR pack's pack_metadata. */
+export async function readOcrPackMetadata(database: SqlDatabase): Promise<PackMetadata> {
+  const metadata = parsePackMetadata(await readMetadataValues(database), OCR_PACK_FORMAT_NAME);
+  if (metadata.schemaVersion > OCR_PACK_SCHEMA_VERSION) reject(NEWER_SCHEMA_MESSAGE);
+  return metadata;
+}
+
+// The kind is a constant from ocrPackSchema.ts, never from the pack, so interpolating is safe.
+const BAD_OCR_FILE_QUERY = `SELECT 1 FROM pack_files WHERE typeof(name) <> 'text'
+  OR kind IS NOT '${OCR_MODEL_FILE_KIND}' OR typeof(data) <> 'blob' OR length(data) > ? LIMIT 1`;
+
+/** Exactly the model files the engine loads, each within the size limit. */
+async function checkOcrModelFiles(database: SqlDatabase): Promise<void> {
+  if (await hasAnyRow(database, BAD_OCR_FILE_QUERY, [PACK_LIMITS.maxFileBytes])) reject();
+  const rows = await database.getAll<{ name: string }>('SELECT name FROM pack_files');
+  const names = new Set(rows.map((row) => row.name));
+  const hasEveryModelFile =
+    names.size === OCR_MODEL_FILE_NAMES.length &&
+    OCR_MODEL_FILE_NAMES.every((name) => names.has(name));
+  if (!hasEveryModelFile) reject();
+}
+
+/**
+ * Checks an OCR pack after its signature has been verified, like validatePackDatabase does for
+ * language packs, and returns its metadata. Its languages are the ones its models read.
+ */
+export async function validateOcrPackDatabase(database: SqlDatabase): Promise<PackMetadata> {
+  try {
+    await checkIntegrity(database);
+    const metadata = await readOcrPackMetadata(database);
+    await checkSchemaObjects(database, OCR_PACK_TABLE_COLUMNS, []);
+    await checkColumns(database, OCR_PACK_TABLE_COLUMNS);
+    await checkOcrModelFiles(database);
+    return metadata;
+  } catch (error) {
+    if (error instanceof PackRejectedError) throw error;
+    return reject();
+  }
+}
+
+/** Validates a language pack or an OCR pack, whichever its metadata says it is. */
+export async function validateAnyPackDatabase(database: SqlDatabase): Promise<PackMetadata> {
+  const isOcrPack = (await readPackFormat(database)) === OCR_PACK_FORMAT_NAME;
+  return isOcrPack ? validateOcrPackDatabase(database) : validatePackDatabase(database);
 }

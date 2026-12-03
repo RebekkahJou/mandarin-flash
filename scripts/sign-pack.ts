@@ -9,7 +9,7 @@
 import * as ed25519 from '@noble/ed25519';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 
-import { validatePackDatabase } from '../src/data/packValidation';
+import { validateAnyPackDatabase } from '../src/data/packValidation';
 import { openNodeDatabase } from '../src/data/testing/nodeSqlDatabase';
 import {
   PACK_FILE_EXTENSION,
@@ -30,7 +30,7 @@ async function main(): Promise<void> {
     );
     process.exit(1);
   }
-  const metadata = await validatePackDatabase(openNodeDatabase(databasePath));
+  const metadata = await validateAnyPackDatabase(openNodeDatabase(databasePath));
   const secretKey = ed25519.etc.hexToBytes(
     readFileSync(signingKeyPathFrom(process.argv.slice(2)), 'utf8').trim(),
   );

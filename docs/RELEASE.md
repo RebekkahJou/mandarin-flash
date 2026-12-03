@@ -93,6 +93,17 @@ the signed file exactly like a pack file the user opened, and deletes Play's cop
   the catalog (asset pack name: a letter, then letters, digits or underscores; pack id and version
   must match the file), then prebuild. A release build stops if a non-test pack's file is
   missing. Test packs (`"isTestPack": true`) only go into development builds.
+- **The OCR pack** (`"kind": "ocr"`) is a store pack too, offered by the photo text add-on
+  instead of the Language packs screen. Make its file before a release build:
+
+  ```sh
+  npm run build:ocr-pack -- ~/.mandarin-flash/ocr-models/app dist/ocr-chinese.db
+  npm run pack:sign -- dist/ocr-chinese.db dist/store-packs/ocr-chinese-v1.mfpack
+  ```
+
+  The model folder holds the converted ncnn models (see "Photo text recognition (Phase 7)" in
+  docs/multi-language-plan.md). When the models change, bump `OCR_PACK_VERSION` in
+  `scripts/lib/ocrPack.ts` and the catalog entry's version and file names together.
 - **APK builds ignore asset packs**, so `npx expo run:android` and sideloaded APKs never offer
   store packs; route B (opening a downloaded .mfpack) covers them.
 - **Testing on a phone without Play (bundletool local testing):**

@@ -1,10 +1,13 @@
 import { LanguageId } from '../language';
+import { PackKind } from '../packMetadata';
+import storePackCatalog from '../storePackCatalog.json';
 import type { StorePack } from '../storePacks';
 import {
   ASSET_PACK_NAME_PATTERN,
   STORE_PACKS,
   isStorePackInstalled,
   storePacksForBuild,
+  storePacksOfKind,
 } from '../storePacks';
 
 function storePack(overrides: Partial<StorePack> = {}): StorePack {
@@ -15,6 +18,7 @@ function storePack(overrides: Partial<StorePack> = {}): StorePack {
     packId: 'german',
     packVersion: 1,
     title: 'German',
+    kind: PackKind.Language,
     languageIds: [LanguageId.MandarinTraditional],
     isTestPack: false,
     ...overrides,
@@ -26,6 +30,10 @@ describe('STORE_PACKS', () => {
     const names = STORE_PACKS.map((entry) => entry.assetPackName);
     expect(names.every((name) => ASSET_PACK_NAME_PATTERN.test(name))).toBe(true);
     expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('gives every catalog entry a pack kind the app knows', () => {
+    expect(STORE_PACKS).toHaveLength(storePackCatalog.length);
   });
 
   it('keeps only language ids the app knows', () => {
@@ -69,5 +77,14 @@ describe('isStorePackInstalled', () => {
   it('is not installed when only an older version or other packs are open', () => {
     expect(isStorePackInstalled(german, [{ packId: 'german', packVersion: 1 }])).toBe(false);
     expect(isStorePackInstalled(german, [{ packId: 'mandarin', packVersion: 5 }])).toBe(false);
+  });
+});
+
+describe('storePacksOfKind', () => {
+  it('keeps only packs of the kind asked for', () => {
+    const languagePack = storePack();
+    const ocrPack = storePack({ assetPackName: 'pack_ocr', kind: PackKind.Ocr });
+    expect(storePacksOfKind([languagePack, ocrPack], PackKind.Language)).toEqual([languagePack]);
+    expect(storePacksOfKind([languagePack, ocrPack], PackKind.Ocr)).toEqual([ocrPack]);
   });
 });

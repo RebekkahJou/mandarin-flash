@@ -1,9 +1,10 @@
 import { isLanguageId, languageDefinitionFor } from './language';
 import type { PackMetadata } from './packMetadata';
-import { supportedLanguageIdsOf } from './packMetadata';
+import { PackKind, supportedLanguageIdsOf } from './packMetadata';
 
 /** An open pack as the install rules see it. */
 export interface PackSummary {
+  kind: PackKind;
   metadata: PackMetadata;
   isBuiltIn: boolean;
 }
@@ -37,7 +38,11 @@ export function packRemovalProblem(
   languageIdsInUse: ReadonlySet<string>,
 ): string | null {
   if (pack.isBuiltIn) return `The ${pack.metadata.title} pack is part of the app.`;
-  const otherPacks = openPacks.filter((other) => other !== pack);
+  // Profiles never depend on an OCR pack: without it, photo text reading just asks for it again.
+  if (pack.kind === PackKind.Ocr) return null;
+  const otherPacks = openPacks.filter(
+    (other) => other !== pack && other.kind === PackKind.Language,
+  );
   const strandedLanguageIds = pack.metadata.languageIds.filter(
     (languageId) =>
       languageIdsInUse.has(languageId) &&

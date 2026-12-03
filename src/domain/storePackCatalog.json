@@ -6,7 +6,19 @@
     "packId": "mandarin",
     "packVersion": 3,
     "title": "Mandarin (test update)",
+    "kind": "language",
     "languageIds": ["zh-Hant", "zh-Hans"],
     "isTestPack": true
+  },
+  {
+    "assetPackName": "pack_ocr_chinese",
+    "sourcePath": "dist/store-packs/ocr-chinese-v1.mfpack",
+    "fileName": "ocr-chinese-v1.mfpack",
+    "packId": "ocr-chinese",
+    "packVersion": 1,
+    "title": "Chinese photo text",
+    "kind": "ocr",
+    "languageIds": ["zh-Hant", "zh-Hans"],
+    "isTestPack": false
   }
 ]

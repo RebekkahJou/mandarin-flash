@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import type { StorePack } from '../../domain/storePacks';
-import { STORE_PACKS, isStorePackInstalled, storePacksForBuild } from '../../domain/storePacks';
+import { PackKind } from '../../domain/packMetadata';
+import {
+  STORE_PACKS,
+  isStorePackInstalled,
+  storePacksForBuild,
+  storePacksOfKind,
+} from '../../domain/storePacks';
 import {
   packFailureMessage,
   packInstalledMessage,
@@ -27,7 +33,10 @@ export interface StorePackRowData {
   storePack: StorePack;
 }
 
-const OFFERED_STORE_PACKS = storePacksForBuild(STORE_PACKS, __DEV__);
+const OFFERED_STORE_PACKS = storePacksOfKind(
+  storePacksForBuild(STORE_PACKS, __DEV__),
+  PackKind.Language,
+);
 const delivery = playAssetPacks ? createStorePackDelivery(playAssetPacks) : null;
 
 /** What this screen is doing with a pack right now. */

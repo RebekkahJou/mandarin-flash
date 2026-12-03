@@ -1,5 +1,5 @@
 import { LanguageId } from '../../../domain/language';
-import { PackRejectedError } from '../../../domain/packMetadata';
+import { PackKind, PackRejectedError } from '../../../domain/packMetadata';
 import type { StorePack } from '../../../domain/storePacks';
 import type { AssetPackState, PlayAssetPacks, StorePackProgress } from '../storePackDelivery';
 import {
@@ -18,6 +18,7 @@ const GERMAN: StorePack = {
   packId: 'german',
   packVersion: 1,
   title: 'German',
+  kind: PackKind.Language,
   languageIds: [LanguageId.MandarinTraditional],
   isTestPack: false,
 };
