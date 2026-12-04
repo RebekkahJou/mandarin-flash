@@ -39,6 +39,8 @@ export const colors = {
   accentStrong: palette.darkOrange,
   phonetic: palette.cerulean,
   missed: palette.smokyRose,
+  /** Amber, lighter than smoky rose and teal, and labelled, so it isn't told apart by hue. */
+  partlyCorrect: palette.amber,
   gotten: palette.teal,
   learned: palette.deepCerulean,
   /** Marks rows that work differently from their neighbours, such as All words. */

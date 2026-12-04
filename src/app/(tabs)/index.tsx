@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { PracticeSetSize } from '../../domain/practiceSetBuilder';
+import { isSpecialPracticeList } from '../../domain/wordList';
 import { PRACTICE_SET_SIZES } from '../../domain/practiceSetBuilder';
 import { resumePausedSetLabel } from '../../services/pausedPracticeText';
 import { PracticeStart } from '../../services/practiceSetLoading';
@@ -38,11 +39,19 @@ export default function PracticeSetupScreen() {
     ) : null;
   const isStartDisabled = !canStart;
 
-  const openSession = (wordListId: number, sessionSetSize: number, start: PracticeStart) =>
+  const openSession = (wordListId: number, sessionSetSize: number, start: PracticeStart) => {
+    const list = summaries.find((summary) => summary.list.id === wordListId)?.list;
     router.push({
       pathname: '/practice/session',
-      params: { listId: String(wordListId), setSize: String(sessionSetSize), start },
+      params: {
+        listId: String(wordListId),
+        setSize: String(sessionSetSize),
+        start,
+        listName: list?.name ?? '',
+        listKind: list?.kind ?? '',
+      },
     });
+  };
 
   const startPractice = async () => {
     if (!selectedSummary) return;
@@ -79,42 +88,74 @@ export default function PracticeSetupScreen() {
     </View>
   ) : null;
 
+  const renderListRow = ({ list, length }: (typeof summaries)[number]) => (
+    <WordListRow
+      key={list.id}
+      name={list.name}
+      wordCount={length}
+      isSelected={list.id === selectedListId}
+      onPress={() => setSelectedListId(list.id)}
+    />
+  );
+  const wordListRows = summaries
+    .filter((summary) => !isSpecialPracticeList(summary.list))
+    .map(renderListRow);
+  const specialPracticeRows = summaries
+    .filter((summary) => isSpecialPracticeList(summary.list))
+    .map(renderListRow);
+  const specialPracticeSection =
+    specialPracticeRows.length > 0 ? (
+      <>
+        <SectionTitle title="Special practice" />
+        <View style={styles.lists}>{specialPracticeRows}</View>
+      </>
+    ) : null;
+
   return (
-    <ScreenContainer isScrollable>
-      <SectionTitle title="Choose a word list" />
-      <View style={styles.lists}>
-        {summaries.map(({ list, length }) => {
-          const isSelected = list.id === selectedListId;
-          return (
-            <WordListRow
-              key={list.id}
-              name={list.name}
-              wordCount={length}
-              isSelected={isSelected}
-              onPress={() => setSelectedListId(list.id)}
-            />
-          );
-        })}
-      </View>
+    <ScreenContainer>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+        <SectionTitle title="Choose a word list" />
+        <View style={styles.lists}>{wordListRows}</View>
+        {specialPracticeSection}
 
-      <SectionTitle title="Cards per set" />
-      <ChoiceChips choices={SET_SIZE_CHOICES} selectedValue={setSize} onSelect={setChosenSetSize} />
-
-      {emptyListHint}
-      {resumeButton}
-      <View style={styles.startRow}>
-        <PrimaryButton
-          label="Start practice"
-          onPress={() => void startPractice()}
-          isDisabled={isStartDisabled}
+        <SectionTitle title="Cards per set" />
+        <ChoiceChips
+          choices={SET_SIZE_CHOICES}
+          selectedValue={setSize}
+          onSelect={setChosenSetSize}
         />
+      </ScrollView>
+
+      <View style={styles.footer}>
+        {emptyListHint}
+        {resumeButton}
+        <View style={styles.startRow}>
+          <PrimaryButton
+            label="Start practice"
+            onPress={() => void startPractice()}
+            isDisabled={isStartDisabled}
+          />
+        </View>
+        {savedSetSection}
       </View>
-      {savedSetSection}
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    gap: spacing.medium,
+    paddingBottom: spacing.medium,
+  },
+  footer: {
+    gap: spacing.small,
+    paddingTop: spacing.small,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
   lists: {
     gap: spacing.small,
   },

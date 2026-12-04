@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SimplifiedDisplay } from '../../data/repositories/settingsRepository';
+import type { StudyCardDetails } from '../../domain/studyCardDetails';
 import type { Word } from '../../domain/word';
 import type { CardFontFamily } from '../../services/fontRotation';
 import { useSettings } from '../AppServicesContext';
 import { ENGLISH_FONT_FAMILY, colors, fontSizes, radii, spacing } from '../theme';
 import { ChineseText } from './ChineseText';
+import { CompactButton } from './CompactButton';
 import { InfoModal } from './InfoModal';
 import { PhoneticText } from './PhoneticText';
+import { StudyCardAnswer } from './StudyCardAnswer';
 
 /** How the word's other written form is named, e.g. "Simplified" and 简. */
 export interface VariantLabels {
@@ -23,9 +26,17 @@ interface FlashcardProps {
   variantLabels: VariantLabels;
   isRevealed: boolean;
   onReveal: () => void;
+  /** The word's learning level, shown in a corner so it isn't marked Learned by accident. */
+  learningLevelLabel?: string;
+  /** Shows example sentences; the In a sentence button is left out when undefined. */
+  onShowSentences?: () => void;
+  /** For a component or zhuyin card, what it reveals instead of the reading and meanings. */
+  studyDetails?: StudyCardDetails | null;
 }
 
 const SINGLE_CHARACTER_LENGTH = 1;
+/** Room below the answer for the In a sentence button, so it never covers a meaning. */
+const CARD_BOTTOM_SPACE_FOR_BUTTON = 72;
 
 /** Shows the character; tapping reveals pinyin/Zhuyin and English. */
 export function Flashcard({
@@ -35,6 +46,9 @@ export function Flashcard({
   variantLabels,
   isRevealed,
   onReveal,
+  learningLevelLabel,
+  onShowSentences,
+  studyDetails = null,
 }: FlashcardProps) {
   // The stored setting keeps its original name; it controls whichever form is the variant.
   const { simplifiedDisplay: variantDisplay } = useSettings().settings;
@@ -54,7 +68,16 @@ export function Flashcard({
     variantLabels,
     onShowModal: () => setIsVariantModalVisible(true),
   });
-  const answer = isRevealed ? (
+  const levelBadge = learningLevelLabel ? (
+    <Text style={styles.levelBadge}>{learningLevelLabel}</Text>
+  ) : null;
+  const sentencesButton = onShowSentences ? (
+    <View style={styles.sentencesButton}>
+      <CompactButton label="In a sentence" onPress={onShowSentences} isOutlined />
+    </View>
+  ) : null;
+  const cardStyle = onShowSentences ? [styles.card, styles.cardWithButton] : styles.card;
+  const wordAnswer = (
     <>
       <PhoneticText numberedPinyin={word.reading} style={styles.phonetic} isStacked />
       {definitions.map((definition) => (
@@ -63,22 +86,24 @@ export function Flashcard({
         </Text>
       ))}
     </>
-  ) : (
-    <Text style={styles.hint}>Tap to reveal</Text>
   );
+  const revealedAnswer = studyDetails ? <StudyCardAnswer details={studyDetails} /> : wordAnswer;
+  const answer = isRevealed ? revealedAnswer : <Text style={styles.hint}>Tap to reveal</Text>;
 
   return (
     <Pressable
-      style={styles.card}
+      style={cardStyle}
       onPress={onReveal}
       accessibilityRole="button"
       accessibilityHint={revealHint}
     >
+      {levelBadge}
       {variantForm}
 
       <ChineseText text={word.headword} font={font} style={characterStyle} />
 
       <View style={styles.answer}>{answer}</View>
+      {sentencesButton}
 
       <InfoModal isVisible={isVariantModalVisible} onClose={() => setIsVariantModalVisible(false)}>
         <Text style={styles.modalLabel}>{variantLabels.name}</Text>
@@ -146,6 +171,9 @@ const styles = StyleSheet.create({
     padding: spacing.large,
     gap: spacing.large,
   },
+  cardWithButton: {
+    paddingBottom: CARD_BOTTOM_SPACE_FOR_BUTTON,
+  },
   answer: {
     minHeight: 120,
     alignItems: 'center',
@@ -165,6 +193,18 @@ const styles = StyleSheet.create({
     fontFamily: ENGLISH_FONT_FAMILY,
     fontSize: fontSizes.body,
     color: colors.textSecondary,
+  },
+  levelBadge: {
+    position: 'absolute',
+    top: spacing.medium,
+    left: spacing.medium,
+    fontFamily: ENGLISH_FONT_FAMILY,
+    fontSize: fontSizes.small,
+    color: colors.textSecondary,
+  },
+  sentencesButton: {
+    position: 'absolute',
+    bottom: spacing.medium,
   },
   simplifiedBadge: {
     position: 'absolute',

@@ -5,6 +5,8 @@ import type {
   PackWordSetEntryRow,
 } from '../data/packSchema';
 import type { SqlDatabase } from '../data/sqlDatabase';
+import { chooseExampleSentences } from '../domain/exampleSentences';
+import { hasOtherProfanity } from './sentenceProfanity';
 import type { LanguageId } from '../domain/language';
 import type { PartOfSpeech } from '../domain/partOfSpeech';
 import { PartOfSpeech as PartsOfSpeech, hasPartOfSpeech } from '../domain/partOfSpeech';
@@ -85,6 +87,8 @@ export interface WordSetEntry {
 }
 
 const MAX_EXAMPLE_SENTENCES = 3;
+/** Shortest first; enough that skipping bare and repeated sentences still leaves three. */
+const EXAMPLE_SENTENCE_CANDIDATES = 40;
 /** Words checked per query, kept well under SQLite's limit on bound values (each is bound twice). */
 const KNOWN_WORDS_BATCH_SIZE = 400;
 const ENTRY_COLUMNS = 'headword, variant, reading, variant_reading, glosses, rank';
@@ -289,17 +293,23 @@ export function createDictionaryLookup(
   }
 
   /** Shortest example sentences containing the word, shown in the language's script. */
+  /** Leaves out sentences with profanity, other than the word's own (see sentenceProfanity). */
   async function findExampleSentences(
-    word: Pick<Word, 'headword' | 'variant'>,
+    word: Pick<Word, 'headword' | 'variant' | 'definitions'>,
   ): Promise<ExampleSentence[]> {
     // Sentences are stored the way the pack writes headwords.
     const storedForm = form.readsVariants ? (word.variant ?? word.headword) : word.headword;
     const rows = await packDatabase.getAll<PackSentenceRow>(
       `SELECT text, english FROM sentences
        WHERE instr(text, ?) > 0 ORDER BY length(text) LIMIT ?`,
-      [storedForm, MAX_EXAMPLE_SENTENCES],
+      [storedForm, EXAMPLE_SENTENCE_CANDIDATES],
     );
-    return rows.map((row) => ({ text: form.convertSentence(row.text), english: row.english }));
+    const checkedWord = { headword: storedForm, definitions: word.definitions };
+    const clean = rows.filter((row) => !hasOtherProfanity(row, checkedWord));
+    return chooseExampleSentences(clean, storedForm, MAX_EXAMPLE_SENTENCES).map((row) => ({
+      text: form.convertSentence(row.text),
+      english: row.english,
+    }));
   }
 
   /** How many words each starter set has, by set number, in set order. */

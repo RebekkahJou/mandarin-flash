@@ -4,6 +4,7 @@ import { formatCrossReferences } from '../meaningCrossReferences';
 import { taiwanUsageMeaningsLast } from '../taiwanUsageMeanings';
 import type { LanguageAdapter } from './languageAdapter';
 import { MANDARIN_SHARED } from './mandarinShared';
+import { mandarinStudyCardDetails } from './mandarinStudyCards';
 
 export const mandarinSimplifiedBundle: LanguageAdapter = {
   ...MANDARIN_SHARED,
@@ -19,4 +20,6 @@ export const mandarinSimplifiedBundle: LanguageAdapter = {
   // pack brings Simplified fonts.
   usesBundledFonts: false,
   normalizeHeadword: toMainlandSimplified,
+  studyCardDetails: (word, listKind) =>
+    mandarinStudyCardDetails(word, listKind, toMainlandSimplified),
 };

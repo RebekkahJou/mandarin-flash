@@ -2,6 +2,7 @@ import { LanguageId } from '../language';
 import type { Profile } from '../profileGroups';
 import {
   activeProfileBadge,
+  copySourceProfile,
   groupProfilesByLanguage,
   isOriginalProfile,
   otherNamesInLanguage,
@@ -81,5 +82,17 @@ describe('otherNamesInLanguage', () => {
   it('lists the language’s names, leaving out the profile being renamed', () => {
     expect(otherNamesInLanguage(profiles, MANDARIN)).toEqual(['Me', 'Kid']);
     expect(otherNamesInLanguage(profiles, MANDARIN, 1)).toEqual(['Kid']);
+  });
+});
+
+describe('copySourceProfile', () => {
+  it('finds the most recently used profile with the name in another language', () => {
+    const withOlderMe = [...profiles, makeProfile(5, 'me', OTHER_LANGUAGE, 50)];
+    expect(copySourceProfile(withOlderMe, 'ME', MANDARIN)?.id).toBe(3);
+  });
+
+  it('ignores profiles in the language being added to', () => {
+    expect(copySourceProfile(profiles, 'Kid', MANDARIN)).toBeUndefined();
+    expect(copySourceProfile(profiles, 'Kid', OTHER_LANGUAGE)?.id).toBe(2);
   });
 });

@@ -1,7 +1,9 @@
 import { PackKind } from '../../domain/packMetadata';
 import { STORE_PACKS, storePacksForBuild, storePacksOfKind } from '../../domain/storePacks';
 import { ocrPackForLanguage } from '../../services/packs/loadedPack';
+import { PROFANITY_NOTICE, PROFANITY_NOTICE_TITLE } from '../../services/profanityNoticeText';
 import { useAppServices, useSettings } from '../AppServicesContext';
+import { acknowledge } from '../confirm';
 import { useLanguagePacks } from '../LanguagePacksContext';
 import { useLanguagePackList } from './useLanguagePackList';
 import { useStorePacks } from './useStorePacks';
@@ -22,7 +24,12 @@ export function usePhotoTextAddOn() {
   const hasStorePack = OCR_STORE_PACKS.some((storePack) =>
     storePack.languageIds.includes(languageId),
   );
-  const toggle = () => updateSetting('isPhotoTextAddOnEnabled', !settings.isPhotoTextAddOnEnabled);
+  const toggle = async () => {
+    const isTurningOn = !settings.isPhotoTextAddOnEnabled;
+    // Photos of signs and pages can contain any word, so the notice comes before turning it on.
+    if (isTurningOn) await acknowledge(PROFANITY_NOTICE_TITLE, PROFANITY_NOTICE);
+    updateSetting('isPhotoTextAddOnEnabled', isTurningOn);
+  };
 
   return {
     isOffered: hasStorePack || ocrPack !== undefined,

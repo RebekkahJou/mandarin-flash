@@ -15,7 +15,7 @@ interface PhotoTextPackStatusProps {
   onInstallFile: () => void;
 }
 
-const READY_HINT = 'The photo text pack is installed. Find words in text can now read a photo.';
+const READY_HINT = "The photo text pack is installed. 'Find words in text' can now read a photo.";
 const NEEDS_PACK_HINT =
   'Reading photos needs the photo text pack. Install its .mfpack file. Photos are read on this phone and never leave it.';
 const NEEDS_PACK_WITH_STORE_HINT =

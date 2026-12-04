@@ -4,6 +4,9 @@ import { randomIntegerInclusive } from './random';
 /** A missed card comes back after this many other cards (bounded by queue length). */
 export const MISSED_CARD_MIN_GAP = 3;
 export const MISSED_CARD_MAX_GAP = 5;
+/** A partly correct card comes back too, but later than a missed one. */
+export const PARTLY_CORRECT_CARD_MIN_GAP = 8;
+export const PARTLY_CORRECT_CARD_MAX_GAP = 12;
 
 export interface CardAnswerResult {
   /** True only on the answer that first completes the whole deck. */
@@ -25,7 +28,8 @@ export interface PracticeSessionSnapshot {
 
 /**
  * Card order for one practice set. Cards are identified by word id.
- * missed → back in a few cards; gotten → end of queue; learned → removed.
+ * missed → back in a few cards; partly correct → back a little later; gotten → end of queue;
+ * learned → removed.
  */
 export class PracticeSession {
   private queue: number[];
@@ -103,9 +107,14 @@ export class PracticeSession {
   markMissed(): CardAnswerResult {
     const wordId = this.takeCurrentCard();
     this.missedCounts.set(wordId, this.missCountFor(wordId) + 1);
-    const gap = randomIntegerInclusive(MISSED_CARD_MIN_GAP, MISSED_CARD_MAX_GAP, this.random);
-    const insertIndex = Math.min(gap, this.queue.length);
-    this.queue.splice(insertIndex, 0, wordId);
+    this.reinsertAfterGap(wordId, MISSED_CARD_MIN_GAP, MISSED_CARD_MAX_GAP);
+    return this.answerResult(false);
+  }
+
+  /** e.g. the right word with the wrong tone: not done yet, but not missed either. */
+  markPartlyCorrect(): CardAnswerResult {
+    const wordId = this.takeCurrentCard();
+    this.reinsertAfterGap(wordId, PARTLY_CORRECT_CARD_MIN_GAP, PARTLY_CORRECT_CARD_MAX_GAP);
     return this.answerResult(false);
   }
 
@@ -119,6 +128,11 @@ export class PracticeSession {
     const wordId = this.takeCurrentCard();
     this.learnedWordIds.add(wordId);
     return this.completeCard(wordId);
+  }
+
+  private reinsertAfterGap(wordId: number, minGap: number, maxGap: number): void {
+    const gap = randomIntegerInclusive(minGap, maxGap, this.random);
+    this.queue.splice(Math.min(gap, this.queue.length), 0, wordId);
   }
 
   private takeCurrentCard(): number {

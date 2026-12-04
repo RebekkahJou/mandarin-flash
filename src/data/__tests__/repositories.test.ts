@@ -541,6 +541,61 @@ describe('review events', () => {
   });
 });
 
+describe('word practice stats', () => {
+  async function setUpAnsweredWord(answers: readonly [ReviewAnswer, number][]) {
+    const { database, profile, wordRepository } = await setUp();
+    const word = await wordRepository.findOrCreateWord({ profileId: profile.id, ...walkWord });
+    const reviewEventRepository = createReviewEventRepository(database);
+    for (const [answer, answeredAtMs] of answers) {
+      await reviewEventRepository.recordReviewEvent({
+        profileId: profile.id,
+        wordId: word.id,
+        answer,
+        answeredAtMs,
+      });
+    }
+    return { word, wordRepository, reviewEventRepository };
+  }
+
+  it('counts gotten, partly correct and missed answers, but not learned', async () => {
+    const { word, reviewEventRepository } = await setUpAnsweredWord([
+      [ReviewAnswer.Gotten, 100],
+      [ReviewAnswer.Gotten, 200],
+      [ReviewAnswer.PartlyCorrect, 300],
+      [ReviewAnswer.Missed, 400],
+      [ReviewAnswer.Learned, 500],
+    ]);
+    expect(await reviewEventRepository.practiceStatsForWord(word.id)).toEqual({
+      gottenCount: 2,
+      partlyCorrectCount: 1,
+      missedCount: 1,
+    });
+  });
+
+  it('starts over when the learning level changes, but not when it is set to the same', async () => {
+    const { word, wordRepository, reviewEventRepository } = await setUpAnsweredWord([
+      [ReviewAnswer.Missed, 100],
+      [ReviewAnswer.Gotten, 300],
+    ]);
+    await wordRepository.setFrequencyTier(word.id, word.frequencyTier, 200);
+    expect((await reviewEventRepository.practiceStatsForWord(word.id)).missedCount).toBe(1);
+    await wordRepository.setFrequencyTier(word.id, FrequencyTier.Retention, 200);
+    expect(await reviewEventRepository.practiceStatsForWord(word.id)).toEqual({
+      gottenCount: 1,
+      partlyCorrectCount: 0,
+      missedCount: 0,
+    });
+  });
+
+  it('starts over when cleared, keeping the answers themselves', async () => {
+    const { word, wordRepository, reviewEventRepository } = await setUpAnsweredWord([
+      [ReviewAnswer.Missed, 100],
+    ]);
+    await wordRepository.clearPracticeStats(word.id, 200);
+    expect((await reviewEventRepository.practiceStatsForWord(word.id)).missedCount).toBe(0);
+  });
+});
+
 describe('settings', () => {
   it('returns defaults, saves values and ignores invalid stored values', async () => {
     const { database, profile } = await setUp();

@@ -94,7 +94,7 @@ export default function SettingsScreen() {
       <Checkboxes
         options={PHOTO_TEXT_ADD_ON_OPTIONS}
         selectedValues={photoTextSelection}
-        onToggle={photoText.toggle}
+        onToggle={() => void photoText.toggle()}
       />
       {photoTextPackStatus}
     </>

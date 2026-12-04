@@ -12,6 +12,7 @@ import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
 import { SectionTitle } from '../../ui/components/SectionTitle';
 import { LEARNING_LEVEL_LABELS, learningLevelShareNote } from '../../services/learningLevelText';
+import { practiceStatsBreakdown, practiceStatsSummary } from '../../services/wordPracticeStatsText';
 import { useWordEditor } from '../../ui/hooks/useWordEditor';
 import { ENGLISH_FONT_FAMILY, colors, fontSizes } from '../../ui/theme';
 
@@ -24,13 +25,33 @@ const TIER_CHOICES: Choice<FrequencyTier>[] = FREQUENCY_TIERS_IN_ORDER.map((tier
 
 export default function EditWordScreen() {
   const { wordId } = useLocalSearchParams<{ wordId: string }>();
-  const { word, lists, memberListIds, setFrequencyTier, toggleList, deleteWord } = useWordEditor(
-    Number(wordId),
-  );
+  const {
+    word,
+    stats,
+    lists,
+    memberListIds,
+    setFrequencyTier,
+    toggleList,
+    clearStats,
+    deleteWord,
+  } = useWordEditor(Number(wordId));
   if (!word) return <ScreenContainer>{null}</ScreenContainer>;
 
   const screenOptions = { title: word.headword };
   const meaningsText = word.definitions.join('; ');
+  const levelLabel = LEARNING_LEVEL_LABELS[word.frequencyTier];
+  const statsSummary = stats ? practiceStatsSummary(stats, levelLabel) : '';
+  const statsBreakdown = stats ? practiceStatsBreakdown(stats) : '';
+  const statsSection = stats ? (
+    <>
+      <SectionTitle title="Practice at this level" />
+      <Text style={styles.statsSummary}>{statsSummary}</Text>
+      <Text style={styles.hint}>{statsBreakdown}</Text>
+      <View style={styles.buttonRow}>
+        <PrimaryButton label="Clear stats" onPress={() => void clearStats()} isOutlined />
+      </View>
+    </>
+  ) : null;
   return (
     <ScreenContainer isScrollable>
       <Stack.Screen options={screenOptions} />
@@ -45,6 +66,7 @@ export default function EditWordScreen() {
         selectedValue={word.frequencyTier}
         onSelect={setFrequencyTier}
       />
+      {statsSection}
 
       <SectionTitle title="Lists" />
       <ListCheckboxes lists={lists} selectedListIds={memberListIds} onToggle={toggleList} />
@@ -76,6 +98,10 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: fontSizes.body,
     color: colors.textSecondary,
+  },
+  statsSummary: {
+    fontSize: fontSizes.body,
+    color: colors.textPrimary,
   },
   buttonRow: {
     flexDirection: 'row',

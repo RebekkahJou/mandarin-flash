@@ -81,3 +81,21 @@ export function profileNamesToCopy(
   }
   return names;
 }
+
+/**
+ * The profile a copied name comes from: the most recently used profile with that name (in any
+ * case) in another language. Undefined when none has it.
+ */
+export function copySourceProfile(
+  profiles: readonly Profile[],
+  name: string,
+  targetLanguageId: LanguageId,
+): Profile | undefined {
+  const lowerCaseName = name.toLowerCase();
+  return [...profiles]
+    .sort(byMostRecentUse)
+    .find(
+      (profile) =>
+        profile.languageId !== targetLanguageId && profile.name.toLowerCase() === lowerCaseName,
+    );
+}

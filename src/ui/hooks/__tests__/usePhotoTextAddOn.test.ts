@@ -6,6 +6,7 @@ import { LanguageId } from '../../../domain/language';
 import { PackKind } from '../../../domain/packMetadata';
 import type { LoadedPack } from '../../../services/packs/loadedPack';
 import { useAppServices, useSettings } from '../../AppServicesContext';
+import { acknowledge } from '../../confirm';
 import { useLanguagePacks } from '../../LanguagePacksContext';
 import { useLanguagePackList } from '../useLanguagePackList';
 import { usePhotoTextAddOn } from '../usePhotoTextAddOn';
@@ -16,6 +17,7 @@ jest.mock('../../AppServicesContext', () => ({
   useSettings: jest.fn(),
 }));
 jest.mock('../../LanguagePacksContext', () => ({ useLanguagePacks: jest.fn() }));
+jest.mock('../../confirm', () => ({ acknowledge: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../useLanguagePackList', () => ({ useLanguagePackList: jest.fn() }));
 jest.mock('../useStorePacks', () => ({ useStorePacks: jest.fn() }));
 
@@ -78,10 +80,19 @@ describe('usePhotoTextAddOn', () => {
     expect(useStorePacks).toHaveBeenCalledWith(PackKind.Ocr, LanguageId.MandarinTraditional);
   });
 
-  it('turns the add-on on and off for this profile', async () => {
+  it('shows the language notice before turning the add-on on', async () => {
     setUp([loadedPack(PackKind.Language)]);
     const { result } = await renderHook(() => usePhotoTextAddOn());
-    result.current.toggle();
+    await result.current.toggle();
+    expect(acknowledge).toHaveBeenCalledTimes(1);
     expect(updateSetting).toHaveBeenCalledWith('isPhotoTextAddOnEnabled', true);
+  });
+
+  it('turns the add-on off without the notice', async () => {
+    setUp([loadedPack(PackKind.Language)], true);
+    const { result } = await renderHook(() => usePhotoTextAddOn());
+    await result.current.toggle();
+    expect(acknowledge).not.toHaveBeenCalled();
+    expect(updateSetting).toHaveBeenCalledWith('isPhotoTextAddOnEnabled', false);
   });
 });
