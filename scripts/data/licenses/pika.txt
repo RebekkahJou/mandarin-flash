@@ -1,3 +1,5 @@
+This license applies to: Pika (io.github.expo.pika)
+
 MIT License
 
 Copyright (c) 2026 Lukasz Kosmaty

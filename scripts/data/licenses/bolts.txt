@@ -1,3 +1,5 @@
+This license applies to: Bolts (com.parse.bolts:bolts-tasks)
+
 BSD License
 
 For Bolts software

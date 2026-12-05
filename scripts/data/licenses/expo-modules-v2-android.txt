@@ -1,3 +1,5 @@
+This license applies to: Expo Modules for Android (io.github.expo:expo-modules-v2-react)
+
 The MIT License (MIT)
 
 Copyright (c) 2026-present 650 Industries, Inc. (aka Expo)
