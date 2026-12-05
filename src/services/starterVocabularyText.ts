@@ -43,3 +43,8 @@ export function describeStarterSetAddition(addition: StarterSetAddition): string
   const alreadyHad = `${formatWordCount(addition.alreadyHadCount)} you already had ${verb} toward the set.`;
   return `${added} ${alreadyHad}`;
 }
+
+/** The Get started button, e.g. "Add 50 starter words". */
+export function addStarterWordsLabel(setSize: number): string {
+  return `Add ${setSize} starter words`;
+}

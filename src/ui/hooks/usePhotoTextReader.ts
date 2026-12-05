@@ -7,6 +7,7 @@ import { readTextInPhoto } from '../../services/photoTextReader';
 import { useAppServices, useSettings } from '../AppServicesContext';
 import { showMessage } from '../confirm';
 import { useLanguagePacks } from '../LanguagePacksContext';
+import { useOwnerPermissions } from './useOwnerPermissions';
 
 const NO_TEXT_TITLE = 'No text found';
 const NO_TEXT_MESSAGE =
@@ -15,17 +16,29 @@ const NOT_READ_TITLE = 'Photo not read';
 const NOT_READ_MESSAGE = 'The photo could not be read. Please try another photo.';
 
 /**
- * Reading text in a photo for Find words in text, once the "Read text in photos" add-on is on
- * and its pack is installed. onText gets the text read; it is never called when the user backs out.
+ * Whether photos can be read: the "Read text in photos" add-on is on, the phone's owner allows it
+ * for this profile and its pack is installed.
  */
-export function usePhotoTextReader(onText: (text: string) => void) {
+export function usePhotoTextAvailability() {
   const { languageBundle } = useAppServices();
   const { settings } = useSettings();
   const { packs } = useLanguagePacks();
-  const [isReading, setIsReading] = useState(false);
+  const { mayUsePhotoText } = useOwnerPermissions();
   const modelDirectory = ocrPackForLanguage(packs, languageBundle.definition.id)?.ocrModelDirectory;
   const engine = photoTextEngine;
-  const canRead = settings.isPhotoTextAddOnEnabled && engine !== null && !!modelDirectory;
+  const isTurnedOn = settings.isPhotoTextAddOnEnabled && mayUsePhotoText;
+  const canRead = isTurnedOn && engine !== null && !!modelDirectory;
+  return { canRead, engine, modelDirectory };
+}
+
+/**
+ * Reading text in a photo for Find words in a photo. onText gets the text read; it is never called
+ * when the user backs out.
+ */
+export function usePhotoTextReader(onText: (text: string) => void) {
+  const { languageBundle } = useAppServices();
+  const { canRead, engine, modelDirectory } = usePhotoTextAvailability();
+  const [isReading, setIsReading] = useState(false);
 
   const readFrom = async (source: PhotoSource) => {
     if (!engine || !modelDirectory || isReading) return;

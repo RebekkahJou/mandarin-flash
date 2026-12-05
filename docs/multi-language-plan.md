@@ -1189,6 +1189,61 @@ From the user's docs/testing-notes.md, to finish before new languages. Decided 2
   original's setting.
 - The photo text "ready" hint quotes 'Find words in text'.
 
+Second round of notes, 2026-12-04:
+
+- **Leaving New Words:** a word seen in practice a set number of times (Settings: 10, 20, 30, 50
+  or Until learned; default 30) drops out of New Words, so newer words take its place. It stays
+  High practice; only the user moves it to another level. "Seen" counts Gotten, Partly correct
+  and Missed answers, all time.
+- **Add words:** "Add a word" becomes "Enter a word", outlined like the other ways to add.
+- **Word Basics:** Components and Zhuyin sit in their own section above Your lists, on both the
+  Word lists and Practice tabs; the section is left out when a profile has neither.
+- **Answer buttons as a compass,** each on the side its swipe goes: Partly correct centered on
+  top, Missed left and Gotten right (16 px apart), Learned centered below.
+- **Profile badge:** tapping it opens a small menu with Switch profile.
+- **Find words in a photo** is its own Add words button (shown once photo reading is ready),
+  separate from Find words in text, which is for pasted or typed text. Both use the same screen.
+- **All words multi-select:** selected words can be added to lists together, as well as deleted.
+  Each keeps its own meanings (no part-of-speech check, unlike adding one word).
+- **Fewer automatic lists:** starter and topic sets no longer create Time words, Measure words,
+  Particles or Pronouns lists (too few early words); those words go to General Vocabulary, and to
+  the matching list only if the user made it. Measure words is no longer a Mandarin default list,
+  just a suggestion. Existing profiles keep the lists they have.
+- **Starter sets (pack version 14):** set 1 holds the numbers 0–10, 100 and 1000 and the basic
+  question words (什麼, 誰, 哪裡, 幾, 怎麼, 為什麼, 多少, 哪, 嗎, 呢; 嗎 and 呢 now count as
+  question words); set 2 holds the rest of the question words. Each set passed its least basic
+  words to the next, so every set still has 50.
+- **Practice tab:** Cards per set moves to the top; empty lists aren't offered; with no words at
+  all, the tab shows "No words to practice yet" and an Add words button.
+- **Components list setting** (Settings → Word Basics), on by default. It mirrors whether the
+  Components list is shown, so hiding the list from its screen turns it off; turning it on shows
+  the list again or makes one.
+- **The phone's owner** is the first profile made, and its copies in other languages (same
+  name). Only the owner sees Language packs and Read text in photos, unless the owner's Settings
+  → Other profiles allow them (both off by default). The permissions are stored with the owner's
+  settings and other profiles read them from there. A pack file opened from outside installs
+  only for a profile allowed to get language packs. Photo text that another profile turned on
+  stops working if the owner takes the permission away.
+- **Profanity notice:** About shows it in full. Other profiles turning on Read text in photos get
+  a simpler version (the user's text); adding a profile keeps the full one.
+- **Clothing set** (Daily errands, pack version 15), reviewed by the user: clothes, shoes
+  (including dress shoes and safety shoes), bags, formal clothes (正式服裝 and 禮服), jewelry
+  (with 首飾) and wearing verbs (穿, 戴, 脫, 試穿). Taiwan words with mainland ones for
+  Simplified profiles: 洋裝/連衣裙, 太陽眼鏡/墨鏡, 公事包/公文包, 手環/手鏈, 項鍊/項鏈 (Taiwan's
+  spelling; the dictionary has 項鏈). 戒指 keeps the dictionary's jie4 zhi5 until checked.
+- **Who's practicing? screen:** a tab for every language (even just one), oldest language first,
+  up to 3 per row. Tabs take cerulean, orange, teal and smoky rose in turn (repeating): a pale
+  fill with dark text and an edge in the strong color (dark orange for orange, as it is a line).
+  The selected tab has a thicker edge and a bold label; the chosen language's profiles, oldest
+  first and with their icons, sit centered on a panel in that tab's pale color. The most
+  recently used language is still chosen when the screen opens.
+- **Get started** opens once for a newly made profile (first run or Add a new user): the new
+  profile opens, so its own words and settings are the ones changed. It offers Add 50 starter
+  words, Add words from a topic list (the topic sets dialog), Word Basics checkboxes (Learn
+  zhuyin, Components list) and More settings (the Settings screen as a modal, coming back to Get
+  started). Done goes to the welcome screen when there are several people, so the new person can
+  pick themselves. Copying several profiles at once opens Get started for the first one only.
+
 ## Phases
 
 Each phase ships on its own with tests and `npm run check` passing.

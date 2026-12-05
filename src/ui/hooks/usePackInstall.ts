@@ -23,27 +23,34 @@ const NO_FILE_STATE: PackInstallState = {
   message: 'No language pack was opened.',
 };
 
-/** Installs the pack file the user opened with the app (route B), once. */
-export function usePackInstall(sourceUri: string | undefined): PackInstallState {
+/**
+ * Installs the pack file the user opened with the app (route B), once. Until isReady, it waits
+ * (e.g. for the owner's permission) and shows as installing.
+ */
+export function usePackInstall(sourceUri: string | undefined, isReady = true): PackInstallState {
   const { installPack } = useLanguagePacks();
-  const [state, setState] = useState(sourceUri ? INSTALLING_STATE : NO_FILE_STATE);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [result, setResult] = useState<PackInstallState | null>(null);
   // Installing reads and copies a large file; a re-render must not start it a second time.
-  const hasStarted = useRef(false);
+  const startedRef = useRef(false);
 
   useEffect(() => {
-    if (hasStarted.current || !sourceUri) return;
-    hasStarted.current = true;
+    if (!isReady || startedRef.current || !sourceUri) return;
+    startedRef.current = true;
+    setHasStarted(true);
     installPack(sourceUri)
       .then((pack) =>
-        setState({
+        setResult({
           status: PackInstallStatus.Installed,
           message: packInstalledMessage(pack),
         }),
       )
       .catch((error: unknown) =>
-        setState({ status: PackInstallStatus.Failed, message: packFailureMessage(error) }),
+        setResult({ status: PackInstallStatus.Failed, message: packFailureMessage(error) }),
       );
-  }, [sourceUri, installPack]);
+  }, [isReady, sourceUri, installPack]);
 
-  return state;
+  if (result) return result;
+  if (!isReady || hasStarted) return INSTALLING_STATE;
+  return sourceUri ? INSTALLING_STATE : NO_FILE_STATE;
 }

@@ -1,7 +1,7 @@
 import type { DefaultWordListDefinition } from '../../domain/defaultWordLists';
 import { listKindFor } from '../../domain/defaultWordLists';
 import { FrequencyTier } from '../../domain/frequencyTier';
-import { selectNewWords } from '../../domain/newWordsList';
+import { hasBeenSeenEnough, selectNewWords } from '../../domain/newWordsList';
 import { ReviewAnswer } from '../../domain/reviewEvent';
 import type { SavedMeanings } from '../../domain/savedMeaningUpdates';
 import type { Word } from '../../domain/word';
@@ -45,12 +45,17 @@ export function createWordListRepository(database: SqlDatabase) {
   const settingsRepository = createSettingsRepository(database);
 
   /**
-   * The words in the profile's New Words list: High practice, never marked Learned and not a
-   * study card (components, script study), newest first up to the list size setting.
+   * The words in the profile's New Words list: High practice, never marked Learned, not a study
+   * card (components, script study) and seen fewer times than the seen limit setting, newest first
+   * up to the list size setting.
    */
   async function newWords(profileId: number): Promise<Word[]> {
-    const rows = await database.getAll<WordRow>(
-      `SELECT ${WORD_COLUMNS} FROM words
+    const rows = await database.getAll<WordRow & { times_seen: number }>(
+      `SELECT ${WORD_COLUMNS},
+              (SELECT COUNT(*) FROM review_events
+               WHERE review_events.word_id = words.id AND review_events.answer IN (?, ?, ?))
+                AS times_seen
+       FROM words
        WHERE words.profile_id = ? AND words.frequency_tier = ?
          AND NOT EXISTS (SELECT 1 FROM review_events
                          WHERE review_events.word_id = words.id AND review_events.answer = ?)
@@ -58,6 +63,9 @@ export function createWordListRepository(database: SqlDatabase) {
                          JOIN word_lists ON word_lists.id = word_list_entries.word_list_id
                          WHERE word_list_entries.word_id = words.id AND word_lists.kind IN (?, ?))`,
       [
+        ReviewAnswer.Gotten,
+        ReviewAnswer.PartlyCorrect,
+        ReviewAnswer.Missed,
         profileId,
         FrequencyTier.HighIncidence,
         ReviewAnswer.Learned,
@@ -65,8 +73,10 @@ export function createWordListRepository(database: SqlDatabase) {
         WordListKind.ScriptStudy,
       ],
     );
-    const { newWordsListSize } = await settingsRepository.loadSettings(profileId);
-    return selectNewWords(rows.map(toWord), newWordsListSize);
+    const { newWordsListSize, newWordsSeenLimit } =
+      await settingsRepository.loadSettings(profileId);
+    const candidates = rows.filter((row) => !hasBeenSeenEnough(row.times_seen, newWordsSeenLimit));
+    return selectNewWords(candidates.map(toWord), newWordsListSize);
   }
 
   async function listSummaries(profileId: number): Promise<WordListSummary[]> {

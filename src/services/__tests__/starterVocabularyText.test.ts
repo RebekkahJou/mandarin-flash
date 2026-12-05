@@ -1,6 +1,10 @@
 import { FrequencyTier } from '../../domain/frequencyTier';
 import type { StarterVocabularyStatus } from '../starterVocabulary';
-import { describeStarterSetAddition, starterVocabularyCardText } from '../starterVocabularyText';
+import {
+  addStarterWordsLabel,
+  describeStarterSetAddition,
+  starterVocabularyCardText,
+} from '../starterVocabularyText';
 
 const NO_SETS_ADDED: StarterVocabularyStatus = {
   addedSets: [],
@@ -76,5 +80,11 @@ describe('describeStarterSetAddition', () => {
     expect(
       describeStarterSetAddition({ addedWords: [], addedNouns: [], alreadyHadCount: 2 }),
     ).toContain('2 words you already had count toward the set.');
+  });
+});
+
+describe('addStarterWordsLabel', () => {
+  it('names the set size', () => {
+    expect(addStarterWordsLabel(50)).toBe('Add 50 starter words');
   });
 });

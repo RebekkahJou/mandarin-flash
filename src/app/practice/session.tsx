@@ -22,7 +22,8 @@ import { LEARNING_LEVEL_LABELS } from '../../services/learningLevelText';
 import { colors, fontSizes, spacing } from '../../ui/theme';
 
 /**
- * The arrow is the swipe direction for each answer (down: the word comes up less often). The
+ * The buttons sit like a compass, each on the side its swipe goes (down: the word comes up less
+ * often), and the arrow repeats that direction. The
  * ✗ and ✓ matter too: Missed (smoky rose) and Gotten (teal) look alike with deuteranopia and in
  * grayscale, so color alone can't tell them apart. Partly correct covers a wrong tone now and,
  * in other languages, e.g. a wrong noun gender or 2 of 3 meanings.
@@ -33,6 +34,9 @@ const ANSWER_BUTTON_LABELS = {
   gotten: '→ Gotten ✓',
   learned: '↓ Learned',
 } as const;
+
+/** Partly correct (top) and Learned (bottom) are as wide as Missed or Gotten, centered between them. */
+const COMPASS_END_BUTTON_WIDTH = '50%';
 
 /** e.g. "Practice (Nouns)"; just "Practice" when the list's name wasn't passed. */
 function practiceTitle(listName: string | undefined): string {
@@ -140,7 +144,18 @@ export default function PracticeSessionScreen() {
         <CompactButton label="End" onPress={practice.endSession} isOutlined />
       </View>
       <View style={styles.answerRows}>
-        <View style={styles.buttonRow}>
+        <View style={styles.compassEndRow}>
+          <View style={styles.compassEndButton}>
+            <PrimaryButton
+              label={ANSWER_BUTTON_LABELS.partlyCorrect}
+              isProminent
+              accessibilityLabel="Partly correct"
+              onPress={practice.markPartlyCorrect}
+              color={colors.partlyCorrect}
+            />
+          </View>
+        </View>
+        <View style={styles.compassMiddleRow}>
           <PrimaryButton
             label={ANSWER_BUTTON_LABELS.missed}
             isProminent
@@ -149,28 +164,23 @@ export default function PracticeSessionScreen() {
             color={colors.missed}
           />
           <PrimaryButton
-            label={ANSWER_BUTTON_LABELS.partlyCorrect}
-            isProminent
-            accessibilityLabel="Partly correct"
-            onPress={practice.markPartlyCorrect}
-            color={colors.partlyCorrect}
-          />
-        </View>
-        <View style={styles.buttonRow}>
-          <PrimaryButton
             label={ANSWER_BUTTON_LABELS.gotten}
             isProminent
             accessibilityLabel="Gotten"
             onPress={practice.markGotten}
             color={colors.gotten}
           />
-          <PrimaryButton
-            label={ANSWER_BUTTON_LABELS.learned}
-            isProminent
-            accessibilityLabel="Learned"
-            onPress={practice.markLearned}
-            color={colors.learned}
-          />
+        </View>
+        <View style={styles.compassEndRow}>
+          <View style={styles.compassEndButton}>
+            <PrimaryButton
+              label={ANSWER_BUTTON_LABELS.learned}
+              isProminent
+              accessibilityLabel="Learned"
+              onPress={practice.markLearned}
+              color={colors.learned}
+            />
+          </View>
         </View>
       </View>
 
@@ -210,6 +220,18 @@ const styles = StyleSheet.create({
   buttonRow: {
     flexDirection: 'row',
     gap: spacing.small,
+  },
+  compassMiddleRow: {
+    flexDirection: 'row',
+    gap: spacing.medium,
+  },
+  compassEndRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  compassEndButton: {
+    flexDirection: 'row',
+    width: COMPASS_END_BUTTON_WIDTH,
   },
   accessoryRow: {
     flexDirection: 'row',

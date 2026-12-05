@@ -18,14 +18,17 @@ import {
   selectedAllWordsOptions,
 } from '../../services/allWordsOptions';
 import { WordSortPlace } from '../../services/wordSorting';
+import { addSelectedToListsLabel } from '../../services/wordCount';
 import { deleteSelectedButtonLabel, deleteWordsPrompt } from '../../services/wordDeletionText';
 import { useAppServices, useSettings } from '../AppServicesContext';
 import { confirm } from '../confirm';
+import { useAddSelectedToLists } from './useAddSelectedToLists';
 import { useWordSorting } from './useWordSorting';
 
 /**
  * Every word in the profile with the names of its lists, filtered by the saved view options and
- * a search query, in the saved sort order. Words can be selected and deleted together.
+ * a search query, in the saved sort order. Words can be selected, then deleted or added to lists
+ * together.
  */
 export function useAllWords() {
   const { profileId, languageBundle, wordRepository, wordListRepository } = useAppServices();
@@ -79,6 +82,14 @@ export function useAllWords() {
     setSelectedWordIds(next);
   };
 
+  const selectedWords = words
+    .filter(({ word }) => selectedWordIds?.has(word.id))
+    .map(({ word, listIds }) => ({ wordId: word.id, listIds }));
+  const listAddition = useAddSelectedToLists(selectedWords, async () => {
+    setSelectedWordIds(null);
+    await refresh();
+  });
+
   const deleteSelected = async () => {
     if (!selectedWordIds || selectedWordIds.size === 0) return;
     const prompt = deleteWordsPrompt(selectedWordIds.size);
@@ -105,7 +116,9 @@ export function useAllWords() {
       hasSelection: (selectedWordIds?.size ?? 0) > 0,
       deleteLabel: deleteSelectedButtonLabel(selectedWordIds?.size ?? 0),
       deleteSelected: () => void deleteSelected(),
+      addToListsLabel: addSelectedToListsLabel(selectedWordIds?.size ?? 0),
     },
+    listAddition,
     options: {
       isVisible: isOptionsVisible,
       open: () => setIsOptionsVisible(true),

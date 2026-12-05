@@ -5,10 +5,15 @@ import { TEST_OCR_PACK_METADATA, TEST_PACK_METADATA } from '../../../data/testin
 import { LanguageId } from '../../../domain/language';
 import { PackKind } from '../../../domain/packMetadata';
 import type { LoadedPack } from '../../../services/packs/loadedPack';
+import {
+  PROFANITY_NOTICE_TITLE,
+  SIMPLE_PROFANITY_NOTICE,
+} from '../../../services/profanityNoticeText';
 import { useAppServices, useSettings } from '../../AppServicesContext';
 import { acknowledge } from '../../confirm';
 import { useLanguagePacks } from '../../LanguagePacksContext';
 import { useLanguagePackList } from '../useLanguagePackList';
+import { useOwnerPermissions } from '../useOwnerPermissions';
 import { usePhotoTextAddOn } from '../usePhotoTextAddOn';
 import { useStorePacks } from '../useStorePacks';
 
@@ -20,6 +25,7 @@ jest.mock('../../LanguagePacksContext', () => ({ useLanguagePacks: jest.fn() }))
 jest.mock('../../confirm', () => ({ acknowledge: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../useLanguagePackList', () => ({ useLanguagePackList: jest.fn() }));
 jest.mock('../useStorePacks', () => ({ useStorePacks: jest.fn() }));
+jest.mock('../useOwnerPermissions', () => ({ useOwnerPermissions: jest.fn() }));
 
 const updateSetting = jest.fn();
 
@@ -34,7 +40,16 @@ function loadedPack(kind: PackKind): LoadedPack {
   };
 }
 
-function setUp(packs: LoadedPack[], isPhotoTextAddOnEnabled = false) {
+function ownerPermissions(isOwner: boolean, mayUsePhotoText: boolean) {
+  return { isOwner, mayUsePhotoText } as ReturnType<typeof useOwnerPermissions>;
+}
+
+function setUp(
+  packs: LoadedPack[],
+  isPhotoTextAddOnEnabled = false,
+  permissions = ownerPermissions(true, true),
+) {
+  jest.mocked(useOwnerPermissions).mockReturnValue(permissions);
   jest.mocked(useAppServices).mockReturnValue({
     languageBundle: { definition: { id: LanguageId.MandarinTraditional } },
   } as ReturnType<typeof useAppServices>);
@@ -86,6 +101,19 @@ describe('usePhotoTextAddOn', () => {
     await result.current.toggle();
     expect(acknowledge).toHaveBeenCalledTimes(1);
     expect(updateSetting).toHaveBeenCalledWith('isPhotoTextAddOnEnabled', true);
+  });
+
+  it('gives other profiles the simpler notice', async () => {
+    setUp([loadedPack(PackKind.Language)], false, ownerPermissions(false, true));
+    const { result } = await renderHook(() => usePhotoTextAddOn());
+    await result.current.toggle();
+    expect(acknowledge).toHaveBeenCalledWith(PROFANITY_NOTICE_TITLE, SIMPLE_PROFANITY_NOTICE);
+  });
+
+  it("isn't offered to other profiles unless the owner allows it", async () => {
+    setUp([loadedPack(PackKind.Language)], false, ownerPermissions(false, false));
+    const { result } = await renderHook(() => usePhotoTextAddOn());
+    expect(result.current.isOffered).toBe(false);
   });
 
   it('turns the add-on off without the notice', async () => {

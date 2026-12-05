@@ -3,6 +3,7 @@
  */
 import { ComponentsWordList } from '../../domain/componentsWordList';
 import { FrequencyTier } from '../../domain/frequencyTier';
+import { NEW_WORDS_NO_SEEN_LIMIT } from '../../domain/newWordsList';
 import { GameKind, GameWinner } from '../../domain/gamePlayers';
 import { GeneralWordList } from '../../domain/generalWordList';
 import { LanguageId } from '../../domain/language';
@@ -64,7 +65,6 @@ describe('user database', () => {
       'Adjectives',
       'Adverbs',
       'Phrases',
-      'Measure words',
       'Components',
     ]);
     const verbs = summaries.find((summary) => summary.list.name === 'Verbs')?.list;
@@ -302,6 +302,47 @@ describe('user database', () => {
     expect(summaries.find(({ list }) => list.name === 'New Words')?.length).toBe(11);
   });
 
+  it('takes words out of New Words, but not High practice, once seen enough times', async () => {
+    const { database, profile, wordRepository, wordListRepository, listIdByName } = await setUp();
+    const word = await wordRepository.findOrCreateWord({
+      profileId: profile.id,
+      headword: '書',
+      reading: 'shu1',
+      definitions: ['book'],
+    });
+    await createSettingsRepository(database).saveSetting(profile.id, 'newWordsSeenLimit', 10);
+    const reviewEvents = createReviewEventRepository(database);
+    for (let answeredAtMs = 0; answeredAtMs < 9; answeredAtMs++) {
+      await reviewEvents.recordReviewEvent({
+        profileId: profile.id,
+        wordId: word.id,
+        answer: ReviewAnswer.Missed,
+        answeredAtMs,
+      });
+    }
+    const newWordsLength = async () =>
+      (await wordListRepository.getListWithEntries(listIdByName('New Words')))?.length;
+    expect(await newWordsLength()).toBe(1);
+
+    await reviewEvents.recordReviewEvent({
+      profileId: profile.id,
+      wordId: word.id,
+      answer: ReviewAnswer.PartlyCorrect,
+      answeredAtMs: 9,
+    });
+    expect(await newWordsLength()).toBe(0);
+    expect((await wordRepository.getWord(word.id))?.frequencyTier).toBe(
+      FrequencyTier.HighIncidence,
+    );
+
+    await createSettingsRepository(database).saveSetting(
+      profile.id,
+      'newWordsSeenLimit',
+      NEW_WORDS_NO_SEEN_LIMIT,
+    );
+    expect(await newWordsLength()).toBe(1);
+  });
+
   it('leaves study cards such as components out of New Words', async () => {
     const { profile, wordRepository, wordListRepository, listIdByName } = await setUp();
     const component = await wordRepository.findOrCreateWord({
@@ -396,7 +437,7 @@ describe('user database', () => {
     await wordListRepository.renameList(listIdByName('Phrases'), 'Sayings');
     const list = await wordListRepository.getListWithEntries(listIdByName('Phrases'));
     expect(list?.name).toBe('Sayings');
-    expect((await wordListRepository.listSummaries(profile.id)).length).toBe(10);
+    expect((await wordListRepository.listSummaries(profile.id)).length).toBe(9);
   });
 
   it('deletes a list and its entries but keeps the words', async () => {

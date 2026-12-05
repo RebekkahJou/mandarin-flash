@@ -36,15 +36,20 @@ export interface LanguageDefinition {
   variantName: string;
   /** A one-character label for the other written form, e.g. 简. */
   variantSymbol: string;
-  /** Lists this language's profiles start with after the shared defaults, e.g. Measure words. */
+  /** Lists this language's profiles start with after the shared defaults, e.g. Components. */
   extraDefaultWordLists: readonly DefaultWordListDefinition[];
+  /** Lists only this language offers when the user creates a list, e.g. Measure words. */
+  extraSuggestedWordLists: readonly DefaultWordListDefinition[];
   /** The language's own orders for All words, in menu order (English and learning level apply to all). */
   wordSorts: readonly WordSort[];
 }
 
 const MANDARIN_EXTRA_DEFAULT_WORD_LISTS: readonly DefaultWordListDefinition[] = [
-  { name: 'Measure words', partOfSpeech: PartOfSpeech.MeasureWord },
   { name: COMPONENTS_LIST_NAME, kind: WordListKind.Components },
+];
+
+const MANDARIN_EXTRA_SUGGESTED_WORD_LISTS: readonly DefaultWordListDefinition[] = [
+  { name: 'Measure words', partOfSpeech: PartOfSpeech.MeasureWord },
 ];
 
 const MANDARIN_TRADITIONAL: LanguageDefinition = {
@@ -57,6 +62,7 @@ const MANDARIN_TRADITIONAL: LanguageDefinition = {
   variantName: 'Simplified',
   variantSymbol: '简',
   extraDefaultWordLists: MANDARIN_EXTRA_DEFAULT_WORD_LISTS,
+  extraSuggestedWordLists: MANDARIN_EXTRA_SUGGESTED_WORD_LISTS,
   wordSorts: [WordSort.Pinyin, WordSort.Radical, WordSort.Zhuyin],
 };
 
@@ -71,6 +77,7 @@ const MANDARIN_SIMPLIFIED: LanguageDefinition = {
   variantName: 'Traditional',
   variantSymbol: '繁',
   extraDefaultWordLists: MANDARIN_EXTRA_DEFAULT_WORD_LISTS,
+  extraSuggestedWordLists: MANDARIN_EXTRA_SUGGESTED_WORD_LISTS,
   // Mainland dictionaries are ordered by pinyin, so there is no separate character sort.
   wordSorts: [WordSort.Pinyin, WordSort.Zhuyin],
 };

@@ -24,7 +24,7 @@ export function packInstalledMessage(pack: { kind: PackKind; metadata: PackMetad
   const { metadata } = pack;
   const installed = `The ${metadata.title} pack (version ${metadata.packVersion}) is installed.`;
   if (pack.kind === PackKind.Ocr) {
-    return `${installed} Find words in text can now read photos in ${packLanguageNames(metadata)}.`;
+    return `${installed} Find words in a photo now reads photos in ${packLanguageNames(metadata)}.`;
   }
   return `${installed} ${packLanguageNames(metadata)} now use it.`;
 }

@@ -1,5 +1,22 @@
-import { isNewWordsList, listsForAddingWords, selectNewWords } from '../newWordsList';
+import {
+  NEW_WORDS_NO_SEEN_LIMIT,
+  hasBeenSeenEnough,
+  isNewWordsList,
+  listsForAddingWords,
+  selectNewWords,
+} from '../newWordsList';
 import { WordListKind } from '../wordList';
+
+describe('hasBeenSeenEnough', () => {
+  it('is true once a word has been seen as often as the limit', () => {
+    expect(hasBeenSeenEnough(29, 30)).toBe(false);
+    expect(hasBeenSeenEnough(30, 30)).toBe(true);
+  });
+
+  it('is never true without a limit', () => {
+    expect(hasBeenSeenEnough(1000, NEW_WORDS_NO_SEEN_LIMIT)).toBe(false);
+  });
+});
 
 describe('selectNewWords', () => {
   it('takes the most recently added words, up to the list size', () => {

@@ -7,7 +7,7 @@ import {
   definitionsForEntry,
   definitionsOverrideFor,
   haveSameMeanings,
-  isSpecialPracticeList,
+  isWordBasicsList,
   isWordListKind,
 } from '../wordList';
 import { makeWord } from './testWords';
@@ -119,13 +119,13 @@ describe('allMeaningsOf', () => {
   });
 });
 
-describe('isSpecialPracticeList', () => {
+describe('isWordBasicsList', () => {
   it('is true for components and script study lists only', () => {
-    expect(isSpecialPracticeList({ kind: WordListKind.Components })).toBe(true);
-    expect(isSpecialPracticeList({ kind: WordListKind.ScriptStudy })).toBe(true);
-    expect(isSpecialPracticeList({ kind: WordListKind.General })).toBe(false);
-    expect(isSpecialPracticeList({ kind: WordListKind.PartOfSpeech })).toBe(false);
-    expect(isSpecialPracticeList({ kind: WordListKind.NewWords })).toBe(false);
+    expect(isWordBasicsList({ kind: WordListKind.Components })).toBe(true);
+    expect(isWordBasicsList({ kind: WordListKind.ScriptStudy })).toBe(true);
+    expect(isWordBasicsList({ kind: WordListKind.General })).toBe(false);
+    expect(isWordBasicsList({ kind: WordListKind.PartOfSpeech })).toBe(false);
+    expect(isWordBasicsList({ kind: WordListKind.NewWords })).toBe(false);
   });
 });
 

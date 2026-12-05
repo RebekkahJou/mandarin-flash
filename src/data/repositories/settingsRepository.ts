@@ -1,5 +1,10 @@
-import type { NewWordsListSize } from '../../domain/newWordsList';
-import { DEFAULT_NEW_WORDS_LIST_SIZE, NEW_WORDS_LIST_SIZES } from '../../domain/newWordsList';
+import type { NewWordsListSize, NewWordsSeenLimit } from '../../domain/newWordsList';
+import {
+  DEFAULT_NEW_WORDS_LIST_SIZE,
+  DEFAULT_NEW_WORDS_SEEN_LIMIT,
+  NEW_WORDS_LIST_SIZES,
+  NEW_WORDS_SEEN_LIMITS,
+} from '../../domain/newWordsList';
 import type { PracticeSetSize } from '../../domain/practiceSetBuilder';
 import { DEFAULT_PRACTICE_SET_SIZE, PRACTICE_SET_SIZES } from '../../domain/practiceSetBuilder';
 import { WordSort } from '../../domain/wordSort';
@@ -23,6 +28,8 @@ export interface AppSettings {
   defaultPracticeSetSize: PracticeSetSize;
   /** How many words the New Words list holds at most. */
   newWordsListSize: NewWordsListSize;
+  /** How many times a word is seen in practice before it leaves New Words (it stays High practice). */
+  newWordsSeenLimit: NewWordsSeenLimit;
   /** Show the Zhuyin study list (only while pronunciation isn't shown as zhuyin alone). */
   learnZhuyin: boolean;
   /** All words view options. */
@@ -39,8 +46,12 @@ export interface AppSettings {
   wordListsSubSort: WordSort;
   /** The Challenges add-on (games with another profile) is turned on, so the Challenges tab shows. */
   isGamesAddOnEnabled: boolean;
-  /** The photo text add-on is turned on, so Find words in text can read text in a photo. */
+  /** The photo text add-on is turned on, so Add words offers Find words in a photo. */
   isPhotoTextAddOnEnabled: boolean;
+  /** Only read from the owner's settings (see ownerPermissions): other profiles may use photo text. */
+  othersMayUsePhotoText: boolean;
+  /** Only read from the owner's settings: other profiles may get language packs. */
+  othersMayGetLanguages: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -48,6 +59,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   simplifiedDisplay: SimplifiedDisplay.Hidden,
   defaultPracticeSetSize: DEFAULT_PRACTICE_SET_SIZE,
   newWordsListSize: DEFAULT_NEW_WORDS_LIST_SIZE,
+  newWordsSeenLimit: DEFAULT_NEW_WORDS_SEEN_LIMIT,
   learnZhuyin: false,
   allWordsShowsScriptStudyCards: true,
   allWordsShowsComponents: true,
@@ -59,6 +71,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   wordListsSubSort: WordSort.Newest,
   isGamesAddOnEnabled: false,
   isPhotoTextAddOnEnabled: false,
+  othersMayUsePhotoText: false,
+  othersMayGetLanguages: false,
 };
 
 type BooleanSettingKey = {
@@ -73,6 +87,8 @@ const BOOLEAN_SETTING_KEYS: readonly BooleanSettingKey[] = [
   'allWordsShowsLearningLevel',
   'isGamesAddOnEnabled',
   'isPhotoTextAddOnEnabled',
+  'othersMayUsePhotoText',
+  'othersMayGetLanguages',
 ];
 
 function oneOf<T extends string | number | boolean>(
@@ -112,6 +128,11 @@ function parseSettings(storedValues: Record<string, unknown>): AppSettings {
       NEW_WORDS_LIST_SIZES,
       storedValues.newWordsListSize,
       DEFAULT_SETTINGS.newWordsListSize,
+    ),
+    newWordsSeenLimit: oneOf(
+      NEW_WORDS_SEEN_LIMITS,
+      storedValues.newWordsSeenLimit,
+      DEFAULT_SETTINGS.newWordsSeenLimit,
     ),
     allWordsSort: oneOf(
       Object.values(WordSort),

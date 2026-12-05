@@ -1,4 +1,4 @@
-// Turns the lines the OCR engine read in a photo into text for Find words in text.
+// Turns the lines the OCR engine read in a photo into text for Find words in a photo.
 
 /** One line of text read in a photo. */
 export interface RecognizedLine {

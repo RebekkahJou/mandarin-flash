@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { PracticeSetSize } from '../../domain/practiceSetBuilder';
-import { isSpecialPracticeList } from '../../domain/wordList';
+import { WORD_BASICS_TITLE, isWordBasicsList } from '../../domain/wordList';
 import { PRACTICE_SET_SIZES } from '../../domain/practiceSetBuilder';
 import { resumePausedSetLabel } from '../../services/pausedPracticeText';
 import { PracticeStart } from '../../services/practiceSetLoading';
@@ -22,7 +22,11 @@ import { colors, fontSizes, spacing } from '../../ui/theme';
 const SET_SIZE_CHOICES = PRACTICE_SET_SIZES.map((size) => ({ value: size, label: `${size}` }));
 
 export default function PracticeSetupScreen() {
-  const { summaries } = useWordListSummaries();
+  const { summaries: allSummaries } = useWordListSummaries();
+  // Summaries are empty until they load; a profile always has lists.
+  const hasLoaded = allSummaries.length > 0;
+  // Empty lists have nothing to practice, so they aren't offered.
+  const summaries = allSummaries.filter((summary) => summary.length > 0);
   const { settings } = useSettings();
   const pausedSets = usePausedPracticeSets();
   const savedSets = useSavedPracticeSets();
@@ -32,12 +36,7 @@ export default function PracticeSetupScreen() {
   const setSize = chosenSetSize ?? settings.defaultPracticeSetSize;
 
   const selectedSummary = summaries.find((summary) => summary.list.id === selectedListId);
-  const canStart = selectedSummary !== undefined && selectedSummary.length > 0;
-  const emptyListHint =
-    selectedSummary?.length === 0 ? (
-      <Text style={styles.hint}>This list is empty. Add words from the Word lists tab.</Text>
-    ) : null;
-  const isStartDisabled = !canStart;
+  const isStartDisabled = selectedSummary === undefined;
 
   const openSession = (wordListId: number, sessionSetSize: number, start: PracticeStart) => {
     const list = summaries.find((summary) => summary.list.id === wordListId)?.list;
@@ -98,36 +97,57 @@ export default function PracticeSetupScreen() {
     />
   );
   const wordListRows = summaries
-    .filter((summary) => !isSpecialPracticeList(summary.list))
+    .filter((summary) => !isWordBasicsList(summary.list))
     .map(renderListRow);
-  const specialPracticeRows = summaries
-    .filter((summary) => isSpecialPracticeList(summary.list))
+  const wordBasicsRows = summaries
+    .filter((summary) => isWordBasicsList(summary.list))
     .map(renderListRow);
-  const specialPracticeSection =
-    specialPracticeRows.length > 0 ? (
+  const wordBasicsSection =
+    wordBasicsRows.length > 0 ? (
       <>
-        <SectionTitle title="Special practice" />
-        <View style={styles.lists}>{specialPracticeRows}</View>
+        <SectionTitle title={WORD_BASICS_TITLE} />
+        <View style={styles.lists}>{wordBasicsRows}</View>
       </>
     ) : null;
+
+  const yourListsSection =
+    wordListRows.length > 0 ? (
+      <>
+        <SectionTitle title="Your lists" />
+        <View style={styles.lists}>{wordListRows}</View>
+      </>
+    ) : null;
+
+  if (hasLoaded && summaries.length === 0) {
+    return (
+      <ScreenContainer>
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyTitle}>No words to practice yet</Text>
+          <View style={styles.startRow}>
+            <PrimaryButton
+              label="Add words to practice"
+              onPress={() => router.push('/words/add-words')}
+            />
+          </View>
+        </View>
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-        <SectionTitle title="Choose a word list" />
-        <View style={styles.lists}>{wordListRows}</View>
-        {specialPracticeSection}
-
         <SectionTitle title="Cards per set" />
         <ChoiceChips
           choices={SET_SIZE_CHOICES}
           selectedValue={setSize}
           onSelect={setChosenSetSize}
         />
+        {wordBasicsSection}
+        {yourListsSection}
       </ScrollView>
 
       <View style={styles.footer}>
-        {emptyListHint}
         {resumeButton}
         <View style={styles.startRow}>
           <PrimaryButton
@@ -165,5 +185,16 @@ const styles = StyleSheet.create({
   },
   startRow: {
     flexDirection: 'row',
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: spacing.large,
+  },
+  emptyTitle: {
+    fontSize: fontSizes.title,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    textAlign: 'center',
   },
 });
