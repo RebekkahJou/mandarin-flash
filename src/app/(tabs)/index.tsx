@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { PracticeSetSize } from '../../domain/practiceSetBuilder';
+import { WORD_BASICS_TITLE, isWordBasicsList } from '../../domain/wordList';
 import { PRACTICE_SET_SIZES } from '../../domain/practiceSetBuilder';
 import { resumePausedSetLabel } from '../../services/pausedPracticeText';
 import { PracticeStart } from '../../services/practiceSetLoading';
@@ -21,7 +22,11 @@ import { colors, fontSizes, spacing } from '../../ui/theme';
 const SET_SIZE_CHOICES = PRACTICE_SET_SIZES.map((size) => ({ value: size, label: `${size}` }));
 
 export default function PracticeSetupScreen() {
-  const { summaries } = useWordListSummaries();
+  const { summaries: allSummaries } = useWordListSummaries();
+  // Summaries are empty until they load; a profile always has lists.
+  const hasLoaded = allSummaries.length > 0;
+  // Empty lists have nothing to practice, so they aren't offered.
+  const summaries = allSummaries.filter((summary) => summary.length > 0);
   const { settings } = useSettings();
   const pausedSets = usePausedPracticeSets();
   const savedSets = useSavedPracticeSets();
@@ -31,18 +36,21 @@ export default function PracticeSetupScreen() {
   const setSize = chosenSetSize ?? settings.defaultPracticeSetSize;
 
   const selectedSummary = summaries.find((summary) => summary.list.id === selectedListId);
-  const canStart = selectedSummary !== undefined && selectedSummary.length > 0;
-  const emptyListHint =
-    selectedSummary?.length === 0 ? (
-      <Text style={styles.hint}>This list is empty. Add words from the Word lists tab.</Text>
-    ) : null;
-  const isStartDisabled = !canStart;
+  const isStartDisabled = selectedSummary === undefined;
 
-  const openSession = (wordListId: number, sessionSetSize: number, start: PracticeStart) =>
+  const openSession = (wordListId: number, sessionSetSize: number, start: PracticeStart) => {
+    const list = summaries.find((summary) => summary.list.id === wordListId)?.list;
     router.push({
       pathname: '/practice/session',
-      params: { listId: String(wordListId), setSize: String(sessionSetSize), start },
+      params: {
+        listId: String(wordListId),
+        setSize: String(sessionSetSize),
+        start,
+        listName: list?.name ?? '',
+        listKind: list?.kind ?? '',
+      },
     });
+  };
 
   const startPractice = async () => {
     if (!selectedSummary) return;
@@ -79,42 +87,95 @@ export default function PracticeSetupScreen() {
     </View>
   ) : null;
 
-  return (
-    <ScreenContainer isScrollable>
-      <SectionTitle title="Choose a word list" />
-      <View style={styles.lists}>
-        {summaries.map(({ list, length }) => {
-          const isSelected = list.id === selectedListId;
-          return (
-            <WordListRow
-              key={list.id}
-              name={list.name}
-              wordCount={length}
-              isSelected={isSelected}
-              onPress={() => setSelectedListId(list.id)}
+  const renderListRow = ({ list, length }: (typeof summaries)[number]) => (
+    <WordListRow
+      key={list.id}
+      name={list.name}
+      wordCount={length}
+      isSelected={list.id === selectedListId}
+      onPress={() => setSelectedListId(list.id)}
+    />
+  );
+  const wordListRows = summaries
+    .filter((summary) => !isWordBasicsList(summary.list))
+    .map(renderListRow);
+  const wordBasicsRows = summaries
+    .filter((summary) => isWordBasicsList(summary.list))
+    .map(renderListRow);
+  const wordBasicsSection =
+    wordBasicsRows.length > 0 ? (
+      <>
+        <SectionTitle title={WORD_BASICS_TITLE} />
+        <View style={styles.lists}>{wordBasicsRows}</View>
+      </>
+    ) : null;
+
+  const yourListsSection =
+    wordListRows.length > 0 ? (
+      <>
+        <SectionTitle title="Your lists" />
+        <View style={styles.lists}>{wordListRows}</View>
+      </>
+    ) : null;
+
+  if (hasLoaded && summaries.length === 0) {
+    return (
+      <ScreenContainer>
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyTitle}>No words to practice yet</Text>
+          <View style={styles.startRow}>
+            <PrimaryButton
+              label="Add words to practice"
+              onPress={() => router.push('/words/add-words')}
             />
-          );
-        })}
-      </View>
+          </View>
+        </View>
+      </ScreenContainer>
+    );
+  }
 
-      <SectionTitle title="Cards per set" />
-      <ChoiceChips choices={SET_SIZE_CHOICES} selectedValue={setSize} onSelect={setChosenSetSize} />
-
-      {emptyListHint}
-      {resumeButton}
-      <View style={styles.startRow}>
-        <PrimaryButton
-          label="Start practice"
-          onPress={() => void startPractice()}
-          isDisabled={isStartDisabled}
+  return (
+    <ScreenContainer>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+        <SectionTitle title="Cards per set" />
+        <ChoiceChips
+          choices={SET_SIZE_CHOICES}
+          selectedValue={setSize}
+          onSelect={setChosenSetSize}
         />
+        {wordBasicsSection}
+        {yourListsSection}
+      </ScrollView>
+
+      <View style={styles.footer}>
+        {resumeButton}
+        <View style={styles.startRow}>
+          <PrimaryButton
+            label="Start practice"
+            onPress={() => void startPractice()}
+            isDisabled={isStartDisabled}
+          />
+        </View>
+        {savedSetSection}
       </View>
-      {savedSetSection}
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    gap: spacing.medium,
+    paddingBottom: spacing.medium,
+  },
+  footer: {
+    gap: spacing.small,
+    paddingTop: spacing.small,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
   lists: {
     gap: spacing.small,
   },
@@ -124,5 +185,16 @@ const styles = StyleSheet.create({
   },
   startRow: {
     flexDirection: 'row',
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: spacing.large,
+  },
+  emptyTitle: {
+    fontSize: fontSizes.title,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    textAlign: 'center',
   },
 });

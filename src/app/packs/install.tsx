@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
+import { useOwnerPermissions } from '../../ui/hooks/useOwnerPermissions';
 import { PackInstallStatus, usePackInstall } from '../../ui/hooks/usePackInstall';
 import { colors, fontSizes, spacing } from '../../ui/theme';
 
@@ -12,10 +13,22 @@ function leave() {
   else router.replace('/');
 }
 
-/** Shown when the user opens a downloaded .mfpack file with the app. */
+const NOT_ALLOWED_MESSAGE =
+  "Only this phone's owner can add language packs. Ask them to add it, or to let other profiles get language packs in Settings.";
+
+/**
+ * Shown when the user opens a downloaded .mfpack file with the app. Profiles the phone's owner
+ * hasn't let get language packs see a note instead.
+ */
 export default function InstallPackScreen() {
   const { uri } = useLocalSearchParams<{ uri?: string }>();
-  const { status, message } = usePackInstall(uri);
+  const { isLoaded, mayGetLanguages } = useOwnerPermissions();
+  const isNotAllowed = isLoaded && !mayGetLanguages;
+  // Nothing installs until the owner's permission is known.
+  const allowedUri = isLoaded && mayGetLanguages ? uri : undefined;
+  const install = usePackInstall(allowedUri, isLoaded);
+  const status = isNotAllowed ? PackInstallStatus.Failed : install.status;
+  const message = isNotAllowed ? NOT_ALLOWED_MESSAGE : install.message;
   const isInstalling = status === PackInstallStatus.Installing;
   const progress = isInstalling ? <ActivityIndicator color={colors.accent} size="large" /> : null;
   const doneButton = isInstalling ? null : (

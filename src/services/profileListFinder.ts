@@ -18,6 +18,7 @@ function findList(lists: readonly WordList[], definition: DefaultWordListDefinit
 /**
  * Finds a profile's lists by definition, creating any that are missing, for bulk adds such as
  * starter sets. Hidden lists aren't found, so a hidden list of the same name is left alone.
+ * With shouldCreate false, a missing list stays missing and the result is null.
  */
 export async function createProfileListFinder(
   profileId: number,
@@ -26,13 +27,23 @@ export async function createProfileListFinder(
   const loadLists = async () =>
     (await wordListRepository.listSummaries(profileId)).map(({ list }) => list);
   let lists = await loadLists();
-  return async function ensureList(definition: DefaultWordListDefinition): Promise<WordList> {
+  async function ensureList(definition: DefaultWordListDefinition): Promise<WordList>;
+  async function ensureList(
+    definition: DefaultWordListDefinition,
+    shouldCreate: boolean,
+  ): Promise<WordList | null>;
+  async function ensureList(
+    definition: DefaultWordListDefinition,
+    shouldCreate = true,
+  ): Promise<WordList | null> {
     const existing = findList(lists, definition);
     if (existing) return existing;
+    if (!shouldCreate) return null;
     const newListId = await wordListRepository.createList(profileId, definition);
     lists = await loadLists();
     const created = lists.find((list) => list.id === newListId);
     if (!created) throw new Error(`The ${definition.name} list could not be created.`);
     return created;
-  };
+  }
+  return ensureList;
 }

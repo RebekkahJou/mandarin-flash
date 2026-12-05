@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { PracticeCard } from '../../domain/practiceCard';
 import { ReviewAnswer } from '../../domain/reviewEvent';
+import { markLearnedMessage } from '../../services/learningLevelText';
 import type { CardAnswerResult, PracticeSession } from '../../domain/practiceSession';
 import type { SessionTimes } from '../../domain/sessionTimer';
 import type { CardFontFamily } from '../../services/fontRotation';
@@ -181,6 +182,14 @@ export function usePracticeSession(wordListId: number, setSize: number, start: P
     showNextCard(loaded.session.markMissed());
   }, [recordAnswer, showNextCard]);
 
+  const markPartlyCorrect = useCallback(() => {
+    const loaded = loadedRef.current;
+    const wordId = loaded?.session.currentWordId;
+    if (!loaded || wordId === undefined) return;
+    recordAnswer(wordId, ReviewAnswer.PartlyCorrect);
+    showNextCard(loaded.session.markPartlyCorrect());
+  }, [recordAnswer, showNextCard]);
+
   const markGotten = useCallback(() => {
     const loaded = loadedRef.current;
     const wordId = loaded?.session.currentWordId;
@@ -193,11 +202,10 @@ export function usePracticeSession(wordListId: number, setSize: number, start: P
     const loaded = loadedRef.current;
     const wordId = loaded?.session.currentWordId;
     if (!loaded || wordId === undefined) return;
-    const isConfirmed = await confirm(
-      'Mark as learned?',
-      'This word will be shown less often in practice, in every list it belongs to.',
-      'Mark learned',
-    );
+    const card = loaded.cardsByWordId.get(wordId);
+    if (!card) return;
+    const message = markLearnedMessage(card.word.frequencyTier);
+    const isConfirmed = await confirm('Mark as learned?', message, 'Mark learned');
     if (!isConfirmed) return;
     await wordRepository.markWordLearned(wordId);
     recordAnswer(wordId, ReviewAnswer.Learned);
@@ -215,6 +223,7 @@ export function usePracticeSession(wordListId: number, setSize: number, start: P
     isDeckCompletePromptVisible,
     keepGoing: () => setIsDeckCompletePromptVisible(false),
     markMissed,
+    markPartlyCorrect,
     markGotten,
     markLearned,
     endSession,

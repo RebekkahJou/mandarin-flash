@@ -32,7 +32,7 @@ describe('pack messages', () => {
 
   it('says what an installed OCR pack lets the user do', () => {
     expect(packInstalledMessage({ kind: PackKind.Ocr, metadata: TEST_OCR_PACK_METADATA })).toBe(
-      'The Chinese photo text pack (version 1) is installed. Find words in text can now read photos in Mandarin (Traditional), Mandarin (Simplified).',
+      'The Chinese photo text pack (version 1) is installed. Find words in a photo now reads photos in Mandarin (Traditional), Mandarin (Simplified).',
     );
   });
 });

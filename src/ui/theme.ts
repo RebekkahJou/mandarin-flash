@@ -18,6 +18,10 @@ const palette = {
   white: '#FFFFFF',
   amber: '#8A5A00',
   paleAmber: '#FDF0D5',
+  paleCerulean: '#DCEBF2',
+  paleOrange: '#FCE4D9',
+  paleTeal: '#DEE8E5',
+  paleRose: '#EEE3E5',
 } as const;
 
 /**
@@ -39,6 +43,8 @@ export const colors = {
   accentStrong: palette.darkOrange,
   phonetic: palette.cerulean,
   missed: palette.smokyRose,
+  /** Amber, lighter than smoky rose and teal, and labelled, so it isn't told apart by hue. */
+  partlyCorrect: palette.amber,
   gotten: palette.teal,
   learned: palette.deepCerulean,
   /** Marks rows that work differently from their neighbours, such as All words. */
@@ -49,6 +55,18 @@ export const colors = {
   warningSurface: palette.paleAmber,
   overlay: 'rgba(28, 28, 28, 0.45)',
 } as const;
+
+/**
+ * The welcome screen's language tabs take these in turn, repeating after the last: a strong edge
+ * and a pale fill behind dark text (the fill also sits behind that language's profiles). Each tab
+ * is labelled with its language, so the colors never have to be told apart.
+ */
+export const languageTabColors = [
+  { edge: palette.cerulean, fill: palette.paleCerulean },
+  { edge: palette.darkOrange, fill: palette.paleOrange },
+  { edge: palette.teal, fill: palette.paleTeal },
+  { edge: palette.smokyRose, fill: palette.paleRose },
+] as const;
 
 export const spacing = {
   extraSmall: 4,

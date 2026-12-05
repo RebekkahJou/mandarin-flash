@@ -1,6 +1,7 @@
 /**
  * The New Words list: the profile's most recently added High practice words that were never
- * marked Learned, as a small focus set. It is worked out from the words each time, never stored.
+ * marked Learned and haven't been seen too often yet, as a small focus set. It is worked out from
+ * the words each time, never stored. A word that leaves it stays High practice.
  */
 import type { WordList } from './wordList';
 import { WordListKind } from './wordList';
@@ -11,10 +12,21 @@ export const NEW_WORDS_LIST_SIZES = [10, 20, 30, 40] as const;
 export type NewWordsListSize = (typeof NEW_WORDS_LIST_SIZES)[number];
 export const DEFAULT_NEW_WORDS_LIST_SIZE: NewWordsListSize = 10;
 
+/** Keeps a word in New Words, however often it is seen, until it is marked Learned. */
+export const NEW_WORDS_NO_SEEN_LIMIT = 'never';
+export const NEW_WORDS_SEEN_LIMITS = [10, 20, 30, 50, NEW_WORDS_NO_SEEN_LIMIT] as const;
+/** How many times a word can be seen in practice before it leaves New Words. */
+export type NewWordsSeenLimit = (typeof NEW_WORDS_SEEN_LIMITS)[number];
+export const DEFAULT_NEW_WORDS_SEEN_LIMIT: NewWordsSeenLimit = 30;
+
 /** A word that may join New Words: High practice and never marked Learned. */
 export interface NewWordCandidate {
   id: number;
   addedAtMs: number;
+}
+
+export function hasBeenSeenEnough(timesSeen: number, seenLimit: NewWordsSeenLimit): boolean {
+  return seenLimit !== NEW_WORDS_NO_SEEN_LIMIT && timesSeen >= seenLimit;
 }
 
 /**

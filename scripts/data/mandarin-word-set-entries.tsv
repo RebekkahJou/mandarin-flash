@@ -67,7 +67,6 @@ body-symptoms	背	bei4	noun	back
 body-symptoms	腰	yao1	noun	lower back; waist		
 body-symptoms	肚子	du4 zi5	noun	belly, tummy		
 body-symptoms	胃	wei4	noun	stomach		
-body-symptoms	屁股	pi4 gu3	noun	bottom, buttocks		
 body-symptoms	腿	tui3	noun	leg		
 body-symptoms	膝蓋	xi1 gai4	noun	knee		
 body-symptoms	腳	jiao3	noun	foot		
@@ -2097,3 +2096,61 @@ gold-card	薪資證明	xin1 zi1 zheng4 ming2	noun	proof of salary	zh-Hant
 gold-card	學歷證明	xue2 li4 zheng4 ming2	noun	proof of education		
 gold-card	無犯罪紀錄證明	wu2 fan4 zui4 ji4 lu4 zheng4 ming2	noun	police clearance certificate	zh-Hant	
 gold-card	租稅優惠	zu1 shui4 you1 hui4	noun	tax benefits	zh-Hant	
+clothing	衣服	yi1 fu2	noun	clothes		
+clothing	上衣	shang4 yi1	noun	top; upper garment		
+clothing	褲子	ku4 zi5	noun	pants; trousers		
+clothing	裙子	qun2 zi5	noun	skirt		
+clothing	洋裝	yang2 zhuang1	noun	dress	zh-Hant	
+clothing	連衣裙	lian2 yi1 qun2	noun	dress	zh-Hans	
+clothing	外套	wai4 tao4	noun	jacket; coat		
+clothing	襯衫	chen4 shan1	noun	shirt; blouse		
+clothing	T恤	T xu4	noun	T-shirt		
+clothing	毛衣	mao2 yi1	noun	sweater		
+clothing	短褲	duan3 ku4	noun	shorts		
+clothing	牛仔褲	niu2 zai3 ku4	noun	jeans		
+clothing	睡衣	shui4 yi1	noun	pajamas		
+clothing	內衣	nei4 yi1	noun	underwear; undershirt		
+clothing	內褲	nei4 ku4	noun	underpants		
+clothing	制服	zhi4 fu2	noun	uniform		
+clothing	泳衣	yong3 yi1	noun	swimsuit		
+clothing	雨衣	yu3 yi1	noun	raincoat		
+clothing	正式服裝	zheng4 shi4 fu2 zhuang1	noun	formal clothes		
+clothing	禮服	li3 fu2	noun	evening gown; tuxedo		
+clothing	西裝	xi1 zhuang1	noun	suit (men's)		
+clothing	領帶	ling3 dai4	noun	tie; necktie		
+clothing	鞋子	xie2 zi5	noun	shoes		
+clothing	襪子	wa4 zi5	noun	socks		
+clothing	運動鞋	yun4 dong4 xie2	noun	sneakers; sports shoes		
+clothing	皮鞋	pi2 xie2	noun	dress shoes; leather shoes		
+clothing	安全鞋	an1 quan2 xie2	noun	safety shoes; work boots		
+clothing	高跟鞋	gao1 gen1 xie2	noun	high heels		
+clothing	平底鞋	ping2 di3 xie2	noun	flats		
+clothing	拖鞋	tuo1 xie2	noun	slippers; flip-flops		
+clothing	涼鞋	liang2 xie2	noun	sandals		
+clothing	靴子	xue1 zi5	noun	boots		
+clothing	帽子	mao4 zi5	noun	hat; cap		
+clothing	圍巾	wei2 jin1	noun	scarf		
+clothing	手套	shou3 tao4	noun	gloves		
+clothing	太陽眼鏡	tai4 yang2 yan3 jing4	noun	sunglasses	zh-Hant	
+clothing	墨鏡	mo4 jing4	noun	sunglasses	zh-Hans	
+clothing	皮包	pi2 bao1	noun	purse; handbag		
+clothing	公事包	gong1 shi4 bao1	noun	briefcase	zh-Hant	
+clothing	公文包	gong1 wen2 bao1	noun	briefcase	zh-Hans	
+clothing	雨傘	yu3 san3	noun	umbrella		
+clothing	首飾	shou3 shi4	noun	jewelry		
+clothing	手環	shou3 huan2	noun	bracelet	zh-Hant	
+clothing	手鏈	shou3 lian4	noun	bracelet	zh-Hans	
+clothing	項鍊	xiang4 lian4	noun	necklace	zh-Hant	Taiwan's spelling; the dictionary has 項鏈
+clothing	項鏈	xiang4 lian4	noun	necklace	zh-Hans	
+clothing	戒指	jie4 zhi5	noun	ring		review: Taiwan may read jie4 zhi3
+clothing	耳環	er3 huan2	noun	earring		
+clothing	金	jin1	noun	gold		
+clothing	銀	yin2	noun	silver		
+clothing	玉	yu4	noun	jade		
+clothing	珍珠	zhen1 zhu1	noun	pearl		
+clothing	手錶	shou3 biao3	noun	wristwatch		
+clothing	穿	chuan1	verb	to wear (clothes, shoes)		
+clothing	戴	dai4	verb	to wear (a hat, glasses, gloves, jewelry)		
+clothing	脫	tuo1	verb	to take off (clothes, shoes)		
+clothing	試穿	shi4 chuan1	verb	to try on		
+clothing	尺寸	chi3 cun4	noun	size		

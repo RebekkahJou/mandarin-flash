@@ -36,6 +36,11 @@ async function createLookup(form: DictionaryForm) {
   const insertSentence = 'INSERT INTO sentences (text, english) VALUES (?, ?)';
   await database.run(insertSentence, ['我們想走路。', 'We want to walk.']);
   await database.run(insertSentence, ['走！', 'Go!']);
+  await database.run(insertSentence, ['他每天走得很快。', 'He walks fast every day.']);
+  await database.run(insertSentence, ['他每天走得很快！', 'He walks quickly every day!']);
+  await database.run(insertSentence, ['該死，我們走吧。', "Damn, let's walk."]);
+  await database.run(insertSentence, ['該死，又下雨了。', "Damn, it's raining again."]);
+  await database.run(insertSentence, ['該死，他媽的雨。', 'Damn this f***ing rain.']);
   await database.run(insertSentence, ['我們用軟件。', 'We use software.']);
   await database.run(insertEntry, ['壞', '坏', 'huai4', '', '{not json', -1]);
   return createDictionaryLookup(database, form, RELIABLE);
@@ -59,10 +64,37 @@ describe('dictionaryLookup in Traditional with Taiwan readings', () => {
     expect(await lookup.lookUp('垃圾')).toMatchObject([{ headword: '垃圾', reading: 'le4 se4' }]);
   });
 
-  it('finds the shortest example sentences first', async () => {
+  it('leaves out sentences with profanity', async () => {
     const lookup = await createLookup(TRADITIONAL_TAIWAN);
-    const sentences = await lookup.findExampleSentences({ headword: '走' });
-    expect(sentences.map((sentence) => sentence.english)).toEqual(['Go!', 'We want to walk.']);
+    const sentences = await lookup.findExampleSentences({
+      headword: '走',
+      definitions: ['to walk'],
+    });
+    expect(sentences.map((sentence) => sentence.text)).not.toContain('該死，我們走吧。');
+  });
+
+  it("keeps a profane word's own sentences, but not those with other profanity", async () => {
+    const lookup = await createLookup(TRADITIONAL_TAIWAN);
+    const sentences = await lookup.findExampleSentences({
+      headword: '該死',
+      definitions: ['damn'],
+    });
+    expect(sentences.map((sentence) => sentence.text)).toEqual([
+      '該死，我們走吧。',
+      '該死，又下雨了。',
+    ]);
+  });
+
+  it('finds the shortest example sentences that say more than the word, each once', async () => {
+    const lookup = await createLookup(TRADITIONAL_TAIWAN);
+    const sentences = await lookup.findExampleSentences({
+      headword: '走',
+      definitions: ['to walk'],
+    });
+    expect(sentences.map((sentence) => sentence.english)).toEqual([
+      'We want to walk.',
+      'He walks fast every day.',
+    ]);
   });
 });
 
@@ -139,7 +171,11 @@ describe('dictionaryLookup in Simplified with mainland readings', () => {
 
   it('searches sentences by the Traditional form and shows them in Simplified', async () => {
     const lookup = await createLookup(SIMPLIFIED_MAINLAND);
-    const sentences = await lookup.findExampleSentences({ headword: '软件', variant: '軟件' });
+    const sentences = await lookup.findExampleSentences({
+      headword: '软件',
+      variant: '軟件',
+      definitions: ['software'],
+    });
     expect(sentences).toEqual([{ text: '我们用軟件。', english: 'We use software.' }]);
   });
 

@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { FIRST_PROFILE_NAME_SUGGESTIONS } from '../domain/profileNameSuggestions';
+import { getStartedRequest } from '../services/getStartedRequest';
 import { NewProfileFields } from '../ui/components/NewProfileFields';
 import { PrimaryButton } from '../ui/components/PrimaryButton';
 import { ScreenContainer } from '../ui/components/ScreenContainer';
@@ -13,7 +14,9 @@ export default function FirstRunScreen() {
   const { selectProfile } = useProfileSession();
   const start = async () => {
     const [profile] = await form.submit();
-    if (profile) await selectProfile(profile);
+    if (!profile) return;
+    getStartedRequest.request(profile.id);
+    await selectProfile(profile);
   };
   return (
     <ScreenContainer isScrollable>

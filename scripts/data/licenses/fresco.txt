@@ -1,3 +1,5 @@
+This license applies to: Fresco (com.facebook.fresco)
+
 MIT License
 
 Copyright (c) Meta Platforms, Inc. and affiliates.

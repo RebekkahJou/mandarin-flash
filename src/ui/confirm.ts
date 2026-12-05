@@ -50,6 +50,16 @@ export function showMessage(title: string, message: string): void {
   Alert.alert(title, message);
 }
 
+/** Shows a message and resolves once it is closed, for a notice to read before going on. */
+export function acknowledge(title: string, message: string, okLabel = 'OK'): Promise<void> {
+  return new Promise((resolve) => {
+    Alert.alert(title, message, [{ text: okLabel, onPress: () => resolve() }], {
+      cancelable: true,
+      onDismiss: () => resolve(),
+    });
+  });
+}
+
 /** Asks the user about each warning; a list is skipped if any of its warnings is declined. */
 export async function confirmPlannedAdditions(
   plan: readonly PlannedListAddition[],

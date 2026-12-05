@@ -38,6 +38,13 @@ export interface WordWithListIds {
   meanings: string[];
 }
 
+/**
+ * Sets frequency_tier and, when it actually changes, restarts the practice stats (SQLite reads the
+ * old frequency_tier in the CASE). Parameters: new tier, change time, new tier again.
+ */
+const TIER_UPDATE = `stats_since = CASE WHEN frequency_tier <> ? THEN ? ELSE stats_since END,
+  frequency_tier = ?`;
+
 function parseListIds(joinedIds: string | null): number[] {
   return joinedIds === null ? [] : joinedIds.split(',').map(Number);
 }
@@ -240,18 +247,39 @@ export function createWordRepository(database: SqlDatabase) {
     return row?.word_count ?? 0;
   }
 
-  /** The tier lives on the word row, so this changes it in every list at once. */
-  async function setFrequencyTier(wordId: number, tier: FrequencyTier): Promise<void> {
-    await database.run('UPDATE words SET frequency_tier = ? WHERE id = ?', [tier, wordId]);
+  /**
+   * The tier lives on the word row, so this changes it in every list at once. A real change
+   * restarts the word's practice stats, which are per level.
+   */
+  async function setFrequencyTier(
+    wordId: number,
+    tier: FrequencyTier,
+    changedAtMs = Date.now(),
+  ): Promise<void> {
+    await database.run(`UPDATE words SET ${TIER_UPDATE} WHERE id = ?`, [
+      tier,
+      changedAtMs,
+      tier,
+      wordId,
+    ]);
   }
 
   /** Sets the tier of every word in a list, e.g. zhuyin cards moved to Retention. */
-  async function setFrequencyTierForList(wordListId: number, tier: FrequencyTier): Promise<void> {
+  async function setFrequencyTierForList(
+    wordListId: number,
+    tier: FrequencyTier,
+    changedAtMs = Date.now(),
+  ): Promise<void> {
     await database.run(
-      `UPDATE words SET frequency_tier = ?
+      `UPDATE words SET ${TIER_UPDATE}
        WHERE id IN (SELECT word_id FROM word_list_entries WHERE word_list_id = ?)`,
-      [tier, wordListId],
+      [tier, changedAtMs, tier, wordListId],
     );
+  }
+
+  /** Starts the word's practice stats over from now; the answers themselves are kept. */
+  async function clearPracticeStats(wordId: number, clearedAtMs = Date.now()): Promise<void> {
+    await database.run('UPDATE words SET stats_since = ? WHERE id = ?', [clearedAtMs, wordId]);
   }
 
   /** One UPDATE on the shared word row, so the new tier applies in every list at once. */
@@ -360,6 +388,7 @@ export function createWordRepository(database: SqlDatabase) {
     countWords,
     setFrequencyTier,
     setFrequencyTierForList,
+    clearPracticeStats,
     markWordLearned,
     assignStarterSet,
     starterSetTierCounts,

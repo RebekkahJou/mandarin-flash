@@ -6,6 +6,7 @@ import type { WordWithListIds } from '../../data/repositories/wordRepository';
 import { Checkboxes } from '../../ui/components/Checkboxes';
 import { CompactButton } from '../../ui/components/CompactButton';
 import { InfoModal } from '../../ui/components/InfoModal';
+import { ListPickerModal } from '../../ui/components/ListPickerModal';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
 import { WordRow } from '../../ui/components/WordRow';
@@ -16,7 +17,7 @@ import { colors, fontSizes, radii, spacing } from '../../ui/theme';
 const wordKey = ({ word }: WordWithListIds) => String(word.id);
 
 const OPEN_WORD_HINT = "Change this word's lists and learning level";
-const SELECT_WORD_HINT = 'Selects this word to delete';
+const SELECT_WORD_HINT = 'Selects this word to add to lists or delete';
 
 export default function AllWordsScreen() {
   const {
@@ -28,6 +29,7 @@ export default function AllWordsScreen() {
     showsLearningLevel,
     countText,
     selection,
+    listAddition,
     options,
     sortChoices,
   } = useAllWords();
@@ -35,8 +37,9 @@ export default function AllWordsScreen() {
   const emptyMessage =
     totalWordCount === 0 ? 'No words yet.' : 'No words match your search or view options.';
   const selectLabel = selection.isSelecting ? 'Cancel' : 'Select';
-  const deleteButton = selection.hasSelection ? (
-    <View style={styles.deleteRow}>
+  const selectionButtons = selection.hasSelection ? (
+    <View style={styles.selectionRow}>
+      <PrimaryButton label={selection.addToListsLabel} onPress={listAddition.open} isOutlined />
       <PrimaryButton label={selection.deleteLabel} onPress={selection.deleteSelected} />
     </View>
   ) : null;
@@ -78,7 +81,7 @@ export default function AllWordsScreen() {
         <CompactButton label="Options" onPress={options.open} isOutlined />
       </View>
       <Text style={styles.note}>{countText}</Text>
-      {deleteButton}
+      {selectionButtons}
       <FlatList
         data={matchingWords}
         extraData={selection.selectedWordIds}
@@ -89,6 +92,16 @@ export default function AllWordsScreen() {
         renderItem={renderWord}
       />
 
+      <ListPickerModal
+        isVisible={listAddition.isPickerVisible}
+        title="Add to which lists?"
+        lists={listAddition.lists}
+        selectedListIds={listAddition.chosenListIds}
+        onToggle={listAddition.toggleList}
+        onClose={listAddition.confirm}
+        onDismiss={listAddition.cancel}
+        closeLabel="Add words"
+      />
       <InfoModal isVisible={options.isVisible} onClose={options.close} closeLabel="Done">
         <Text style={styles.optionsTitle}>View options</Text>
         <WordSortPicker {...sortChoices} />
@@ -124,8 +137,9 @@ const styles = StyleSheet.create({
     gap: spacing.small,
     paddingBottom: spacing.large,
   },
-  deleteRow: {
+  selectionRow: {
     flexDirection: 'row',
+    gap: spacing.small,
   },
   note: {
     fontSize: fontSizes.small,

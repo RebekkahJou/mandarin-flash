@@ -3,6 +3,7 @@ import { PartOfSpeech } from '../partOfSpeech';
 import { WordListKind } from '../wordList';
 import {
   StarterWordGroup,
+  createsListForWordType,
   hasNoAddedWords,
   isStarterWordLearned,
   isStarterWordType,
@@ -71,6 +72,18 @@ describe('nextStarterSet', () => {
 
   it('returns null when the pack has no starter sets', () => {
     expect(nextStarterSet([], [])).toBeNull();
+  });
+});
+
+describe('createsListForWordType', () => {
+  it('leaves out lists that have too few early words', () => {
+    expect(createsListForWordType(PartOfSpeech.Noun)).toBe(true);
+    expect(createsListForWordType(PartOfSpeech.QuestionWord)).toBe(true);
+    expect(createsListForWordType(PartOfSpeech.Numeral)).toBe(true);
+    expect(createsListForWordType(StarterWordGroup.TimeWord)).toBe(false);
+    expect(createsListForWordType(PartOfSpeech.Pronoun)).toBe(false);
+    expect(createsListForWordType(PartOfSpeech.Particle)).toBe(false);
+    expect(createsListForWordType(PartOfSpeech.MeasureWord)).toBe(false);
   });
 });
 

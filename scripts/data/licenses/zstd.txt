@@ -1,3 +1,5 @@
+This license applies to: Zstandard (bundled in com.squareup.zstd:zstd-kmp)
+
 BSD License
 
 For Zstandard software

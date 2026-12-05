@@ -1,3 +1,5 @@
+This license applies to: OkHttp: Public Suffix List data (com.squareup.okhttp3:okhttp)
+
 Note that publicsuffixes.gz is compiled from The Public Suffix List:
 https://publicsuffix.org/list/public_suffix_list.dat
 

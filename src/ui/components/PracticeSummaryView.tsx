@@ -76,5 +76,6 @@ const styles = StyleSheet.create({
   },
   buttonRow: {
     flexDirection: 'row',
+    gap: spacing.medium,
   },
 });

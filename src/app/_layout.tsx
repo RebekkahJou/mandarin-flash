@@ -8,6 +8,7 @@ import { useAppCoreLoader } from '../ui/AppServicesContext';
 import { LanguagePacksProvider } from '../ui/LanguagePacksContext';
 import { useProfileBadgeHeader } from '../ui/hooks/useProfileBadgeHeader';
 import { useSharedTextAfterProfileChoice } from '../ui/hooks/useSharedTextAfterProfileChoice';
+import { useGetStartedAfterProfileCreation } from '../ui/hooks/useGetStartedAfterProfileCreation';
 import { ProfileSessionProvider, useProfileSession } from '../ui/ProfileSessionContext';
 import { colors, fontSizes, spacing } from '../ui/theme';
 
@@ -37,6 +38,7 @@ function RootStack() {
   const appRedirect = showsFirstRun ? '/first-run' : '/welcome';
   const profileBadgeHeader = useProfileBadgeHeader();
   useSharedTextAfterProfileChoice(isInApp);
+  useGetStartedAfterProfileCreation(isInApp);
   const screenOptions = { ...STACK_SCREEN_OPTIONS, ...profileBadgeHeader };
   return (
     <Stack screenOptions={screenOptions}>
@@ -47,9 +49,14 @@ function RootStack() {
         <Stack.Screen name="words/index" options={{ title: 'All words' }} />
         <Stack.Screen name="words/[wordId]" options={{ title: 'Word' }} />
         <Stack.Screen name="words/add-words" options={{ title: 'Add words' }} />
-        <Stack.Screen name="words/add" options={{ title: 'Add a word' }} />
+        <Stack.Screen name="words/add" options={{ title: 'Enter a word' }} />
         <Stack.Screen name="words/find-in-text" options={{ title: 'Find words in text' }} />
         <Stack.Screen name="profiles/edit" options={{ title: 'Edit profile' }} />
+        <Stack.Screen name="profiles/get-started" options={{ title: 'Get started' }} />
+        <Stack.Screen
+          name="profiles/more-settings"
+          options={{ title: 'Settings', presentation: 'modal' }}
+        />
         <Stack.Screen name="games/speed-race" options={GAME_SCREEN_OPTIONS.speedRace} />
         <Stack.Screen name="games/meaning-match" options={GAME_SCREEN_OPTIONS.meaningMatch} />
       </Stack.Protected>

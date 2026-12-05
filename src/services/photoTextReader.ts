@@ -1,4 +1,4 @@
-// Reads the text in a photo the user picks or takes, for Find words in text. A taken photo lives
+// Reads the text in a photo the user picks or takes, for Find words in a photo. A taken photo lives
 // only in the app's cache and is deleted as soon as it has been read.
 import type { RecognizedLine } from '../domain/photoText';
 import { photoTextFromLines } from '../domain/photoText';

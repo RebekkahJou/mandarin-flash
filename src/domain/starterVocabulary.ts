@@ -6,8 +6,7 @@ import {
   defaultWordListsFor,
 } from './defaultWordLists';
 import { FrequencyTier } from './frequencyTier';
-import type { PartOfSpeech } from './partOfSpeech';
-import { isPartOfSpeech } from './partOfSpeech';
+import { PartOfSpeech, isPartOfSpeech } from './partOfSpeech';
 import type { WordList } from './wordList';
 import { WordListKind } from './wordList';
 
@@ -93,6 +92,22 @@ export function listForStarterWordType(
   const candidates = [...defaultWordListsFor(languageExtraLists), ...SUGGESTED_WORD_LISTS];
   const matching = candidates.find((list) => list.partOfSpeech === wordType);
   return matching ?? { name: pluralListName(wordType), partOfSpeech: wordType };
+}
+
+/**
+ * Word types with too few early words for a list of their own: their words only join that list
+ * if the user made it, and otherwise just General Vocabulary.
+ */
+const WORD_TYPES_WITHOUT_OWN_LIST: ReadonlySet<StarterWordType> = new Set([
+  StarterWordGroup.TimeWord,
+  PartOfSpeech.Pronoun,
+  PartOfSpeech.Particle,
+  PartOfSpeech.MeasureWord,
+]);
+
+/** False when a word of this type joins its list only if the user already made it. */
+export function createsListForWordType(wordType: StarterWordType): boolean {
+  return !WORD_TYPES_WITHOUT_OWN_LIST.has(wordType);
 }
 
 /** Lists the app fills by itself, so their entries aren't words the user added. */

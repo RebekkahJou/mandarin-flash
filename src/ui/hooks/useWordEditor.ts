@@ -5,6 +5,7 @@ import type { FrequencyTier } from '../../domain/frequencyTier';
 import { listsForAddingWords } from '../../domain/newWordsList';
 import type { Word } from '../../domain/word';
 import type { WordList } from '../../domain/wordList';
+import type { WordPracticeStats } from '../../domain/wordPracticeStats';
 import { WordListKind } from '../../domain/wordList';
 import { findReading, partsOfSpeechOf } from '../../services/dictionaryLookup';
 import { planWordAddition } from '../../services/wordAdditionPlanner';
@@ -12,9 +13,14 @@ import { deleteWordPrompt } from '../../services/wordDeletionText';
 import { useAppServices } from '../AppServicesContext';
 import { confirm, confirmPlannedAdditions } from '../confirm';
 
-/** Loads one word and changes its frequency tier and the lists it belongs to, or deletes it. */
+/**
+ * Loads one word and its practice stats, changes its frequency tier and the lists it belongs to,
+ * clears its stats, or deletes it.
+ */
 export function useWordEditor(wordId: number) {
-  const { profileId, wordRepository, wordListRepository, dictionaryLookup } = useAppServices();
+  const { profileId, wordRepository, wordListRepository, reviewEventRepository, dictionaryLookup } =
+    useAppServices();
+  const [stats, setStats] = useState<WordPracticeStats | null>(null);
   const [word, setWord] = useState<Word | null>(null);
   const [lists, setLists] = useState<WordList[]>([]);
   const [memberListIds, setMemberListIds] = useState<ReadonlySet<number>>(new Set());
@@ -23,8 +29,9 @@ export function useWordEditor(wordId: number) {
     const summaries = await wordListRepository.listSummaries(profileId);
     setLists(listsForAddingWords(summaries.map((summary) => summary.list)));
     setMemberListIds(new Set(await wordListRepository.listIdsContainingWord(wordId)));
+    setStats(await reviewEventRepository.practiceStatsForWord(wordId));
     setWord(await wordRepository.getWord(wordId));
-  }, [profileId, wordId, wordRepository, wordListRepository]);
+  }, [profileId, wordId, wordRepository, wordListRepository, reviewEventRepository]);
 
   useFocusEffect(
     useCallback(() => {
@@ -73,6 +80,14 @@ export function useWordEditor(wordId: number) {
     await reload();
   };
 
+  const clearStats = async () => {
+    const message =
+      "Start counting this word's answers again from now? Your past answers stay saved.";
+    if (!(await confirm('Clear stats?', message, 'Clear'))) return;
+    await wordRepository.clearPracticeStats(wordId);
+    await reload();
+  };
+
   const deleteWord = async () => {
     if (!word) return;
     const prompt = deleteWordPrompt(word.headword);
@@ -81,5 +96,14 @@ export function useWordEditor(wordId: number) {
     router.back();
   };
 
-  return { word, lists, memberListIds, setFrequencyTier, toggleList, deleteWord };
+  return {
+    word,
+    stats,
+    lists,
+    memberListIds,
+    setFrequencyTier,
+    toggleList,
+    clearStats,
+    deleteWord,
+  };
 }

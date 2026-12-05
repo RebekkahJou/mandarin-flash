@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 
 import type { LanguageId } from '../domain/language';
 import type { Profile } from '../domain/profileGroups';
+import { copySourceProfile } from '../domain/profileGroups';
+import { copyProfilePreferences } from '../services/profilePreferenceCopy';
 import type { AppCore } from './AppServicesContext';
 import { AppServicesProvider } from './AppServicesContext';
 
@@ -16,7 +18,15 @@ export interface ProfileSession {
   showsWelcome: boolean;
   selectProfile: (profile: Profile) => Promise<void>;
   /** Creates one profile per name and returns them; doesn't change which profile is active. */
-  addProfiles: (names: readonly string[], languageId: LanguageId) => Promise<Profile[]>;
+  /**
+   * Creates profiles in a language. Those named in copiedNames copy another language's profile of
+   * that name and keep its per-person settings (COPIED_PROFILE_SETTINGS).
+   */
+  addProfiles: (
+    names: readonly string[],
+    languageId: LanguageId,
+    copiedNames?: readonly string[],
+  ) => Promise<Profile[]>;
   /** Goes back to the welcome screen to pick someone else. */
   chooseAnotherProfile: () => void;
   renameProfile: (profileId: number, name: string) => Promise<void>;
@@ -57,15 +67,24 @@ function useProfileSessionState(core: AppCore): ProfileSession {
   );
 
   const addProfiles = useCallback(
-    async (names: readonly string[], languageId: LanguageId) => {
+    async (
+      names: readonly string[],
+      languageId: LanguageId,
+      copiedNames: readonly string[] = [],
+    ) => {
       const created: Profile[] = [];
       for (const name of names) {
-        created.push(await core.profileRepository.createProfile(name, languageId));
+        const profile = await core.profileRepository.createProfile(name, languageId);
+        const source = copiedNames.includes(name)
+          ? copySourceProfile(profiles, name, languageId)
+          : undefined;
+        if (source) await copyProfilePreferences(core.settingsRepository, source.id, profile.id);
+        created.push(profile);
       }
       await reloadProfiles();
       return created;
     },
-    [core, reloadProfiles],
+    [core, profiles, reloadProfiles],
   );
 
   const chooseAnotherProfile = useCallback(() => setIsChoosingProfile(true), []);

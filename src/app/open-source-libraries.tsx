@@ -8,7 +8,7 @@ import { colors, fontSizes, spacing } from '../ui/theme';
 type LicenseGroup = (typeof dependencyLicenses)[number];
 
 const INTRO =
-  'The open-source libraries this app is built with, and their licenses. Libraries that share a license text are listed together.';
+  'The open-source libraries this app is built with, and their licenses. Each license starts with the libraries it applies to; libraries that share a license text are listed together.';
 
 function groupKey(group: LicenseGroup): string {
   return group.libraries[0];
@@ -16,10 +16,12 @@ function groupKey(group: LicenseGroup): string {
 
 function LicenseGroupView({ group }: { group: LicenseGroup }) {
   const libraryNames = group.libraries.join(', ');
+  const licenseName = `License: ${group.license}`;
   return (
     <View style={styles.group}>
-      <Text style={styles.license}>{group.license}</Text>
+      <Text style={styles.appliesTo}>This license applies to:</Text>
       <Text style={styles.libraries}>{libraryNames}</Text>
+      <Text style={styles.license}>{licenseName}</Text>
       <Text style={styles.licenseText} selectable>
         {group.text}
       </Text>
@@ -54,12 +56,16 @@ const styles = StyleSheet.create({
   group: {
     gap: spacing.small,
   },
-  license: {
+  appliesTo: {
     fontSize: fontSizes.body,
     fontWeight: '600',
     color: colors.textPrimary,
   },
   libraries: {
+    fontSize: fontSizes.body,
+    color: colors.textPrimary,
+  },
+  license: {
     fontSize: fontSizes.small,
     color: colors.textSecondary,
   },

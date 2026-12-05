@@ -120,3 +120,22 @@ export function definitionsOverrideFor(
   if (listMeanings.length === 0 || haveSameMeanings(listMeanings, word.definitions)) return null;
   return [...listMeanings];
 }
+
+export const WORD_BASICS_TITLE = 'Word Basics';
+
+const WORD_BASICS_KINDS: ReadonlySet<WordListKind> = new Set([
+  WordListKind.Components,
+  WordListKind.ScriptStudy,
+]);
+
+/**
+ * Lists of a script's building blocks (components, zhuyin symbols) rather than words, shown in
+ * their own Word Basics section.
+ */
+export function isWordBasicsList(list: Pick<WordList, 'kind'>): boolean {
+  return WORD_BASICS_KINDS.has(list.kind);
+}
+
+export function isWordListKind(value: unknown): value is WordListKind {
+  return (Object.values(WordListKind) as unknown[]).includes(value);
+}

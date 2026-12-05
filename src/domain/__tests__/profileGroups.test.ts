@@ -2,8 +2,10 @@ import { LanguageId } from '../language';
 import type { Profile } from '../profileGroups';
 import {
   activeProfileBadge,
+  copySourceProfile,
   groupProfilesByLanguage,
   isOriginalProfile,
+  mostRecentLanguageId,
   otherNamesInLanguage,
   profileNamesToCopy,
 } from '../profileGroups';
@@ -22,20 +24,19 @@ const profiles = [
   makeProfile(4, 'Partner', OTHER_LANGUAGE, 200),
 ];
 
-describe('groupProfilesByLanguage', () => {
-  it('puts the most recently used language first, its profiles newest first', () => {
-    const groups = groupProfilesByLanguage(profiles);
-    expect(groups.map((group) => group.languageId)).toEqual([OTHER_LANGUAGE, MANDARIN]);
-    expect(groups[0].profiles.map((profile) => profile.id)).toEqual([3, 4]);
-    expect(groups[1].profiles.map((profile) => profile.id)).toEqual([2, 1]);
+describe('mostRecentLanguageId', () => {
+  it("is the most recently used profile's language", () => {
+    expect(mostRecentLanguageId(profiles)).toBe(OTHER_LANGUAGE);
+    expect(mostRecentLanguageId([])).toBeNull();
   });
+});
 
-  it('orders never-used profiles by id', () => {
-    const groups = groupProfilesByLanguage([
-      makeProfile(5, 'B', MANDARIN, 0),
-      makeProfile(4, 'A', MANDARIN, 0),
-    ]);
-    expect(groups[0].profiles.map((profile) => profile.id)).toEqual([4, 5]);
+describe('groupProfilesByLanguage', () => {
+  it('puts the oldest language first, its profiles oldest first', () => {
+    const groups = groupProfilesByLanguage(profiles);
+    expect(groups.map((group) => group.languageId)).toEqual([MANDARIN, OTHER_LANGUAGE]);
+    expect(groups[0].profiles.map((profile) => profile.id)).toEqual([1, 2]);
+    expect(groups[1].profiles.map((profile) => profile.id)).toEqual([3, 4]);
   });
 
   it('returns no groups when there are no profiles', () => {
@@ -81,5 +82,17 @@ describe('otherNamesInLanguage', () => {
   it('lists the language’s names, leaving out the profile being renamed', () => {
     expect(otherNamesInLanguage(profiles, MANDARIN)).toEqual(['Me', 'Kid']);
     expect(otherNamesInLanguage(profiles, MANDARIN, 1)).toEqual(['Kid']);
+  });
+});
+
+describe('copySourceProfile', () => {
+  it('finds the most recently used profile with the name in another language', () => {
+    const withOlderMe = [...profiles, makeProfile(5, 'me', OTHER_LANGUAGE, 50)];
+    expect(copySourceProfile(withOlderMe, 'ME', MANDARIN)?.id).toBe(3);
+  });
+
+  it('ignores profiles in the language being added to', () => {
+    expect(copySourceProfile(profiles, 'Kid', MANDARIN)).toBeUndefined();
+    expect(copySourceProfile(profiles, 'Kid', OTHER_LANGUAGE)?.id).toBe(2);
   });
 });

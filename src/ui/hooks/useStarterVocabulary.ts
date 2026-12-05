@@ -60,5 +60,6 @@ export function useStarterVocabulary(onAdded: () => void) {
   };
 
   const cardText = status ? starterVocabularyCardText(status) : null;
-  return { cardText, isAdding, addNextSet };
+  const canAddNextSet = status?.next?.isUnlocked ?? false;
+  return { cardText, isAdding, addNextSet, canAddNextSet, nextSetSize: status?.nextSetSize ?? 0 };
 }
