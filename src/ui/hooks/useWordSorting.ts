@@ -58,5 +58,3 @@ export function useWordSorting<Row extends SortableWord>(
     },
   };
 }
-
-export type WordSortChoices = ReturnType<typeof useWordSorting>['choices'];

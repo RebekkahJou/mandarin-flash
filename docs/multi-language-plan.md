@@ -6,9 +6,11 @@ merged into main. **Phase 5 (store-hosted packs) done for Android** and merged i
 download and the Play Console declaration wait for the account (docs/RELEASE.md). **Phase 4d done** (2026-11-20). **Phase 4e done** (phone-checked
 2026-11-22; see "Practice and word list improvements"). **Phase 6 challenges built** (2026-11-24,
 phone-checked; see "Games (Phase 6)"). **Phase 7b built** (2026-11-24, phone-checked; see "All
-words sorting"). **Phase 7 (OCR) in progress:** PaddleOCR on ONNX Runtime was chosen over ML Kit
-(2026-11-24). Steps 1 (Find words in text) and 2 (sharing text into the app on Android) are
-built and phone-checked; step 3 waits for the user's test photos. See "Photo text recognition (Phase 7)".
+words sorting"). **Phase 7 (OCR) in progress:** PaddleOCR was chosen over ML Kit (2026-11-24),
+running on ncnn (2026-12-03; ONNX Runtime was dropped for its telemetry). Steps 1 (Find words
+in text) and 2 (sharing text into the app on Android) are built and phone-checked, step 3
+(measuring) is done, and step 4 (the add-on) is in progress on branch `ocr-measure`. See "Photo
+text recognition (Phase 7)".
 Update this file as work lands or decisions change.
 
 Phase 5 decisions (2026-11-16):
@@ -323,8 +325,9 @@ Phase 1 notes for later phases:
   screen.
 - **Starter set unlock:** set n+1 can be added once at least 90% of set n's words still in the
   profile have moved down to **Reinforcement or lower** (at least one "Learned").
-- **OCR uses PaddleOCR models on ONNX Runtime, fully offline, on Android and iOS** (decided
-  2026-11-24; ML Kit was dropped because it sends usage data to Google). The models come in a
+- **OCR uses PaddleOCR models on ncnn, fully offline, on Android and iOS** (decided
+  2026-11-24; ML Kit was dropped because it sends usage data to Google; ONNX Runtime was replaced
+  by ncnn on 2026-12-03 because of its telemetry). The models come in a
   signed OCR pack when the user turns the add-on on. See "Photo text recognition (Phase 7)".
 - **Pack delivery: store-hosted packs where available, smoother file import everywhere else**
   (routes A + B below).
@@ -998,7 +1001,7 @@ the same language compare on shared words via (language, headword, reading).
 | Add-on | In app | Extra download | Notes |
 |---|---|---|---|
 | Self-challenges and between-profile games | small, off by default | none | local only; uses `review_events` and starter sets |
-| Photo text recognition (OCR) | ONNX Runtime and a small native module per platform, off by default | a signed OCR pack with the PaddleOCR models | Fully offline; see "Photo text recognition (Phase 7)". Use the system photo picker and camera app so no camera permission is needed (verify) |
+| Photo text recognition (OCR) | ncnn and a small native module, off by default | a signed OCR pack with the PaddleOCR models | Fully offline; see "Photo text recognition (Phase 7)". Use the system photo picker and camera app so no camera permission is needed (verify) |
 
 ## Photo text recognition (Phase 7)
 
@@ -1010,8 +1013,8 @@ services, sends device and app details, a per-install identifier and usage metri
 with no documented way to turn it off. That breaks the no-telemetry rule. It also can't read
 Cyrillic or Arabic and needs Play services.
 
-**Engine: PaddleOCR PP-OCRv5 mobile models on ONNX Runtime.**
-- Fully offline: nothing is sent anywhere. PaddleOCR is Apache 2.0 and ONNX Runtime is MIT; both
+**Engine: PaddleOCR PP-OCRv5 mobile models on ncnn.**
+- Fully offline: nothing is sent anywhere. PaddleOCR is Apache 2.0 and ncnn is BSD-3; both
   are free and need only credit in docs/THIRD_PARTY.md and on the About screen (confirm each model
   file's license when it is added).
 - Models cover every planned language: the main model reads Traditional, Simplified, Japanese,
@@ -1021,11 +1024,12 @@ Cyrillic or Arabic and needs Play services.
   (dotted consonants) won't be read.
 - An add-on: the code ships switched off, and turning OCR on fetches a signed **OCR pack** with
   the models the user's languages need (store-hosted or file import, like language packs), so the
-  models don't count against the 35 MB app budget. ONNX Runtime itself is in the app: measure its
-  size first.
-- iOS uses the same models and pack through ONNX Runtime's iOS build (instead of Apple Vision, so
-  results match on both platforms); the native part (image preparation, text detection and
-  decoding) is written in Kotlin and Swift, the rest is shared TypeScript.
+  models don't count against the 35 MB app budget. ncnn itself is in the app (about 2.7 MB
+  compressed for arm64, less with a trimmed build).
+- iOS uses the same models and pack through ncnn's iOS build (instead of Apple Vision, so
+  results match on both platforms). The native part (image preparation, text detection and
+  decoding) is C++ shared by both platforms, with thin Kotlin and Swift wrappers; the rest is
+  shared TypeScript.
 - Expected use: road signs, shop signs, menus and night markets. PaddleOCR's own Chinese
   benchmarks (whole-line accuracy) for the mobile model: everyday scenes 77%, vertical text 81%,
   handwriting 42% (the large server model: 84%, 93%, 58%). Printed signs and menus should read
@@ -1045,8 +1049,8 @@ Cyrillic or Arabic and needs Play services.
    text with Android's text selection or Google Lens, or Live Text on iPhone (paste works there;
    an iOS share extension waits for the iOS port). That is the user's own tool choice, outside
    the app.
-3. **Measuring step**, once the user has taken test photos of Taiwan signs and menus: add ONNX
-   Runtime, run the mobile models, and report download size, speed on the Pixel 8 Pro and
+3. **Measuring step**, once the user has taken test photos of Taiwan signs and menus: add ncnn,
+   run the mobile models, and report download size, speed on the Pixel 8 Pro and
    accuracy before building the add-on.
 4. **The OCR add-on:** Settings → Add-ons switch, the OCR pack, the photo picker or camera
    feeding step 1's screen.
@@ -1085,6 +1089,52 @@ rows converted to Simplified) passed. Found and fixed: Simplified showed Taiwan-
 first (出租车 "(Tw) rental car"; 841 words), now after the mainland ones; CSV imports ended
 without a message, now "Verbs: 8 words imported." Not checkable on a release build: the
 database-encryption check needs `run-as`, which release builds refuse.
+
+**Engine change (2026-12-03).** The official ONNX Runtime Android library (1.32.0, Maven Central)
+bundles Microsoft's 1DS telemetry client: a `TelemetryInitializer` content provider starts it
+when the app opens, and its manifest adds INTERNET and ACCESS_NETWORK_STATE. It is also 13.6 MB
+compressed for arm64 alone, which would take the app (31.3 MB on 2026-12-02) to about 45 MB. The
+user chose ncnn (Tencent, BSD-3): about 2.7 MB compressed, no network code found in the library,
+and an iOS build. MNN (Apache 2.0, about 1.4 MB) was the runner-up. The models are converted at
+build time from the official PaddlePaddle files (Paddle → ONNX with paddle2onnx → ncnn with pnnx).
+
+**Step 3 progress (2026-12-03).** Converted on the PC (portable Python 3.12 in
+`~/.mandarin-flash/tools`, since paddle2onnx has no Python 3.14 wheels; paddle2onnx 2.1.0 needs
+paddlepaddle 3.1.1, as 3.2+ fails to load). The ncnn models (fp16) are 2.4 MB (detection) and
+8.2 MB (recognition), so the Chinese OCR pack is about 10.6 MB. A PC check on the user's 27
+photos of Hsinchu and Zhubei signs read the main sign text well (濕巾, 康是美藥局, 公道五交流道,
+通學步道優化); misses were small, distant or decorative text. The model sometimes gives a
+Simplified form on a Traditional sign (喷, 国, 监); Find words in text already converts Simplified
+to Taiwan Traditional, so these still match. Lines under about 0.5 confidence were mostly noise
+and can be dropped.
+
+Phone speed (2026-12-03, Pixel 8 Pro, 4 threads, a command-line ncnn benchmark run over adb in
+/data/local/tmp, removed afterwards): loading each model 20–70 ms; detection 37 ms for a portrait
+photo scaled to 544×960 (59 ms at 960×960; 47 ms with 2 threads); recognition 15 ms per line up
+to 320 px wide, 26 ms at 640 and 40 ms at 1280. A sign photo with about 10 lines takes roughly a
+quarter of a second of model time, plus decoding and resizing the photo. The first run of each
+model is 2–4 times slower (warm-up). Next: the native module (C++ shared with iOS) so the app can
+run it. The photos stay local (`assets/testPhotosOCRChineseCharacters/`, git-ignored) and are
+deleted before release.
+
+**Step 4 decisions (2026-12-03).** Read text goes into Find words in text's text box (low-confidence
+lines dropped), where the user edits it before searching; a screen for tapping lines on the photo
+comes later. The OCR pack comes from Google Play (on-demand asset pack) and from a pack file, like
+language packs. Slices: (1) `modules/ocr-engine`, C++ detection and recognition on ncnn with a thin
+Kotlin wrapper, ncnn downloaded at build time from a pinned release and checked by SHA-256; (2) the
+signed OCR pack and `scripts/build-ocr-pack.ts`; (3) Settings → Add-ons switch; (4) photo picker
+and camera through system intents (no permission); (5) phone check and a release size check.
+
+**Step 4 progress (2026-12-03).** Slices 1 and 2 are done. On the Pixel 8 Pro the module read the
+5 test photos in 0.2–0.7 s each, photo decoding included; clear signs read almost perfectly. The
+library is built for 16 KB memory pages (`ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES`), which Play
+requires. The model sometimes gives a Simplified character on a Traditional sign (喷 for 噴, 资
+for 資), so slice 4 converts read text to Traditional for Traditional profiles. Most misreads score
+under 0.5 confidence. The signed OCR pack is 10.2 MB.
+Slices 3 and 4 are built and phone-checked: the Settings → Add-ons switch installs the pack from
+a file, and Find words in text's "Choose a photo" (system photo picker) and "Take a photo" (the
+camera app, through a FileProvider in the app's cache) need no permission. A taken photo is
+deleted once read. Next: slice 5 (release size and permissions check).
 
 Languages that write words with spaces (Phase 8) will split text on spaces and punctuation
 instead of longest match; the language definition says which.

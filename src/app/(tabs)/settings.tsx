@@ -7,9 +7,11 @@ import { PRACTICE_SET_SIZES } from '../../domain/practiceSetBuilder';
 import { useAppServices, useSettings } from '../../ui/AppServicesContext';
 import { Checkboxes } from '../../ui/components/Checkboxes';
 import { ChoiceChips } from '../../ui/components/ChoiceChips';
+import { PhotoTextPackStatus } from '../../ui/components/PhotoTextPackStatus';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
 import { SectionTitle } from '../../ui/components/SectionTitle';
+import { usePhotoTextAddOn } from '../../ui/hooks/usePhotoTextAddOn';
 import { useProfileSwitcher } from '../../ui/hooks/useProfileSwitcher';
 import { useZhuyinStudy } from '../../ui/hooks/useZhuyinStudy';
 import { colors, fontSizes } from '../../ui/theme';
@@ -42,6 +44,14 @@ const GAMES_ADD_ON_OPTIONS = [
   },
 ];
 
+const PHOTO_TEXT_ADD_ON_OPTION = 'photoTextAddOn';
+const PHOTO_TEXT_ADD_ON_OPTIONS = [
+  {
+    value: PHOTO_TEXT_ADD_ON_OPTION,
+    label: 'Read text in photos: find words to study in a photo of a sign, menu or page',
+  },
+];
+
 const SET_SIZE_CHOICES = PRACTICE_SET_SIZES.map((size) => ({ value: size, label: `${size}` }));
 
 const NEW_WORDS_SIZE_CHOICES = NEW_WORDS_LIST_SIZES.map((size) => ({
@@ -68,6 +78,27 @@ export default function SettingsScreen() {
   const gamesAddOnSelection = new Set(settings.isGamesAddOnEnabled ? [GAMES_ADD_ON_OPTION] : []);
   const toggleGamesAddOn = () =>
     updateSetting('isGamesAddOnEnabled', !settings.isGamesAddOnEnabled);
+  const photoText = usePhotoTextAddOn();
+  const photoTextSelection = new Set(photoText.isOn ? [PHOTO_TEXT_ADD_ON_OPTION] : []);
+  const photoTextPackStatus = photoText.isOn ? (
+    <PhotoTextPackStatus
+      isPackInstalled={photoText.isPackInstalled}
+      storeRows={photoText.storeRows}
+      onGet={(storePack) => void photoText.getPack(storePack)}
+      isInstalling={photoText.isInstalling}
+      onInstallFile={() => void photoText.chooseAndInstall()}
+    />
+  ) : null;
+  const photoTextAddOn = photoText.isOffered ? (
+    <>
+      <Checkboxes
+        options={PHOTO_TEXT_ADD_ON_OPTIONS}
+        selectedValues={photoTextSelection}
+        onToggle={photoText.toggle}
+      />
+      {photoTextPackStatus}
+    </>
+  ) : null;
   const variantSectionTitle = `${variantName} characters`;
   const variantHint = `How to show the ${variantName.toLowerCase()} form on flashcards, when one exists.`;
   return (
@@ -136,6 +167,7 @@ export default function SettingsScreen() {
         selectedValues={gamesAddOnSelection}
         onToggle={toggleGamesAddOn}
       />
+      {photoTextAddOn}
 
       <SectionTitle title="Languages" />
       <View style={styles.buttonRow}>

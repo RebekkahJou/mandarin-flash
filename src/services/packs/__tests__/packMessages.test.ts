@@ -1,5 +1,5 @@
-import { TEST_PACK_METADATA } from '../../../data/testing/testPack';
-import { PackRejectedError } from '../../../domain/packMetadata';
+import { TEST_OCR_PACK_METADATA, TEST_PACK_METADATA } from '../../../data/testing/testPack';
+import { PackKind, PackRejectedError } from '../../../domain/packMetadata';
 import {
   megabytesLabel,
   packFailureMessage,
@@ -24,8 +24,15 @@ describe('pack messages', () => {
   });
 
   it('says which pack was installed', () => {
-    expect(packInstalledMessage({ ...TEST_PACK_METADATA, packVersion: 2 })).toBe(
+    const metadata = { ...TEST_PACK_METADATA, packVersion: 2 };
+    expect(packInstalledMessage({ kind: PackKind.Language, metadata })).toBe(
       'The Mandarin pack (version 2) is installed. Mandarin (Traditional), Mandarin (Simplified) now use it.',
+    );
+  });
+
+  it('says what an installed OCR pack lets the user do', () => {
+    expect(packInstalledMessage({ kind: PackKind.Ocr, metadata: TEST_OCR_PACK_METADATA })).toBe(
+      'The Chinese photo text pack (version 1) is installed. Find words in text can now read photos in Mandarin (Traditional), Mandarin (Simplified).',
     );
   });
 });

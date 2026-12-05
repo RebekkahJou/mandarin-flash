@@ -1,7 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { TEST_PACK_METADATA } from '../../../data/testing/testPack';
-import { STORE_PACKS } from '../../../domain/storePacks';
+import { PackKind } from '../../../domain/packMetadata';
+import { STORE_PACKS, storePacksOfKind } from '../../../domain/storePacks';
 import type { LoadedPack } from '../../../services/packs/loadedPack';
 import { playAssetPacks } from '../../../services/packs/playAssetPacks';
 import type { AssetPackState, PlayAssetPacks } from '../../../services/packs/storePackDelivery';
@@ -28,7 +29,7 @@ const mockedUseLanguagePacks = jest.mocked(useLanguagePacks);
 const mockedShowMessage = jest.mocked(showMessage);
 
 // Development builds offer the test pack, so the catalog always has one pack here.
-const STORE_PACK = STORE_PACKS[0];
+const STORE_PACK = storePacksOfKind(STORE_PACKS, PackKind.Language)[0];
 const ASSETS_PATH = '/data/assetpacks/assets';
 const TOTAL_BYTES = 16_400_000;
 
@@ -44,10 +45,12 @@ function state(status: AssetPackStatus, errorCode = 0): AssetPackState {
 
 function openPack(packVersion: number): LoadedPack {
   return {
+    kind: PackKind.Language,
     metadata: { ...TEST_PACK_METADATA, packId: STORE_PACK.packId, packVersion },
     database: {} as LoadedPack['database'],
     isBuiltIn: false,
     fonts: [],
+    ocrModelDirectory: null,
   };
 }
 
@@ -73,13 +76,13 @@ beforeEach(() => {
 });
 
 async function renderStorePacks() {
-  const rendered = await renderHook(() => useStorePacks());
+  const rendered = await renderHook(() => useStorePacks(PackKind.Language));
   await waitFor(() => expect(play.getPackStates).toHaveBeenCalled());
   return rendered;
 }
 
 describe('useStorePacks', () => {
-  it('offers a store pack Play can deliver, with its size', async () => {
+  it('offers a language pack Play can deliver, with its size, but not the OCR pack', async () => {
     const { result } = await renderStorePacks();
     await waitFor(() => expect(result.current.rows).toHaveLength(1));
     const [row] = result.current.rows;
@@ -90,7 +93,7 @@ describe('useStorePacks', () => {
 
   it('hides a store pack whose version, or a newer one, is already open', async () => {
     useLanguagePacksWith([openPack(STORE_PACK.packVersion + 1)]);
-    const { result } = await renderHook(() => useStorePacks());
+    const { result } = await renderHook(() => useStorePacks(PackKind.Language));
     expect(result.current.rows).toEqual([]);
     expect(play.getPackStates).not.toHaveBeenCalled();
   });

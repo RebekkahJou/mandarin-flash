@@ -211,5 +211,3 @@ export function createStorePackDelivery(play: PlayAssetPacks) {
 
   return { readProgress, download, discardDownload };
 }
-
-export type StorePackDelivery = ReturnType<typeof createStorePackDelivery>;

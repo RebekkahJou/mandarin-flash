@@ -23,8 +23,7 @@
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "~5.10.1",
-    "react-native-screens": "~4.30.0",
-    "zustand": "^5.0.16"
+    "react-native-screens": "~4.30.0"
   },
   "devDependencies": {
     "@testing-library/react-native": "^14.1.0",
@@ -53,6 +52,8 @@
     "update:mandarin-curated-data": "tsx scripts/update-mandarin-curated-data.ts",
     "extract:taiwan-readings": "tsx scripts/extract-taiwan-readings.ts",
     "extract:radical-strokes": "tsx scripts/extract-radical-strokes.ts",
+    "build:ocr-pack": "tsx scripts/build-ocr-pack.ts",
+    "build:dependency-licenses": "tsx scripts/build-dependency-licenses.ts",
     "build:font-characters": "tsx scripts/build-font-character-list.ts",
     "pack:generate-key": "tsx scripts/generate-pack-signing-key.ts",
     "pack:derive": "tsx scripts/derive-pack.ts",

@@ -193,6 +193,8 @@ export const PACK_INDEX_NAMES: readonly string[] = ['entries_by_headword', 'entr
 
 export enum PackFileKind {
   Font = 'font',
+  /** A model or character list in an OCR pack (ocrPackSchema.ts). */
+  OcrModel = 'ocr-model',
 }
 
 /**

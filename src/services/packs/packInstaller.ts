@@ -1,10 +1,16 @@
 import { listPackFileNames, readPackFileData } from '../../data/packFileQueries';
+import { OCR_PACK_FORMAT_NAME } from '../../data/ocrPackSchema';
 import { PackFileKind } from '../../data/packSchema';
-import { readPackMetadata, validatePackDatabase } from '../../data/packValidation';
+import {
+  readOcrPackMetadata,
+  readPackFormat,
+  readPackMetadata,
+  validateAnyPackDatabase,
+} from '../../data/packValidation';
 import type { InstalledPackRepository } from '../../data/repositories/installedPackRepository';
 import type { SqlDatabase } from '../../data/sqlDatabase';
 import type { PackMetadata } from '../../domain/packMetadata';
-import { PackRejectedError } from '../../domain/packMetadata';
+import { PackKind, PackRejectedError } from '../../domain/packMetadata';
 import { packInstallProblem } from '../../domain/packInstallRules';
 import type { LoadedPack, PackFont } from './loadedPack';
 import { PACK_HEADER_BYTES, readPackSignature, verifyPackSignature } from './packSignature';
@@ -35,6 +41,8 @@ export interface PackFileStore {
   hasPackFile(databaseName: string, fileName: string): boolean;
   writePackFile(databaseName: string, fileName: string, data: Uint8Array): Promise<void>;
   packFileUri(databaseName: string, fileName: string): string;
+  /** The folder of a pack's files as a file system path, for native code such as the OCR engine. */
+  packFilesDirectoryPath(databaseName: string): string;
 }
 
 interface PackInstallerDependencies {
@@ -74,7 +82,7 @@ export function createPackInstaller({
     );
     const stagedDatabase = await fileStore.openStagedDatabase();
     try {
-      const metadata = await validatePackDatabase(stagedDatabase);
+      const metadata = await validateAnyPackDatabase(stagedDatabase);
       const problem = packInstallProblem(metadata, openPacks);
       if (problem) throw new PackRejectedError(problem);
       return metadata;
@@ -83,34 +91,57 @@ export function createPackInstaller({
     }
   }
 
-  /** Writes out any of the pack's fonts that aren't on disk yet, e.g. after an install. */
-  async function preparePackFonts(
+  /**
+   * Writes out any of the pack's files of one kind that aren't on disk yet, e.g. after an
+   * install, and returns the names of those on disk.
+   */
+  async function preparePackFiles(
     databaseName: string,
     database: SqlDatabase,
-    packId: string,
-  ): Promise<PackFont[]> {
-    const fonts: PackFont[] = [];
-    for (const fileName of await listPackFileNames(database, PackFileKind.Font)) {
+    kind: PackFileKind,
+  ): Promise<string[]> {
+    const fileNames: string[] = [];
+    for (const fileName of await listPackFileNames(database, kind)) {
       if (!fileStore.hasPackFile(databaseName, fileName)) {
         const data = await readPackFileData(database, fileName);
         if (!data) continue;
         await fileStore.writePackFile(databaseName, fileName, data);
       }
-      fonts.push({
-        family: packFontFamily(packId, fileName),
-        uri: fileStore.packFileUri(databaseName, fileName),
-      });
+      fileNames.push(fileName);
     }
-    return fonts;
+    return fileNames;
+  }
+
+  async function openLanguagePack(databaseName: string, database: SqlDatabase) {
+    const metadata = await readPackMetadata(database);
+    const fontFileNames = await preparePackFiles(databaseName, database, PackFileKind.Font);
+    const fonts: PackFont[] = fontFileNames.map((fileName) => ({
+      family: packFontFamily(metadata.packId, fileName),
+      uri: fileStore.packFileUri(databaseName, fileName),
+    }));
+    return { kind: PackKind.Language, metadata, fonts, ocrModelDirectory: null };
+  }
+
+  async function openOcrPack(databaseName: string, database: SqlDatabase) {
+    const metadata = await readOcrPackMetadata(database);
+    await preparePackFiles(databaseName, database, PackFileKind.OcrModel);
+    return {
+      kind: PackKind.Ocr,
+      metadata,
+      fonts: [],
+      ocrModelDirectory: fileStore.packFilesDirectoryPath(databaseName),
+    };
   }
 
   async function openInstalledPack(databaseName: string): Promise<LoadedPack | null> {
     const database = await fileStore.openInstalledDatabase(databaseName);
     if (!database) return null;
     try {
-      const metadata = await readPackMetadata(database);
-      const fonts = await preparePackFonts(databaseName, database, metadata.packId);
-      return { metadata, database, isBuiltIn: false, fonts };
+      const isOcrPack = (await readPackFormat(database)) === OCR_PACK_FORMAT_NAME;
+      const opened = isOcrPack
+        ? await openOcrPack(databaseName, database)
+        : await openLanguagePack(databaseName, database);
+      return { ...opened, database, isBuiltIn: false };
     } catch {
       await database.close();
       return null;

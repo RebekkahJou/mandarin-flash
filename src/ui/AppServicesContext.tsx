@@ -25,6 +25,7 @@ import { createWordRepository } from '../data/repositories/wordRepository';
 import type { WordSetRepository } from '../data/repositories/wordSetRepository';
 import { createWordSetRepository } from '../data/repositories/wordSetRepository';
 import type { LanguageId } from '../domain/language';
+import { PackKind } from '../domain/packMetadata';
 import type { Profile } from '../domain/profileGroups';
 import type { DictionaryLookup } from '../services/dictionaryLookup';
 import type { CardFontFamily } from '../services/fontRotation';
@@ -105,7 +106,16 @@ async function createAppCore(): Promise<AppCore> {
     settingsRepository: createSettingsRepository(userDatabase),
     wordSetRepository: createWordSetRepository(userDatabase),
     gameResultRepository: createGameResultRepository(userDatabase),
-    initialPacks: [{ ...builtInPack, isBuiltIn: true, fonts: [] }, ...installedPacks],
+    initialPacks: [
+      {
+        ...builtInPack,
+        kind: PackKind.Language,
+        isBuiltIn: true,
+        fonts: [],
+        ocrModelDirectory: null,
+      },
+      ...installedPacks,
+    ],
     packInstaller,
     initialProfiles: await profileRepository.listProfiles(),
   };

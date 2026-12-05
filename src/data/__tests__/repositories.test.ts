@@ -567,6 +567,14 @@ describe('settings', () => {
     expect((await settingsRepository.loadSettings(profile.id)).learnZhuyin).toBe(true);
   });
 
+  it('keeps the photo text add-on off by default and remembers it', async () => {
+    const { database, profile } = await setUp();
+    const settingsRepository = createSettingsRepository(database);
+    expect((await settingsRepository.loadSettings(profile.id)).isPhotoTextAddOnEnabled).toBe(false);
+    await settingsRepository.saveSetting(profile.id, 'isPhotoTextAddOnEnabled', true);
+    expect((await settingsRepository.loadSettings(profile.id)).isPhotoTextAddOnEnabled).toBe(true);
+  });
+
   it('sorts All words newest first by default and remembers a chosen sort', async () => {
     const { database, profile } = await setUp();
     const settingsRepository = createSettingsRepository(database);

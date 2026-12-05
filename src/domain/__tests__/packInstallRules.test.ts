@@ -1,5 +1,6 @@
 import { LanguageId } from '../language';
 import type { PackMetadata } from '../packMetadata';
+import { PackKind } from '../packMetadata';
 import type { PackSummary } from '../packInstallRules';
 import { packInstallProblem, packRemovalProblem } from '../packInstallRules';
 
@@ -13,10 +14,10 @@ const MANDARIN: PackMetadata = {
   licenses: [],
 };
 
-const BUILT_IN: PackSummary = { metadata: MANDARIN, isBuiltIn: true };
+const BUILT_IN: PackSummary = { kind: PackKind.Language, metadata: MANDARIN, isBuiltIn: true };
 
 function installed(packVersion: number): PackSummary {
-  return { metadata: { ...MANDARIN, packVersion }, isBuiltIn: false };
+  return { kind: PackKind.Language, metadata: { ...MANDARIN, packVersion }, isBuiltIn: false };
 }
 
 describe('packInstallProblem', () => {
@@ -59,5 +60,14 @@ describe('packRemovalProblem', () => {
       'Profiles still learn Mandarin (Simplified). Delete those profiles first.',
     );
     expect(packRemovalProblem(update, [update], new Set())).toBeNull();
+  });
+
+  it('always removes an OCR pack, and never counts one as serving a language', () => {
+    const ocr: PackSummary = { ...installed(1), kind: PackKind.Ocr };
+    expect(packRemovalProblem(ocr, [ocr], inUse)).toBeNull();
+    const update = installed(2);
+    expect(packRemovalProblem(update, [update, ocr], inUse)).toBe(
+      'Profiles still learn Mandarin (Simplified). Delete those profiles first.',
+    );
   });
 });

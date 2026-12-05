@@ -21,9 +21,14 @@ import { migrateUserDatabase } from '../../../data/migrations/userDatabaseMigrat
 import { PACK_FORMAT_NAME, PACK_SCHEMA_SQL } from '../../../data/packSchema';
 import { createInstalledPackRepository } from '../../../data/repositories/installedPackRepository';
 import { createInMemoryDatabase, openNodeDatabase } from '../../../data/testing/nodeSqlDatabase';
-import { TEST_PACK_METADATA } from '../../../data/testing/testPack';
+import {
+  OCR_MODEL_FILE_NAMES,
+  OCR_PACK_FORMAT_NAME,
+  OCR_PACK_SCHEMA_SQL,
+} from '../../../data/ocrPackSchema';
+import { TEST_OCR_PACK_METADATA, TEST_PACK_METADATA } from '../../../data/testing/testPack';
 import type { PackMetadata } from '../../../domain/packMetadata';
-import { PackRejectedError, packMetadataRows } from '../../../domain/packMetadata';
+import { PackKind, PackRejectedError, packMetadataRows } from '../../../domain/packMetadata';
 import type { LoadedPack } from '../loadedPack';
 import type { PackFileStore } from '../packInstaller';
 import { createPackInstaller, installedPackDatabaseName } from '../packInstaller';
@@ -69,6 +74,7 @@ function createNodeFileStore(directory: string): PackFileStore {
     },
     packFileUri: (databaseName, fileName) =>
       `file://${path.join(directory, `${databaseName}-files`, fileName)}`,
+    packFilesDirectoryPath: (databaseName) => path.join(directory, `${databaseName}-files`),
   };
 }
 
@@ -112,6 +118,31 @@ async function writeSignedPack(
   return packPath;
 }
 
+const MODEL_BYTES = new Uint8Array([7, 8, 9]);
+
+/** Writes a signed OCR pack file with every model file and returns its path. */
+async function writeSignedOcrPack(metadata: PackMetadata = TEST_OCR_PACK_METADATA) {
+  const databasePath = path.join(directory, 'ocr-source.db');
+  const database = new Database(databasePath);
+  database.exec(OCR_PACK_SCHEMA_SQL);
+  const insert = database.prepare('INSERT INTO pack_metadata (key, value) VALUES (?, ?)');
+  for (const [key, value] of packMetadataRows(metadata, OCR_PACK_FORMAT_NAME)) {
+    insert.run(key, value);
+  }
+  const insertFile = database.prepare('INSERT INTO pack_files (name, kind, data) VALUES (?, ?, ?)');
+  for (const name of OCR_MODEL_FILE_NAMES) insertFile.run(name, 'ocr-model', MODEL_BYTES);
+  database.close();
+  const databaseBytes = new Uint8Array(readFileSync(databasePath));
+  rmSync(databasePath);
+  const signature = await ed25519.signAsync(
+    packSignatureMessage(sha512(databaseBytes)),
+    keys.secretKey,
+  );
+  const packPath = path.join(directory, `${metadata.packId}-${metadata.packVersion}.mfpack`);
+  writeFileSync(packPath, Buffer.concat([buildPackHeader(signature), databaseBytes]));
+  return packPath;
+}
+
 async function setUp() {
   const userDatabase = createInMemoryDatabase();
   await migrateUserDatabase(userDatabase);
@@ -123,10 +154,12 @@ async function setUp() {
     now: () => 42,
   });
   const builtIn: LoadedPack = {
+    kind: PackKind.Language,
     metadata: TEST_PACK_METADATA,
     database: createInMemoryDatabase(),
     isBuiltIn: true,
     fonts: [],
+    ocrModelDirectory: null,
   };
   return { installer, installedPackRepository, builtIn };
 }
@@ -173,6 +206,32 @@ describe('packInstaller', () => {
     expect(reopened.fonts.map((font) => font.family)).toEqual(['mandarin-NotoSansSC']);
     expect(existsSync(fontPath)).toBe(true);
     await reopened.database.close();
+  });
+
+  it('installs an OCR pack, unpacks its models and opens it again as an OCR pack', async () => {
+    const { installer, builtIn } = await setUp();
+    const installed = await installer.install(await writeSignedOcrPack(), [builtIn]);
+    expect(installed.kind).toBe(PackKind.Ocr);
+    expect(installed.metadata).toEqual(TEST_OCR_PACK_METADATA);
+    const modelDirectory = path.join(directory, 'pack-ocr-chinese-v1.db-files');
+    expect(installed.ocrModelDirectory).toBe(modelDirectory);
+    for (const name of OCR_MODEL_FILE_NAMES) {
+      expect(new Uint8Array(readFileSync(path.join(modelDirectory, name)))).toEqual(MODEL_BYTES);
+    }
+    await installed.database.close();
+
+    const [reopened] = await installer.loadInstalledPacks();
+    expect(reopened.kind).toBe(PackKind.Ocr);
+    expect(reopened.ocrModelDirectory).toBe(modelDirectory);
+    await reopened.database.close();
+  });
+
+  it('opens a language pack as a language pack', async () => {
+    const { installer, builtIn } = await setUp();
+    const installed = await installer.install(await writeSignedPack(UPDATE_METADATA), [builtIn]);
+    expect(installed.kind).toBe(PackKind.Language);
+    expect(installed.ocrModelDirectory).toBeNull();
+    await installed.database.close();
   });
 
   it('rejects a pack signed by an untrusted key and keeps nothing', async () => {

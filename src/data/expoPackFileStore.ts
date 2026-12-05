@@ -4,6 +4,7 @@ import { defaultDatabaseDirectory } from 'expo-sqlite';
 
 import { PackRejectedError } from '../domain/packMetadata';
 import type { PackFileStore } from '../services/packs/packInstaller';
+import { filePathOf } from '../services/fileUris';
 import { hexToBytes } from '../services/packs/packSignature';
 import { openPackDatabase } from './openDatabases';
 
@@ -130,5 +131,6 @@ export function createExpoPackFileStore(): PackFileStore {
       file.write(data);
     },
     packFileUri: (databaseName, fileName) => new File(packFilesFolder(databaseName), fileName).uri,
+    packFilesDirectoryPath: (databaseName) => filePathOf(packFilesFolder(databaseName).uri),
   };
 }

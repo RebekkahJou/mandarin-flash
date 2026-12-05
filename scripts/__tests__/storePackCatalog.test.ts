@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { validatePackDatabase } from '../../src/data/packValidation';
+import { validateAnyPackDatabase } from '../../src/data/packValidation';
 import { openNodeDatabase } from '../../src/data/testing/nodeSqlDatabase';
 import type { StorePack } from '../../src/domain/storePacks';
 import { STORE_PACKS } from '../../src/domain/storePacks';
@@ -63,7 +63,7 @@ describeIfFiles('store pack files', () => {
       writeFileSync(databasePath, databaseBytes);
       const database = openNodeDatabase(databasePath);
       try {
-        const metadata = await validatePackDatabase(database);
+        const metadata = await validateAnyPackDatabase(database);
         expect(metadata.packId).toBe(storePack.packId);
         expect(metadata.packVersion).toBe(storePack.packVersion);
         expect([...metadata.languageIds].sort()).toEqual([...storePack.languageIds].sort());

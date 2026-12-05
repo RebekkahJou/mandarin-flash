@@ -15,6 +15,12 @@ export enum PackMetadataKey {
   Licenses = 'licenses',
 }
 
+/** What a pack holds: a language's dictionary, or the models the photo text add-on reads with. */
+export enum PackKind {
+  Language = 'language',
+  Ocr = 'ocr',
+}
+
 /** Credit for data or fonts in a pack, shown on the About screen. */
 export interface PackLicense {
   name: string;

@@ -64,6 +64,11 @@ cd android && ./gradlew assembleRelease # sideloading (.apk)
 5. docs/THIRD_PARTY.md and the About screen list every bundled data file and font.
 6. The release build starts on a phone. R8 shrinks release code, and a library that looks up
    classes by name can crash only there (WorkManager's Room database did, 2026-11-17).
+7. The local OCR test photos are deleted: `assets/testPhotosOCRChineseCharacters/` is for local
+   testing only and must not be in the release.
+8. The open-source license list is current: run `npm run build:dependency-licenses` and commit
+   `src/ui/dependencyLicenses.json` if it changed (it stops on a library it can't credit; add a
+   row to `scripts/data/maven-licenses.tsv` or `scripts/data/npm-license-fallbacks.tsv`).
 
 ## Language packs
 
@@ -91,6 +96,17 @@ the signed file exactly like a pack file the user opened, and deletes Play's cop
   the catalog (asset pack name: a letter, then letters, digits or underscores; pack id and version
   must match the file), then prebuild. A release build stops if a non-test pack's file is
   missing. Test packs (`"isTestPack": true`) only go into development builds.
+- **The OCR pack** (`"kind": "ocr"`) is a store pack too, offered by the photo text add-on
+  instead of the Language packs screen. Make its file before a release build:
+
+  ```sh
+  npm run build:ocr-pack -- ~/.mandarin-flash/ocr-models/app dist/ocr-chinese.db
+  npm run pack:sign -- dist/ocr-chinese.db dist/store-packs/ocr-chinese-v1.mfpack
+  ```
+
+  The model folder holds the converted ncnn models (see "Photo text recognition (Phase 7)" in
+  docs/multi-language-plan.md). When the models change, bump `OCR_PACK_VERSION` in
+  `scripts/lib/ocrPack.ts` and the catalog entry's version and file names together.
 - **APK builds ignore asset packs**, so `npx expo run:android` and sideloaded APKs never offer
   store packs; route B (opening a downloaded .mfpack) covers them.
 - **Testing on a phone without Play (bundletool local testing):**

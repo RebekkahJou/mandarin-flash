@@ -1,8 +1,10 @@
-import { StyleSheet, Text } from 'react-native';
+import { router } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { PackLicense } from '../domain/packMetadata';
 import { distinctLicensesOf } from '../domain/packMetadata';
 import { LicenseNotices } from '../ui/components/LicenseNotices';
+import { PrimaryButton } from '../ui/components/PrimaryButton';
 import { ScreenContainer } from '../ui/components/ScreenContainer';
 import { SectionTitle } from '../ui/components/SectionTitle';
 import { useLanguagePacks } from '../ui/LanguagePacksContext';
@@ -44,6 +46,24 @@ const APP_THIRD_PARTY_NOTICES: readonly PackLicense[] = [
     source: 'github.com/paulmillr/noble-ed25519',
   },
   {
+    name: 'SQLCipher',
+    usage: 'Keeping your words and progress in an encrypted database',
+    license: 'BSD 3-Clause License',
+    source: 'github.com/sqlcipher/sqlcipher',
+  },
+  {
+    name: 'OpenSSL',
+    usage: "SQLCipher's encryption",
+    license: 'Apache License 2.0',
+    source: 'github.com/openssl/openssl',
+  },
+  {
+    name: 'ncnn',
+    usage: 'Reading text in photos on this phone',
+    license: 'BSD 3-Clause License',
+    source: 'github.com/Tencent/ncnn',
+  },
+  {
     name: 'Play Asset Delivery (Android)',
     usage: 'Asking Google Play to download language packs',
     license: 'Play Core Software Development Kit Terms of Service',
@@ -65,6 +85,20 @@ export default function AboutScreen() {
       <LicenseNotices licenses={languageDataLicenses} />
       <SectionTitle title="Fonts and code" />
       <LicenseNotices licenses={APP_THIRD_PARTY_NOTICES} />
+      <View style={styles.buttonRow}>
+        <PrimaryButton
+          label="Full license texts"
+          onPress={() => router.push('/license-texts')}
+          isOutlined
+        />
+      </View>
+      <View style={styles.buttonRow}>
+        <PrimaryButton
+          label="Open-source libraries"
+          onPress={() => router.push('/open-source-libraries')}
+          isOutlined
+        />
+      </View>
     </ScreenContainer>
   );
 }
@@ -73,5 +107,8 @@ const styles = StyleSheet.create({
   body: {
     fontSize: fontSizes.body,
     color: colors.textPrimary,
+  },
+  buttonRow: {
+    flexDirection: 'row',
   },
 });
