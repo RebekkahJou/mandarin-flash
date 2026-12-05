@@ -1243,6 +1243,13 @@ Second round of notes, 2026-12-04:
   zhuyin, Components list) and More settings (the Settings screen as a modal, coming back to Get
   started). Done goes to the welcome screen when there are several people, so the new person can
   pick themselves. Copying several profiles at once opens Get started for the first one only.
+- **Flashcard layout:** the character gets a fixed line height (1.2 × its size, no extra font
+  padding), so fonts no longer leave a large gap below it and the character and answer sit
+  centred together. The card's content scrolls when it doesn't fit; scrolling is only on then,
+  so short cards keep all four swipes (on a scrolling card, up/down drags scroll and left/right
+  still answer).
+- **Transactions run one at a time** (src/data/transactionQueue.ts): opening a new profile's
+  Get started while its lists were being filled ran two at once and failed on the phone.
 
 ## Phases
 

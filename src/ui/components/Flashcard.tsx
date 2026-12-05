@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SimplifiedDisplay } from '../../data/repositories/settingsRepository';
 import type { StudyCardDetails } from '../../domain/studyCardDetails';
@@ -37,6 +38,14 @@ interface FlashcardProps {
 const SINGLE_CHARACTER_LENGTH = 1;
 /** Room below the answer for the In a sentence button, so it never covers a meaning. */
 const CARD_BOTTOM_SPACE_FOR_BUTTON = 72;
+/** Room above the character for the level badge and the variant form in the top corners. */
+const CARD_TOP_SPACE_FOR_BADGES = 56;
+/**
+ * The character's line height, as a share of its size. Fonts differ a lot in their own line
+ * height (some leave a large gap below the character), so a fixed one keeps the character and
+ * its answer spaced and centred the same way in every font.
+ */
+const CHARACTER_LINE_HEIGHT_RATIO = 1.2;
 
 /** Shows the character; tapping reveals pinyin/Zhuyin and English. */
 export function Flashcard({
@@ -53,12 +62,23 @@ export function Flashcard({
   // The stored setting keeps its original name; it controls whichever form is the variant.
   const { simplifiedDisplay: variantDisplay } = useSettings().settings;
   const [isVariantModalVisible, setIsVariantModalVisible] = useState(false);
+  // Scrolling is only turned on when the content doesn't fit, so up and down swipes still answer.
+  const [visibleHeight, setVisibleHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
+  const isOverflowing = contentHeight > visibleHeight && visibleHeight > 0;
+  const onScrollLayout = (event: LayoutChangeEvent) =>
+    setVisibleHeight(event.nativeEvent.layout.height);
+  const onContentSizeChange = (_width: number, height: number) => setContentHeight(height);
   const hasVariantForm = word.variant !== undefined && word.variant !== word.headword;
   const characterSize =
     [...word.headword].length <= SINGLE_CHARACTER_LENGTH
       ? fontSizes.flashcardCharacter
       : fontSizes.flashcardPhrase;
-  const characterStyle = { ...styles.character, fontSize: characterSize };
+  const characterStyle = {
+    ...styles.character,
+    fontSize: characterSize,
+    lineHeight: Math.round(characterSize * CHARACTER_LINE_HEIGHT_RATIO),
+  };
   const variantText = word.variant ?? '';
   const revealHint = isRevealed ? undefined : 'Reveals pronunciation and meaning';
   const variantForm = variantIndicator({
@@ -91,25 +111,33 @@ export function Flashcard({
   const answer = isRevealed ? revealedAnswer : <Text style={styles.hint}>Tap to reveal</Text>;
 
   return (
-    <Pressable
-      style={cardStyle}
-      onPress={onReveal}
-      accessibilityRole="button"
-      accessibilityHint={revealHint}
-    >
+    <View style={cardStyle}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        scrollEnabled={isOverflowing}
+        onLayout={onScrollLayout}
+        onContentSizeChange={onContentSizeChange}
+      >
+        <Pressable
+          style={styles.content}
+          onPress={onReveal}
+          accessibilityRole="button"
+          accessibilityHint={revealHint}
+        >
+          <ChineseText text={word.headword} font={font} style={characterStyle} />
+          <View style={styles.answer}>{answer}</View>
+        </Pressable>
+      </ScrollView>
       {levelBadge}
       {variantForm}
-
-      <ChineseText text={word.headword} font={font} style={characterStyle} />
-
-      <View style={styles.answer}>{answer}</View>
       {sentencesButton}
 
       <InfoModal isVisible={isVariantModalVisible} onClose={() => setIsVariantModalVisible(false)}>
         <Text style={styles.modalLabel}>{variantLabels.name}</Text>
         <ChineseText text={variantText} style={styles.modalCharacter} />
       </InfoModal>
-    </Pressable>
+    </View>
   );
 }
 
@@ -159,6 +187,7 @@ const styles = StyleSheet.create({
   character: {
     color: colors.textPrimary,
     textAlign: 'center',
+    includeFontPadding: false,
   },
   card: {
     flex: 1,
@@ -167,8 +196,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
+    paddingHorizontal: spacing.large,
+    paddingTop: CARD_TOP_SPACE_FOR_BADGES,
+    paddingBottom: spacing.large,
+  },
+  scroll: {
+    alignSelf: 'stretch',
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  content: {
+    flexGrow: 1,
+    alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.large,
     gap: spacing.large,
   },
   cardWithButton: {
