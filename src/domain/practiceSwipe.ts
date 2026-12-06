@@ -1,5 +1,6 @@
 export enum SwipeAnswer {
   Missed = 'missed',
+  PartlyCorrect = 'partly_correct',
   Gotten = 'gotten',
   Learned = 'learned',
 }
@@ -8,8 +9,8 @@ export enum SwipeAnswer {
 export const SWIPE_ANSWER_DISTANCE = 80;
 
 /**
- * Left is missed, right is gotten and down is learned (its frequency goes down). The larger
- * direction wins, so a slightly diagonal swipe still counts. Swiping up does nothing.
+ * Left is missed, right is gotten, up is partly correct and down is learned (its frequency goes
+ * down). The larger direction wins, so a slightly diagonal swipe still counts.
  */
 export function swipeAnswerFor(dragX: number, dragY: number): SwipeAnswer | null {
   const isHorizontal = Math.abs(dragX) >= Math.abs(dragY);
@@ -18,5 +19,7 @@ export function swipeAnswerFor(dragX: number, dragY: number): SwipeAnswer | null
     if (dragX >= SWIPE_ANSWER_DISTANCE) return SwipeAnswer.Gotten;
     return null;
   }
-  return dragY >= SWIPE_ANSWER_DISTANCE ? SwipeAnswer.Learned : null;
+  if (dragY >= SWIPE_ANSWER_DISTANCE) return SwipeAnswer.Learned;
+  if (dragY <= -SWIPE_ANSWER_DISTANCE) return SwipeAnswer.PartlyCorrect;
+  return null;
 }

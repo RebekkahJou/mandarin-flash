@@ -9,6 +9,8 @@ export const SHARED_TEXT_LINK_HOST = 'shared-text';
 
 /** The screen that shows shared text. */
 export const FIND_IN_TEXT_PATHNAME = '/words/find-in-text';
+/** The Find words screen's source param when the text is read from a photo. */
+export const FIND_IN_PHOTO = 'photo';
 
 const SHARED_TEXT_LINK_PATTERN = new RegExp(
   `^[a-z][a-z0-9+.-]*://${SHARED_TEXT_LINK_HOST}\\?(.*)$`,

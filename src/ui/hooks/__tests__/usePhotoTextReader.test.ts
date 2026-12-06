@@ -11,6 +11,7 @@ import { PhotoSource } from '../../../services/photoTextReader';
 import { useAppServices, useSettings } from '../../AppServicesContext';
 import { showMessage } from '../../confirm';
 import { useLanguagePacks } from '../../LanguagePacksContext';
+import { useOwnerPermissions } from '../useOwnerPermissions';
 import { usePhotoTextReader } from '../usePhotoTextReader';
 
 jest.mock('../../../services/photoTextEngine', () => ({
@@ -27,6 +28,7 @@ jest.mock('../../AppServicesContext', () => ({
 }));
 jest.mock('../../LanguagePacksContext', () => ({ useLanguagePacks: jest.fn() }));
 jest.mock('../../confirm', () => ({ showMessage: jest.fn() }));
+jest.mock('../useOwnerPermissions', () => ({ useOwnerPermissions: jest.fn() }));
 
 const engine = photoTextEngine as jest.Mocked<PhotoTextEngine>;
 const MODEL_DIRECTORY = '/data/packs/pack-ocr-chinese-v1';
@@ -40,7 +42,12 @@ const OCR_PACK: LoadedPack = {
 };
 const onText = jest.fn();
 
-function setUp(packs: LoadedPack[], isPhotoTextAddOnEnabled = true) {
+function ownerPermissions(isOwner: boolean, mayUsePhotoText: boolean) {
+  return { isOwner, mayUsePhotoText } as ReturnType<typeof useOwnerPermissions>;
+}
+
+function setUp(packs: LoadedPack[], isPhotoTextAddOnEnabled = true, mayUsePhotoText = true) {
+  jest.mocked(useOwnerPermissions).mockReturnValue(ownerPermissions(true, mayUsePhotoText));
   jest.mocked(useAppServices).mockReturnValue({
     languageBundle: {
       definition: { id: LanguageId.MandarinTraditional },
@@ -78,6 +85,12 @@ describe('usePhotoTextReader', () => {
 
   it("can't read photos while the add-on is off", async () => {
     setUp([OCR_PACK], false);
+    const { result } = await renderHook(() => usePhotoTextReader(onText));
+    expect(result.current.canRead).toBe(false);
+  });
+
+  it("can't read photos unless the owner allows it for this profile", async () => {
+    setUp([OCR_PACK], true, false);
     const { result } = await renderHook(() => usePhotoTextReader(onText));
     expect(result.current.canRead).toBe(false);
   });

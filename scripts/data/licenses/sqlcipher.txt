@@ -1,3 +1,5 @@
+This license applies to: SQLCipher 4.17.0
+
 Copyright (c) 2025, ZETETIC LLC
 All rights reserved.
 

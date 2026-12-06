@@ -3,6 +3,7 @@ import { toTaiwanTraditional } from '../chineseConverter';
 import { formatCrossReferences } from '../meaningCrossReferences';
 import type { LanguageAdapter } from './languageAdapter';
 import { MANDARIN_SHARED } from './mandarinShared';
+import { mandarinStudyCardDetails } from './mandarinStudyCards';
 
 export const mandarinTraditionalBundle: LanguageAdapter = {
   ...MANDARIN_SHARED,
@@ -15,4 +16,5 @@ export const mandarinTraditionalBundle: LanguageAdapter = {
   },
   usesBundledFonts: true,
   normalizeHeadword: toTaiwanTraditional,
+  studyCardDetails: (word, listKind) => mandarinStudyCardDetails(word, listKind, (text) => text),
 };

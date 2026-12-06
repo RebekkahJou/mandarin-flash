@@ -1,7 +1,9 @@
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { listsForAddingWords } from '../../domain/newWordsList';
 import { PhotoSource } from '../../services/photoTextReader';
+import { FIND_IN_PHOTO } from '../../services/sharedText';
 import { MAX_SEARCHED_TEXT_LENGTH } from '../../services/textWordFinder';
 import {
   addFoundWordsButtonLabel,
@@ -19,19 +21,26 @@ import { colors, fontSizes, radii, spacing } from '../../ui/theme';
 
 const INTRO =
   'Paste or type text, such as a menu, a sign or a message, to see the dictionary words in it.';
-const INTRO_WITH_PHOTOS =
-  'Paste or type text, such as a menu, a sign or a message, or read it from a photo, to see the dictionary words in it. Check text read from a photo before finding words.';
+const PHOTO_INTRO =
+  'Choose or take a photo of a menu, a sign or a page to see the dictionary words in it. Check the text read from the photo, and fix any mistakes, before finding words.';
+const PHOTO_TITLE = 'Find words in a photo';
 const TEXT_INPUT_LINES = 4;
 const TEXT_INPUT_MIN_HEIGHT = 120;
 
-/** Finds the dictionary words in pasted text, so the user can add the ones they need. */
+/**
+ * Finds the dictionary words in pasted text, or in text read from a photo (with the source param),
+ * so the user can add the ones they need.
+ */
 export default function FindInTextScreen() {
+  const { source } = useLocalSearchParams<{ source?: string }>();
   const { lists } = useWordLists();
   const addableLists = listsForAddingWords(lists);
   const finder = useFindWordsInText(addableLists);
   const photoReader = usePhotoTextReader(finder.changeText);
-  const intro = photoReader.canRead ? INTRO_WITH_PHOTOS : INTRO;
-  const photoButtons = photoReader.canRead ? (
+  const isFromPhoto = source === FIND_IN_PHOTO && photoReader.canRead;
+  const intro = isFromPhoto ? PHOTO_INTRO : INTRO;
+  const screenOptions = isFromPhoto ? { title: PHOTO_TITLE } : {};
+  const photoButtons = isFromPhoto ? (
     <View style={styles.buttonRow}>
       <PrimaryButton
         label="Choose a photo"
@@ -81,6 +90,7 @@ export default function FindInTextScreen() {
 
   return (
     <ScreenContainer isScrollable>
+      <Stack.Screen options={screenOptions} />
       <Text style={styles.hint}>{intro}</Text>
       {photoButtons}
       {readingNote}

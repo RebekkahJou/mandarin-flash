@@ -4,6 +4,8 @@
 # is credited through its npm package) or "omit" (nothing to credit), then for a license the text
 # files in scripts/data/licenses/ to show, comma-separated (license, then any NOTICE files), or for
 # covered/omit the reason. Checked against each library's POM and repository on 2026-12-03.
+# A text file for one product starts with "This license applies to: <product>" and a blank line,
+# so it is clear on its own; only the shared apache-2.0.txt has no such line.
 androidx.	Apache-2.0	apache-2.0.txt
 com.facebook.fbjni	Apache-2.0	apache-2.0.txt
 com.facebook.fresco	MIT	fresco.txt

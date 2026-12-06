@@ -1,4 +1,7 @@
 import type { LanguageDefinition } from '../../domain/language';
+import type { StudyCardDetails } from '../../domain/studyCardDetails';
+import type { Word } from '../../domain/word';
+import type { WordListKind } from '../../domain/wordList';
 import type { CsvHeaderNames } from '../csvFormat';
 import type { DictionaryForm } from '../dictionaryLookup';
 
@@ -28,4 +31,12 @@ export interface LanguageAdapter {
   wordMatchScheme: string;
   /** What a headword matches on within its scheme, e.g. its Taiwan Traditional characters. */
   wordMatchKey(headword: string): string;
+  /**
+   * What a special practice card reveals (a component's meaning, sound, name and examples; a
+   * zhuyin symbol's sound and example words); null for ordinary words and lists.
+   */
+  studyCardDetails(
+    word: Pick<Word, 'headword' | 'variant' | 'reading' | 'definitions'>,
+    listKind: WordListKind,
+  ): StudyCardDetails | null;
 }

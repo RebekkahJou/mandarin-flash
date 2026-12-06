@@ -1,3 +1,5 @@
+This license applies to: standard-navigation
+
 MIT License
 
 Copyright (c) 2026 React Navigation Contributors

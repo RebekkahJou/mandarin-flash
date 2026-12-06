@@ -93,9 +93,18 @@ describe('starter vocabulary', () => {
       'New Words': ['你好', '我', '走'],
       'General Vocabulary': ['你好', '我', '走'],
       Phrases: ['你好'],
-      Pronouns: ['我'],
       Verbs: ['走'],
     });
+  });
+
+  it('puts pronouns in a Pronouns list only when the user made one', async () => {
+    const services = await setUp();
+    await services.wordListRepository.createList(services.profileId, {
+      name: 'Pronouns',
+      partOfSpeech: PartOfSpeech.Pronoun,
+    });
+    await addStarterSet(services, 1);
+    expect((await headwordsByList(services)).Pronouns).toEqual(['我']);
   });
 
   it("uses the word type list's meanings", async () => {
@@ -163,12 +172,13 @@ describe('starter vocabulary', () => {
     expect(status.addedSets).toEqual([{ setNumber: 1, setSize: 3, learnedCount: 1 }]);
   });
 
-  it('puts time words in a new Time words list and has nothing left after the last set', async () => {
+  it('leaves time words in General Vocabulary and has nothing left after the last set', async () => {
     const services = await setUp();
     await addStarterSet(services, 1);
     await addStarterSet(services, 2);
     const lists = await headwordsByList(services);
-    expect(lists['Time words']).toEqual(['今天']);
+    expect(lists['Time words']).toBeUndefined();
+    expect(lists['General Vocabulary']).toContain('今天');
     expect(lists.Adjectives).toEqual(['大']);
     expect((await loadStarterVocabularyStatus(services)).next).toBeNull();
   });

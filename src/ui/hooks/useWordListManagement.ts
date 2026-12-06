@@ -22,8 +22,9 @@ export function useWordListManagement(lists: readonly WordList[], onChanged: () 
   };
 
   const existingNames = lists.map((list) => list.name);
+  const { extraDefaultWordLists, extraSuggestedWordLists } = languageBundle.definition;
   const suggestedLists = suggestedWordListsFor(
-    languageBundle.definition.extraDefaultWordLists,
+    [...extraDefaultWordLists, ...extraSuggestedWordLists],
     existingNames,
   );
 

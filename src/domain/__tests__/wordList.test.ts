@@ -2,10 +2,13 @@ import { GeneralWordList } from '../generalWordList';
 import { PartOfSpeech } from '../partOfSpeech';
 import { PartOfSpeechWordList } from '../partOfSpeechWordList';
 import {
+  WordListKind,
   allMeaningsOf,
   definitionsForEntry,
   definitionsOverrideFor,
   haveSameMeanings,
+  isWordBasicsList,
+  isWordListKind,
 } from '../wordList';
 import { makeWord } from './testWords';
 
@@ -113,5 +116,24 @@ describe('allMeaningsOf', () => {
 
   it('returns the word’s own meanings when no list has its own', () => {
     expect(allMeaningsOf(['friend'], [])).toEqual(['friend']);
+  });
+});
+
+describe('isWordBasicsList', () => {
+  it('is true for components and script study lists only', () => {
+    expect(isWordBasicsList({ kind: WordListKind.Components })).toBe(true);
+    expect(isWordBasicsList({ kind: WordListKind.ScriptStudy })).toBe(true);
+    expect(isWordBasicsList({ kind: WordListKind.General })).toBe(false);
+    expect(isWordBasicsList({ kind: WordListKind.PartOfSpeech })).toBe(false);
+    expect(isWordBasicsList({ kind: WordListKind.NewWords })).toBe(false);
+  });
+});
+
+describe('isWordListKind', () => {
+  it('accepts stored kinds and rejects anything else', () => {
+    expect(isWordListKind('components')).toBe(true);
+    expect(isWordListKind('script_study')).toBe(true);
+    expect(isWordListKind('sticker_book')).toBe(false);
+    expect(isWordListKind(undefined)).toBe(false);
   });
 });

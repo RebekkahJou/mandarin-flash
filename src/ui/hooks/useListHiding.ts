@@ -5,7 +5,7 @@ import { confirm } from '../confirm';
 
 /** What the Components list's cards are called in the Retention question. */
 const COMPONENT_CARDS_NAME = 'components';
-const HOW_TO_SHOW_AGAIN = 'To show the list again, tap + on the Word lists tab and choose it.';
+const HOW_TO_SHOW_AGAIN = 'To show the list again, turn on Components list in Settings.';
 
 /**
  * Hiding a study list (Components) from its screen, keeping its cards and their progress. The "+"

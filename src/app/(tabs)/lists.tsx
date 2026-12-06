@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { WordListSummary } from '../../data/repositories/wordListRepository';
 import { hasNoAddedWords } from '../../domain/starterVocabulary';
+import { WORD_BASICS_TITLE, isWordBasicsList } from '../../domain/wordList';
 import { CompactButton } from '../../ui/components/CompactButton';
 import { DraggableReorderList } from '../../ui/components/DraggableReorderList';
 import { ListNameModal } from '../../ui/components/ListNameModal';
@@ -22,8 +23,13 @@ function openList(wordListId: number) {
 
 export default function WordListsScreen() {
   const { summaries, shownWordCount, refresh } = useWordListSummaries();
-  const lists = summaries.map((summary) => summary.list);
-  const management = useWordListManagement(lists, refresh);
+  const wordBasics = summaries.filter((summary) => isWordBasicsList(summary.list));
+  const ownSummaries = summaries.filter((summary) => !isWordBasicsList(summary.list));
+  const ownLists = ownSummaries.map((summary) => summary.list);
+  const management = useWordListManagement(
+    summaries.map((summary) => summary.list),
+    refresh,
+  );
   const starterVocabulary = useStarterVocabulary(() => void refresh());
   // Summaries are empty until they load; a profile always has lists, so that isn't "no words".
   const isProfileEmpty = summaries.length > 0 && hasNoAddedWords(summaries);
@@ -47,13 +53,20 @@ export default function WordListsScreen() {
   );
   const listRows = management.isReordering ? (
     <DraggableReorderList
-      items={lists}
+      items={ownLists}
       onReorder={(orderedIds) => void management.saveListOrder(orderedIds)}
       onDragStateChange={management.setIsDragging}
     />
   ) : (
-    <View style={styles.lists}>{summaries.map(renderListRow)}</View>
+    <View style={styles.lists}>{ownSummaries.map(renderListRow)}</View>
   );
+  const wordBasicsSection =
+    wordBasics.length > 0 ? (
+      <>
+        <SectionTitle title={WORD_BASICS_TITLE} />
+        <View style={styles.lists}>{wordBasics.map(renderListRow)}</View>
+      </>
+    ) : null;
   const isScrollEnabled = !management.isDragging;
 
   return (
@@ -68,6 +81,7 @@ export default function WordListsScreen() {
         onPress={() => router.push('/words')}
       />
       {starterCard}
+      {wordBasicsSection}
       <View style={styles.listsHeader}>
         <View style={styles.listsTitle}>
           <SectionTitle title="Your lists" />

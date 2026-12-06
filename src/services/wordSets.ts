@@ -5,9 +5,8 @@ import type { DefaultWordListDefinition } from '../domain/defaultWordLists';
 import { GENERAL_VOCABULARY_LIST_NAME } from '../domain/defaultWordLists';
 import type { LanguageId } from '../domain/language';
 import { PartOfSpeech } from '../domain/partOfSpeech';
-import { listForStarterWordType } from '../domain/starterVocabulary';
+import { createsListForWordType, listForStarterWordType } from '../domain/starterVocabulary';
 import type { Word } from '../domain/word';
-import type { WordList } from '../domain/wordList';
 import type { SkippedWordSetEntries, WordSetTopic } from '../domain/wordSets';
 import {
   WORD_SET_TOPIC_LIST_NAMES,
@@ -149,13 +148,14 @@ export async function addWordSets(
       addition.alreadyHadCount++;
       continue;
     }
-    const typeList: WordList = await ensureList(
+    const typeList = await ensureList(
       listForStarterWordType(entry.wordType, languageExtraLists),
+      createsListForWordType(entry.wordType),
     );
     const word = await createEntryWord(services, entry);
     await addToMissingLists(services, word, [
       generalList.id,
-      typeList.id,
+      ...(typeList ? [typeList.id] : []),
       topicList.id,
       ...extraListIds,
     ]);

@@ -39,6 +39,23 @@ describe('PracticeSession', () => {
     expect(session.missCountFor(1)).toBe(1);
   });
 
+  it('puts a partly correct card back later than a missed one, without completing it', () => {
+    const wordIds = Array.from({ length: 14 }, (_, index) => index + 1);
+    const soonest = new PracticeSession(wordIds, alwaysLowest);
+    soonest.markPartlyCorrect();
+    expect(nextWordIds(soonest, 9)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 1]);
+    const latest = new PracticeSession(wordIds, alwaysHighest);
+    latest.markPartlyCorrect();
+    expect(nextWordIds(latest, 13)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1]);
+    expect(latest.missCountFor(1)).toBe(0);
+  });
+
+  it('does not count a partly correct card as done', () => {
+    const session = new PracticeSession([1, 2]);
+    session.markPartlyCorrect();
+    expect(session.completedCardCount).toBe(0);
+  });
+
   it('sends a gotten card to the end', () => {
     const session = new PracticeSession([1, 2, 3]);
     session.markGotten();

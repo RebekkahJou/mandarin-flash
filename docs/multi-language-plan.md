@@ -1134,10 +1134,122 @@ under 0.5 confidence. The signed OCR pack is 10.2 MB.
 Slices 3 and 4 are built and phone-checked: the Settings → Add-ons switch installs the pack from
 a file, and Find words in text's "Choose a photo" (system photo picker) and "Take a photo" (the
 camera app, through a FileProvider in the app's cache) need no permission. A taken photo is
-deleted once read. Next: slice 5 (release size and permissions check).
+deleted once read.
+
+**Slice 5, release check (2026-12-03).** The release bundle downloads 33.2–33.3 MB on arm64 phones
+(31.3 MB before ncnn and the license lists) and 30.5 MB on 32-bit ARM, within the 35 MB budget;
+x86 and x86_64 (emulators, some Chromebooks) come to 39.2–39.3 MB, since ncnn's x86 code is
+larger; the user confirmed the budget is for phones, so x86 is fine as is (2026-12-04). The OCR pack is an on-demand asset pack, not part of that. Permissions are unchanged: no
+INTERNET, no CAMERA (the camera app takes the photo), nothing new from the OCR module. All 25
+native libraries are 16 KB aligned (`zipalign -c -P 16`, and each LOAD segment 0x4000). Still to
+do on a phone: the release build starts and reads a photo.
+
+**Field testing (2026-12-04, release build).** Reading photos works well and quickly out and
+about. Known misreads, which the user fixes in the text box: decorative fonts (酸酸李 on a snack bag
+read as 酸酸艺, shown as 酸酸藝 after conversion to Traditional; line confidence 0.72), and in
+handwriting a stylized 重點 (read 重卖) and 號 (read 城). Neat handwriting otherwise reads well,
+Simplified shorthand included (对, 户号 become 對, 戶號). The user pushed `ocr-measure` after the
+camera test. Measured with bundletool 1.18.3
+(`~/.mandarin-flash/tools/bundletool`).
 
 Languages that write words with spaces (Phase 8) will split text on spaces and punctuation
 instead of longest match; the language definition says which.
+
+## Fixes from phone testing (Phase 7c)
+
+From the user's docs/testing-notes.md, to finish before new languages. Decided 2026-12-03:
+
+- **Practice tab:** Start practice (with Resume and Practice saved set) is pinned at the bottom;
+  the lists scroll above it. Zhuyin and Components get their own "Special practice" section.
+- **Practice set:** Save set moves to the top bar; In a sentence goes on the card; Pause and End
+  stay below it. The header names the list being practiced. The summary gets space between Done
+  and Save this set. The card shows the word's learning level, so a Reinforcement word isn't
+  marked Learned by accident.
+- **Partly correct** answer, one label for every language (a wrong tone now; later a noun gender,
+  a verb ending or 2 of 3 meanings). Stored as its own review answer. The card comes back, later
+  than a missed one.
+- **Word stats** on the word's details (All words): times shown, gotten, partly correct and missed
+  at its current level, and the percentage correct or partly correct. Counted from review events
+  since the level last changed or the user cleared them (a per-word start time; events are kept).
+- **Special practice cards.** Components: front is the component; it reveals a short meaning
+  ("grass"), its own pinyin and zhuyin (cǎo, ㄘㄠˇ), its name as a description with pinyin
+  (草字頭, cǎo zì tóu) and 2–3 example characters. Zhuyin: reveals the pinyin and 2–3 everyday
+  example words. Short meanings, sounds and examples are curated files the user reviews.
+- **Example sentences:** never show a sentence with profanity (Chinese or English, from the list
+  in src/services/sentenceProfanity.ts, reviewed 2026-12-04, mild words such as 笨蛋, 屁股, crap
+  and naked included since children use the app), except the word's own: a profane word the user
+  adds still gets sentences with that word, but none with other profanity. So the pack keeps every
+  sentence and the app filters. Also skip sentences that are little more than the word itself,
+  and never show one word the same sentence twice (same Chinese apart from punctuation, or a
+  second translation). Default sets hold no listed word: 屁股 left the body-symptoms health set
+  (pack version 13, edited in place since the pack's sources aren't on hand).
+- **Profanity notice** (the user's text) as a message with OK when adding another profile and
+  when turning on Read text in photos.
+- **Read text in photos** stays per profile; a profile copied into a new language keeps the
+  original's setting.
+- The photo text "ready" hint quotes 'Find words in text'.
+
+Second round of notes, 2026-12-04:
+
+- **Leaving New Words:** a word seen in practice a set number of times (Settings: 10, 20, 30, 50
+  or Until learned; default 30) drops out of New Words, so newer words take its place. It stays
+  High practice; only the user moves it to another level. "Seen" counts Gotten, Partly correct
+  and Missed answers, all time.
+- **Add words:** "Add a word" becomes "Enter a word", outlined like the other ways to add.
+- **Word Basics:** Components and Zhuyin sit in their own section above Your lists, on both the
+  Word lists and Practice tabs; the section is left out when a profile has neither.
+- **Answer buttons as a compass,** each on the side its swipe goes: Partly correct centered on
+  top, Missed left and Gotten right (16 px apart), Learned centered below.
+- **Profile badge:** tapping it opens a small menu with Switch profile.
+- **Find words in a photo** is its own Add words button (shown once photo reading is ready),
+  separate from Find words in text, which is for pasted or typed text. Both use the same screen.
+- **All words multi-select:** selected words can be added to lists together, as well as deleted.
+  Each keeps its own meanings (no part-of-speech check, unlike adding one word).
+- **Fewer automatic lists:** starter and topic sets no longer create Time words, Measure words,
+  Particles or Pronouns lists (too few early words); those words go to General Vocabulary, and to
+  the matching list only if the user made it. Measure words is no longer a Mandarin default list,
+  just a suggestion. Existing profiles keep the lists they have.
+- **Starter sets (pack version 14):** set 1 holds the numbers 0–10, 100 and 1000 and the basic
+  question words (什麼, 誰, 哪裡, 幾, 怎麼, 為什麼, 多少, 哪, 嗎, 呢; 嗎 and 呢 now count as
+  question words); set 2 holds the rest of the question words. Each set passed its least basic
+  words to the next, so every set still has 50.
+- **Practice tab:** Cards per set moves to the top; empty lists aren't offered; with no words at
+  all, the tab shows "No words to practice yet" and an Add words button.
+- **Components list setting** (Settings → Word Basics), on by default. It mirrors whether the
+  Components list is shown, so hiding the list from its screen turns it off; turning it on shows
+  the list again or makes one.
+- **The phone's owner** is the first profile made, and its copies in other languages (same
+  name). Only the owner sees Language packs and Read text in photos, unless the owner's Settings
+  → Other profiles allow them (both off by default). The permissions are stored with the owner's
+  settings and other profiles read them from there. A pack file opened from outside installs
+  only for a profile allowed to get language packs. Photo text that another profile turned on
+  stops working if the owner takes the permission away.
+- **Profanity notice:** About shows it in full. Other profiles turning on Read text in photos get
+  a simpler version (the user's text); adding a profile keeps the full one.
+- **Clothing set** (Daily errands, pack version 15), reviewed by the user: clothes, shoes
+  (including dress shoes and safety shoes), bags, formal clothes (正式服裝 and 禮服), jewelry
+  (with 首飾) and wearing verbs (穿, 戴, 脫, 試穿). Taiwan words with mainland ones for
+  Simplified profiles: 洋裝/連衣裙, 太陽眼鏡/墨鏡, 公事包/公文包, 手環/手鏈, 項鍊/項鏈 (Taiwan's
+  spelling; the dictionary has 項鏈). 戒指 keeps the dictionary's jie4 zhi5 until checked.
+- **Who's practicing? screen:** a tab for every language (even just one), oldest language first,
+  up to 3 per row. Tabs take cerulean, orange, teal and smoky rose in turn (repeating): a pale
+  fill with dark text and an edge in the strong color (dark orange for orange, as it is a line).
+  The selected tab has a thicker edge and a bold label; the chosen language's profiles, oldest
+  first and with their icons, sit centered on a panel in that tab's pale color. The most
+  recently used language is still chosen when the screen opens.
+- **Get started** opens once for a newly made profile (first run or Add a new user): the new
+  profile opens, so its own words and settings are the ones changed. It offers Add 50 starter
+  words, Add words from a topic list (the topic sets dialog), Word Basics checkboxes (Learn
+  zhuyin, Components list) and More settings (the Settings screen as a modal, coming back to Get
+  started). Done goes to the welcome screen when there are several people, so the new person can
+  pick themselves. Copying several profiles at once opens Get started for the first one only.
+- **Flashcard layout:** the character gets a fixed line height (1.2 × its size, no extra font
+  padding), so fonts no longer leave a large gap below it and the character and answer sit
+  centred together. The card's content scrolls when it doesn't fit; scrolling is only on then,
+  so short cards keep all four swipes (on a scrolling card, up/down drags scroll and left/right
+  still answer).
+- **Transactions run one at a time** (src/data/transactionQueue.ts): opening a new profile's
+  Get started while its lists were being filled ran two at once and failed on the phone.
 
 ## Phases
 

@@ -195,6 +195,11 @@ export const USER_DATABASE_MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE profiles ADD COLUMN icon TEXT;
   `,
+  // A word's practice stats count its answers from this time: when its learning level last
+  // changed or the user cleared them. Answers before it are kept, just not counted.
+  `
+  ALTER TABLE words ADD COLUMN stats_since INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 export async function migrateUserDatabase(database: SqlDatabase): Promise<void> {

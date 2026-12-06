@@ -6,6 +6,7 @@ import { PartOfSpeech } from '../domain/partOfSpeech';
 import type { NextStarterSet, StarterSetProgress } from '../domain/starterVocabulary';
 import {
   isStarterWordLearned,
+  createsListForWordType,
   listForStarterWordType,
   nextStarterSet,
 } from '../domain/starterVocabulary';
@@ -76,12 +77,15 @@ async function listsForStarterWords(
   const { profileId, languageExtraLists, wordListRepository } = services;
   const ensureList = await createProfileListFinder(profileId, wordListRepository);
   const generalList = await ensureList({ name: GENERAL_VOCABULARY_LIST_NAME });
-  const listByType = new Map<string, WordList>();
+  const listByType = new Map<string, WordList | null>();
   for (const { wordType } of starterWords) {
     if (listByType.has(wordType)) continue;
     listByType.set(
       wordType,
-      await ensureList(listForStarterWordType(wordType, languageExtraLists)),
+      await ensureList(
+        listForStarterWordType(wordType, languageExtraLists),
+        createsListForWordType(wordType),
+      ),
     );
   }
   return {
@@ -92,7 +96,8 @@ async function listsForStarterWords(
 
 /**
  * Adds a starter set: each new word goes into General Vocabulary and the list for its curated
- * word type (created if the profile lacks it), with that list's suggested meanings. Words the
+ * word type (created if the profile lacks it, except for the small types in
+ * createsListForWordType), with that list's suggested meanings. Words the
  * profile already has aren't duplicated but count toward the set.
  */
 export async function addStarterSet(

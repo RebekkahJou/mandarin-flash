@@ -8,6 +8,7 @@ import { PrimaryButton } from '../ui/components/PrimaryButton';
 import { ScreenContainer } from '../ui/components/ScreenContainer';
 import { SectionTitle } from '../ui/components/SectionTitle';
 import { useLanguagePacks } from '../ui/LanguagePacksContext';
+import { PROFANITY_NOTICE, PROFANITY_NOTICE_TITLE } from '../services/profanityNoticeText';
 import { colors, fontSizes } from '../ui/theme';
 
 /**
@@ -81,6 +82,8 @@ export default function AboutScreen() {
         Flashcards for learning Mandarin in Traditional or Simplified characters. All data stays on
         this device.
       </Text>
+      <SectionTitle title={PROFANITY_NOTICE_TITLE} />
+      <Text style={styles.body}>{PROFANITY_NOTICE}</Text>
       <SectionTitle title="Language data" />
       <LicenseNotices licenses={languageDataLicenses} />
       <SectionTitle title="Fonts and code" />

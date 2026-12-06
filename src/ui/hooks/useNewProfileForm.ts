@@ -6,7 +6,8 @@ import type { Profile } from '../../domain/profileGroups';
 import { otherNamesInLanguage, profileNamesToCopy } from '../../domain/profileGroups';
 import { namesToCreate, profileNameProblem } from '../../domain/profileName';
 import { nameOrSuggestion, pickProfileNameSuggestion } from '../../domain/profileNameSuggestions';
-import { showMessage } from '../confirm';
+import { PROFANITY_NOTICE, PROFANITY_NOTICE_TITLE } from '../../services/profanityNoticeText';
+import { acknowledge, showMessage } from '../confirm';
 import { useProfileSession } from '../ProfileSessionContext';
 
 export const LANGUAGE_CHOICES = Object.values(LANGUAGE_DEFINITIONS).map((definition) => ({
@@ -71,7 +72,9 @@ export function useNewProfileForm(nameSuggestions: readonly string[]) {
       showMessage('Check the name', problem);
       return [];
     }
-    return addProfiles(names, languageId);
+    // Shown before adding another profile, e.g. one for a child (the first profile skips it).
+    if (profiles.length > 0) await acknowledge(PROFANITY_NOTICE_TITLE, PROFANITY_NOTICE);
+    return addProfiles(names, languageId, [...copiedNames]);
   };
 
   return {
