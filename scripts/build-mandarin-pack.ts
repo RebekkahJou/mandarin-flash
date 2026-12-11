@@ -26,6 +26,7 @@ import {
   MANDARIN_PACK_PATH,
   MANDARIN_RADICAL_STROKES_PATH,
   MANDARIN_STARTER_WORDS_PATH,
+  MANDARIN_TAIWAN_READING_CORRECTIONS_PATH,
   MANDARIN_TAIWAN_READINGS_PATH,
   MANDARIN_WORD_SETS_PATH,
   MANDARIN_WORD_SET_ENTRIES_PATH,
@@ -38,7 +39,7 @@ import {
   parseStarterWordsFile,
   writeStarterWords,
 } from './lib/starterWordsFile';
-import { applyTaiwanReadings, parseTaiwanReadingsFile } from './lib/taiwanReadingsFile';
+import { applyTaiwanReadings, readTaiwanReadingFiles } from './lib/taiwanReadingsFile';
 import { parseWordSetEntriesFile, parseWordSetsFile, writeWordSets } from './lib/wordSetsFile';
 
 /** Short sentences are easiest for learners and keep the bundle small. */
@@ -133,8 +134,9 @@ function main(): void {
   }));
   const { entryCount, sentenceCount } = build();
   // CC-CEDICT gives mainland readings for most words; Traditional Mandarin uses Taiwan's.
-  const taiwanReadings = parseTaiwanReadingsFile(
-    readFileSync(MANDARIN_TAIWAN_READINGS_PATH, 'utf8'),
+  const taiwanReadings = readTaiwanReadingFiles(
+    MANDARIN_TAIWAN_READINGS_PATH,
+    MANDARIN_TAIWAN_READING_CORRECTIONS_PATH,
   );
   applyTaiwanReadings(database, taiwanReadings);
   const starterWords = parseStarterWordsFile(readFileSync(MANDARIN_STARTER_WORDS_PATH, 'utf8'));

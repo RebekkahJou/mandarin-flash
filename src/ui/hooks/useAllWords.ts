@@ -23,12 +23,13 @@ import { deleteSelectedButtonLabel, deleteWordsPrompt } from '../../services/wor
 import { useAppServices, useSettings } from '../AppServicesContext';
 import { confirm } from '../confirm';
 import { useAddSelectedToLists } from './useAddSelectedToLists';
+import { useWordSelection } from './useWordSelection';
 import { useWordSorting } from './useWordSorting';
 
 /**
  * Every word in the profile with the names of its lists, filtered by the saved view options and
- * a search query, in the saved sort order. Words can be selected, then deleted or added to lists
- * together.
+ * a search query, in the saved sort order. Words can be selected, then deleted, added to lists
+ * or moved to another learning level together.
  */
 export function useAllWords() {
   const { profileId, languageBundle, wordRepository, wordListRepository } = useAppServices();
@@ -37,7 +38,6 @@ export function useAllWords() {
   const [lists, setLists] = useState<ListForAllWords[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isOptionsVisible, setIsOptionsVisible] = useState(false);
-  const [selectedWordIds, setSelectedWordIds] = useState<ReadonlySet<number> | null>(null);
 
   const refresh = useCallback(async () => {
     setLists(await wordListRepository.listInfos(profileId));
@@ -74,19 +74,14 @@ export function useAllWords() {
     hasComponents: hasWordsInListKind(wordListIds, lists, WordListKind.Components),
   });
 
-  const toggleWord = (wordId: number) => {
-    if (!selectedWordIds) return;
-    const next = new Set(selectedWordIds);
-    if (next.has(wordId)) next.delete(wordId);
-    else next.add(wordId);
-    setSelectedWordIds(next);
-  };
+  const selection = useWordSelection(refresh);
+  const { selectedWordIds, selectedCount } = selection;
 
   const selectedWords = words
     .filter(({ word }) => selectedWordIds?.has(word.id))
     .map(({ word, listIds }) => ({ wordId: word.id, listIds }));
   const listAddition = useAddSelectedToLists(selectedWords, async () => {
-    setSelectedWordIds(null);
+    selection.stopSelecting();
     await refresh();
   });
 
@@ -95,7 +90,7 @@ export function useAllWords() {
     const prompt = deleteWordsPrompt(selectedWordIds.size);
     if (!(await confirm(prompt.title, prompt.message, prompt.confirmLabel))) return;
     await wordRepository.deleteWords([...selectedWordIds]);
-    setSelectedWordIds(null);
+    selection.stopSelecting();
     await refresh();
   };
 
@@ -109,14 +104,10 @@ export function useAllWords() {
     showsLearningLevel: settings.allWordsShowsLearningLevel,
     countText: allWordsCountText(shownWords.length, words.length - shownWords.length),
     selection: {
-      isSelecting: selectedWordIds !== null,
-      selectedWordIds,
-      toggleSelecting: () => setSelectedWordIds(selectedWordIds ? null : new Set()),
-      toggleWord,
-      hasSelection: (selectedWordIds?.size ?? 0) > 0,
-      deleteLabel: deleteSelectedButtonLabel(selectedWordIds?.size ?? 0),
+      ...selection,
+      deleteLabel: deleteSelectedButtonLabel(selectedCount),
       deleteSelected: () => void deleteSelected(),
-      addToListsLabel: addSelectedToListsLabel(selectedWordIds?.size ?? 0),
+      addToListsLabel: addSelectedToListsLabel(selectedCount),
     },
     listAddition,
     options: {

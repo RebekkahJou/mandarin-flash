@@ -19,7 +19,13 @@ function pinyinSearchKey(pinyin: string): string {
 
 /** What Traditional and Simplified Mandarin handle the same way: Han script and pinyin. */
 export const MANDARIN_SHARED = {
-  csvHeaders: { headword: 'character', meaning: 'meaning', reading: 'pinyin', added: 'added' },
+  csvHeaders: {
+    headword: 'character',
+    meaning: 'meaning',
+    reading: 'pinyin',
+    added: 'added',
+    level: 'level',
+  },
   containsLanguageScript: containsChineseCharacters,
   normalizeReading: toNumberedPinyin,
   formatReading: toToneMarkedPinyin,

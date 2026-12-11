@@ -116,3 +116,67 @@ describe('PracticeSession', () => {
     expect(() => new PracticeSession([]).markGotten()).toThrow();
   });
 });
+
+describe('skipping', () => {
+  it('offers Skip only on a card’s first appearance and brings it back later', () => {
+    const session = new PracticeSession([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], alwaysLowest);
+    expect(session.canSkipCurrentCard).toBe(true);
+    session.markSkipped();
+    expect(session.currentWordId).toBe(2);
+    expect(session.completedCardCount).toBe(0);
+    expect(session.missCountFor(1)).toBe(0);
+    expect(nextWordIds(session, 9)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 1]);
+  });
+
+  it('no longer offers Skip once a card has been answered or skipped in the set', () => {
+    const session = new PracticeSession([1, 2], alwaysLowest);
+    session.markMissed();
+    session.markGotten();
+    expect(session.currentWordId).toBe(1);
+    expect(session.canSkipCurrentCard).toBe(false);
+    expect(() => session.markSkipped()).toThrow();
+  });
+
+  it('remembers skipped and answered cards across a pause', () => {
+    const session = new PracticeSession([1, 2, 3], alwaysLowest);
+    session.markGotten();
+    const resumed = PracticeSession.fromSnapshot(session.toSnapshot(), new Set([1, 2, 3]));
+    resumed.markGotten();
+    resumed.markGotten();
+    expect(resumed.currentWordId).toBe(1);
+    expect(resumed.canSkipCurrentCard).toBe(false);
+  });
+});
+
+describe('goBack', () => {
+  it('undoes answers newest first, restoring progress, misses and learned words', () => {
+    const session = new PracticeSession([1, 2, 3], alwaysLowest);
+    session.markGotten();
+    session.markMissed();
+    session.markLearned();
+    expect(session.goBack()).toBe(3);
+    expect(session.learnedWordIdList).toEqual([]);
+    expect(session.goBack()).toBe(2);
+    expect(session.missCountFor(2)).toBe(0);
+    expect(session.goBack()).toBe(1);
+    expect(session.completedCardCount).toBe(0);
+    expect(session.canGoBack).toBe(false);
+    expect(session.goBack()).toBeUndefined();
+  });
+
+  it('offers Skip again on a card whose first answer was undone', () => {
+    const session = new PracticeSession([1, 2]);
+    session.markSkipped();
+    session.goBack();
+    expect(session.currentWordId).toBe(1);
+    expect(session.canSkipCurrentCard).toBe(true);
+  });
+
+  it('can undo the answer that ended the set', () => {
+    const session = new PracticeSession([1]);
+    expect(session.markLearned().isAllLearned).toBe(true);
+    session.goBack();
+    expect(session.isAllLearned).toBe(false);
+    expect(session.currentWordId).toBe(1);
+  });
+});

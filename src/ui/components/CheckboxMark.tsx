@@ -12,7 +12,12 @@ interface CheckboxMarkProps {
 export function CheckboxMark({ isChecked, isDisabled = false }: CheckboxMarkProps) {
   const boxStyle = [styles.box, isChecked && styles.checkedBox, isDisabled && styles.disabledBox];
   const checkmarkStyle = [styles.checkmark, isDisabled && styles.disabledCheckmark];
-  const checkmark = isChecked ? <Text style={checkmarkStyle}>✓</Text> : null;
+  // The tick is a drawing in a fixed-size box, so it doesn't grow with the phone's font size.
+  const checkmark = isChecked ? (
+    <Text style={checkmarkStyle} allowFontScaling={false}>
+      ✓
+    </Text>
+  ) : null;
   return <View style={boxStyle}>{checkmark}</View>;
 }
 

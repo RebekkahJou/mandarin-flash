@@ -8,11 +8,13 @@ interface TabIconProps {
   color: ColorValue;
 }
 
-/** A single Chinese character as a tab icon, so the app needs no icon font. */
+/** A short Chinese word as a tab icon, so the app needs no icon font. */
 export function TabIcon({ character, color }: TabIconProps) {
   return (
     <Text
       style={[styles.icon, { color }]}
+      // An icon, not text: like other apps' tab icons it keeps its size at any font size.
+      allowFontScaling={false}
       accessibilityElementsHidden
       importantForAccessibility="no"
     >

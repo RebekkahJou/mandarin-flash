@@ -1,3 +1,4 @@
+import { FrequencyTier } from '../../domain/frequencyTier';
 import { GeneralWordList } from '../../domain/generalWordList';
 import { PartOfSpeech } from '../../domain/partOfSpeech';
 import { PartOfSpeechWordList } from '../../domain/partOfSpeechWordList';
@@ -35,7 +36,13 @@ describe('parseWordCsv', () => {
   it('reads columns by header name in any order', () => {
     const parsed = parseWordCsv('pinyin,character,meaning\nnǐ hǎo,你好,hello', mandarin);
     expect(parsed.rows).toEqual([
-      { rowNumber: 2, headword: '你好', meanings: ['hello'], reading: 'ni3 hao3' },
+      {
+        rowNumber: 2,
+        headword: '你好',
+        meanings: ['hello'],
+        reading: 'ni3 hao3',
+        frequencyTier: FrequencyTier.HighIncidence,
+      },
     ]);
   });
 
@@ -47,7 +54,13 @@ describe('parseWordCsv', () => {
         mandarin,
       );
       expect(parsed.rows).toEqual([
-        { rowNumber: 2, headword: '走', meanings: ['to walk'], reading: 'zou3' },
+        {
+          rowNumber: 2,
+          headword: '走',
+          meanings: ['to walk'],
+          reading: 'zou3',
+          frequencyTier: FrequencyTier.HighIncidence,
+        },
       ]);
     }
   });
@@ -104,6 +117,7 @@ describe('planCsvImport', () => {
         reading: 'ruan3 ti3',
         definitions: ['(Tw) software'],
         addedAtMs: UNKNOWN_ADDED_AT_MS,
+        frequencyTier: FrequencyTier.HighIncidence,
       },
     ]);
     expect(plan.skippedDuplicates).toEqual(['學生', '軟體']);
@@ -201,21 +215,47 @@ describe('buildWordListCsv', () => {
       mandarin,
     );
     expect(csv.split('\r\n')).toEqual([
-      'character,meaning,pinyin,added',
-      '你好,hello / hi,nǐ hǎo,1970-01-01T00:00:00.000Z',
+      'character,meaning,pinyin,added,level',
+      '你好,hello / hi,nǐ hǎo,1970-01-01T00:00:00.000Z,High practice',
     ]);
   });
 
   it('round-trips through import, including escaped formula cells and the time added', () => {
     const addedAtMs = Date.UTC(2026, 10, 20, 8, 15);
-    const word = makeWord(1, { headword: '加', reading: 'jia1', definitions: ['+1'], addedAtMs });
+    const word = makeWord(1, {
+      headword: '加',
+      reading: 'jia1',
+      definitions: ['+1'],
+      addedAtMs,
+      frequencyTier: FrequencyTier.Retention,
+    });
     const parsed = parseWordCsv(buildWordListCsv([{ entryId: 1, word }], mandarin), mandarin);
     expect(parsed.rows[0]).toMatchObject({
       headword: '加',
       meanings: ['+1'],
       reading: 'jia1',
       addedAtMs,
+      frequencyTier: FrequencyTier.Retention,
     });
+  });
+});
+
+describe('learning level', () => {
+  it('reads level names in any capitals and stored values', () => {
+    const csv = 'character,learning level\n我,reinforcement\n你,RETENTION\n他,high_incidence';
+    const tiers = parseWordCsv(csv, mandarin).rows.map((row) => row.frequencyTier);
+    expect(tiers).toEqual([
+      FrequencyTier.MemoryReinforcement,
+      FrequencyTier.Retention,
+      FrequencyTier.HighIncidence,
+    ]);
+  });
+
+  it('gives High practice without a level column or with an unreadable level', () => {
+    const withoutColumn = parseWordCsv('character\n我', mandarin).rows[0];
+    const unreadable = parseWordCsv('character,level\n我,expert', mandarin).rows[0];
+    expect(withoutColumn.frequencyTier).toBe(FrequencyTier.HighIncidence);
+    expect(unreadable.frequencyTier).toBe(FrequencyTier.HighIncidence);
   });
 });
 

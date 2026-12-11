@@ -12,7 +12,7 @@ import { PartOfSpeech } from '../../src/domain/partOfSpeech';
  * (bump BUILT_IN_PACK_COPY_VERSION in src/data/openDatabases.ts too), and an imported Mandarin pack only
  * replaces the built-in one when its version is higher.
  */
-export const MANDARIN_PACK_VERSION = 15;
+export const MANDARIN_PACK_VERSION = 16;
 
 export const MANDARIN_PACK_PATH = path.join(
   __dirname,
@@ -62,6 +62,13 @@ export const MANDARIN_TAIWAN_READINGS_PATH = path.join(
   '..',
   'data',
   'mandarin-taiwan-readings.tsv',
+);
+/** Hand-checked Taiwan readings that Wiktionary lacks or gets wrong; kept apart so re-extracting keeps them. */
+export const MANDARIN_TAIWAN_READING_CORRECTIONS_PATH = path.join(
+  __dirname,
+  '..',
+  'data',
+  'mandarin-taiwan-reading-corrections.tsv',
 );
 
 /** One pack serves Traditional and Simplified; Simplified reads it through the variants. */

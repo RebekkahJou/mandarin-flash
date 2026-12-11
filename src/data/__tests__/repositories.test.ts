@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { ComponentsWordList } from '../../domain/componentsWordList';
+import { CardTextSize } from '../../domain/cardTextFit';
 import { FrequencyTier } from '../../domain/frequencyTier';
 import { NEW_WORDS_NO_SEEN_LIMIT } from '../../domain/newWordsList';
 import { GameKind, GameWinner } from '../../domain/gamePlayers';
@@ -88,6 +89,22 @@ describe('user database', () => {
     );
     expect(lengths['General Vocabulary']).toBe(1);
     expect(lengths.Verbs).toBe(1);
+  });
+
+  it('starts a new word at a given level but keeps an existing word at its own', async () => {
+    const { profile, wordRepository } = await setUp();
+    const created = await wordRepository.findOrCreateWord({
+      profileId: profile.id,
+      ...walkWord,
+      frequencyTier: FrequencyTier.Retention,
+    });
+    const reused = await wordRepository.findOrCreateWord({
+      profileId: profile.id,
+      ...walkWord,
+      frequencyTier: FrequencyTier.MemoryReinforcement,
+    });
+    expect(created.frequencyTier).toBe(FrequencyTier.Retention);
+    expect(reused.frequencyTier).toBe(FrequencyTier.Retention);
   });
 
   it('applies a "learned" downgrade to the word in every list', async () => {
@@ -580,6 +597,40 @@ describe('review events', () => {
       { word_id: word.id, answer: 'learned', answered_at: 1002 },
     ]);
   });
+
+  it('deletes one answer by the id it was recorded with, keeping the others', async () => {
+    const { database, profile, wordRepository } = await setUp();
+    const word = await wordRepository.findOrCreateWord({ profileId: profile.id, ...walkWord });
+    const reviewEventRepository = createReviewEventRepository(database);
+    const record = (answer: ReviewAnswer) =>
+      reviewEventRepository.recordReviewEvent({
+        profileId: profile.id,
+        wordId: word.id,
+        answer,
+        answeredAtMs: 1000,
+      });
+    await record(ReviewAnswer.Gotten);
+    const missedId = await record(ReviewAnswer.Missed);
+    await reviewEventRepository.deleteReviewEvent(missedId);
+    const rows = await database.getAll('SELECT answer FROM review_events');
+    expect(rows).toEqual([{ answer: 'gotten' }]);
+  });
+});
+
+describe('word level state', () => {
+  it('puts back a level and its stats start time exactly', async () => {
+    const { profile, wordRepository } = await setUp();
+    const word = await wordRepository.findOrCreateWord({ profileId: profile.id, ...walkWord });
+    await wordRepository.setFrequencyTier(word.id, FrequencyTier.MemoryReinforcement, 500);
+    const before = await wordRepository.levelStateOf(word.id);
+    await wordRepository.markWordLearned(word.id);
+    if (!before) throw new Error('The word should have a level.');
+    await wordRepository.restoreLevelState(word.id, before);
+    expect(await wordRepository.levelStateOf(word.id)).toEqual({
+      frequencyTier: FrequencyTier.MemoryReinforcement,
+      statsSinceMs: 500,
+    });
+  });
 });
 
 describe('word practice stats', () => {
@@ -653,6 +704,19 @@ describe('settings', () => {
     const settings = await settingsRepository.loadSettings(profile.id);
     expect(settings.phoneticDisplay).toBe(PhoneticDisplay.Zhuyin);
     expect(settings.defaultPracticeSetSize).toBe(40);
+  });
+
+  it('starts cards at the default text size, allowing smaller text, and remembers changes', async () => {
+    const { database, profile } = await setUp();
+    const settingsRepository = createSettingsRepository(database);
+    const defaults = await settingsRepository.loadSettings(profile.id);
+    expect(defaults.cardTextSize).toBe(CardTextSize.Default);
+    expect(defaults.allowsSmallerCardText).toBe(true);
+    await settingsRepository.saveSetting(profile.id, 'cardTextSize', CardTextSize.Largest);
+    await settingsRepository.saveSetting(profile.id, 'allowsSmallerCardText', false);
+    const saved = await settingsRepository.loadSettings(profile.id);
+    expect(saved.cardTextSize).toBe(CardTextSize.Largest);
+    expect(saved.allowsSmallerCardText).toBe(false);
   });
 
   it('keeps Learn zhuyin off by default and remembers it', async () => {

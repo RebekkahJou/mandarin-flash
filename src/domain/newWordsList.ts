@@ -17,7 +17,7 @@ export const NEW_WORDS_NO_SEEN_LIMIT = 'never';
 export const NEW_WORDS_SEEN_LIMITS = [10, 20, 30, 50, NEW_WORDS_NO_SEEN_LIMIT] as const;
 /** How many times a word can be seen in practice before it leaves New Words. */
 export type NewWordsSeenLimit = (typeof NEW_WORDS_SEEN_LIMITS)[number];
-export const DEFAULT_NEW_WORDS_SEEN_LIMIT: NewWordsSeenLimit = 30;
+export const DEFAULT_NEW_WORDS_SEEN_LIMIT: NewWordsSeenLimit = 20;
 
 /** A word that may join New Words: High practice and never marked Learned. */
 export interface NewWordCandidate {

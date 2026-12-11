@@ -8,6 +8,7 @@ import {
   mostRecentLanguageId,
   otherNamesInLanguage,
   profileNamesToCopy,
+  sortGroupsByRecentUse,
 } from '../profileGroups';
 
 const MANDARIN = LanguageId.MandarinTraditional;
@@ -41,6 +42,22 @@ describe('groupProfilesByLanguage', () => {
 
   it('returns no groups when there are no profiles', () => {
     expect(groupProfilesByLanguage([])).toEqual([]);
+  });
+});
+
+describe('sortGroupsByRecentUse', () => {
+  it('puts the language with the most recently used profile first', () => {
+    const groups = sortGroupsByRecentUse(groupProfilesByLanguage(profiles));
+    expect(groups.map((group) => group.languageId)).toEqual([OTHER_LANGUAGE, MANDARIN]);
+  });
+
+  it('keeps first-used order for languages used at the same time', () => {
+    const sameTime = [
+      makeProfile(1, 'Me', MANDARIN, 100),
+      makeProfile(2, 'Me', OTHER_LANGUAGE, 100),
+    ];
+    const groups = sortGroupsByRecentUse(groupProfilesByLanguage(sameTime));
+    expect(groups.map((group) => group.languageId)).toEqual([MANDARIN, OTHER_LANGUAGE]);
   });
 });
 

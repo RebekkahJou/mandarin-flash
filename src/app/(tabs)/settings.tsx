@@ -10,6 +10,7 @@ import {
 import { PRACTICE_SET_SIZES } from '../../domain/practiceSetBuilder';
 import { WORD_BASICS_TITLE } from '../../domain/wordList';
 import { useAppServices, useSettings } from '../../ui/AppServicesContext';
+import { AccessibilitySettings } from '../../ui/components/AccessibilitySettings';
 import { Checkboxes } from '../../ui/components/Checkboxes';
 import { ChoiceChips } from '../../ui/components/ChoiceChips';
 import { PhotoTextPackStatus } from '../../ui/components/PhotoTextPackStatus';
@@ -197,6 +198,15 @@ export default function SettingsScreen() {
           isOutlined
         />
       </View>
+
+      <AccessibilitySettings
+        cardTextSize={settings.cardTextSize}
+        allowsSmallerCardText={settings.allowsSmallerCardText}
+        onSelectCardTextSize={(size) => updateSetting('cardTextSize', size)}
+        onToggleSmallerCardText={() =>
+          updateSetting('allowsSmallerCardText', !settings.allowsSmallerCardText)
+        }
+      />
 
       <SectionTitle title="Words" />
       <View style={styles.buttonRow}>

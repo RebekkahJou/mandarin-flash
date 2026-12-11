@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { LayoutChangeEvent } from 'react-native';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SimplifiedDisplay } from '../../data/repositories/settingsRepository';
@@ -7,6 +6,7 @@ import type { StudyCardDetails } from '../../domain/studyCardDetails';
 import type { Word } from '../../domain/word';
 import type { CardFontFamily } from '../../services/fontRotation';
 import { useSettings } from '../AppServicesContext';
+import { useCardTextFit } from '../hooks/useCardTextFit';
 import { ENGLISH_FONT_FAMILY, colors, fontSizes, radii, spacing } from '../theme';
 import { ChineseText } from './ChineseText';
 import { CompactButton } from './CompactButton';
@@ -31,13 +31,17 @@ interface FlashcardProps {
   learningLevelLabel?: string;
   /** Shows example sentences; the In a sentence button is left out when undefined. */
   onShowSentences?: () => void;
+  /** Undoes the last answer; greyed out while canGoToPreviousCard is false. */
+  onPreviousCard: () => void;
+  canGoToPreviousCard: boolean;
+  /** Skips a card the first time it comes up in the set; greyed out while canSkip is false. */
+  onSkip: () => void;
+  canSkip: boolean;
   /** For a component or zhuyin card, what it reveals instead of the reading and meanings. */
   studyDetails?: StudyCardDetails | null;
 }
 
 const SINGLE_CHARACTER_LENGTH = 1;
-/** Room below the answer for the In a sentence button, so it never covers a meaning. */
-const CARD_BOTTOM_SPACE_FOR_BUTTON = 72;
 /** Room above the character for the level badge and the variant form in the top corners. */
 const CARD_TOP_SPACE_FOR_BADGES = 56;
 /**
@@ -46,6 +50,15 @@ const CARD_TOP_SPACE_FOR_BADGES = 56;
  * its answer spaced and centred the same way in every font.
  */
 const CHARACTER_LINE_HEIGHT_RATIO = 1.2;
+/**
+ * The smallest each card text may shrink to at the Default card text size (larger text sizes
+ * raise them), so long cards stay readable; past these the card scrolls.
+ */
+const MINIMUM_CARD_FONT_SIZES = {
+  character: 40,
+  phonetic: 20,
+  meaning: fontSizes.body,
+} as const;
 
 /** Shows the character; tapping reveals pinyin/Zhuyin and English. */
 export function Flashcard({
@@ -57,27 +70,38 @@ export function Flashcard({
   onReveal,
   learningLevelLabel,
   onShowSentences,
+  onPreviousCard,
+  canGoToPreviousCard,
+  onSkip,
+  canSkip,
   studyDetails = null,
 }: FlashcardProps) {
   // The stored setting keeps its original name; it controls whichever form is the variant.
   const { simplifiedDisplay: variantDisplay } = useSettings().settings;
   const [isVariantModalVisible, setIsVariantModalVisible] = useState(false);
-  // Scrolling is only turned on when the content doesn't fit, so up and down swipes still answer.
-  const [visibleHeight, setVisibleHeight] = useState(0);
-  const [contentHeight, setContentHeight] = useState(0);
-  const isOverflowing = contentHeight > visibleHeight && visibleHeight > 0;
-  const onScrollLayout = (event: LayoutChangeEvent) =>
-    setVisibleHeight(event.nativeEvent.layout.height);
-  const onContentSizeChange = (_width: number, height: number) => setContentHeight(height);
+  const textFit = useCardTextFit(`${word.id}:${String(isRevealed)}`);
   const hasVariantForm = word.variant !== undefined && word.variant !== word.headword;
-  const characterSize =
+  const baseCharacterSize =
     [...word.headword].length <= SINGLE_CHARACTER_LENGTH
       ? fontSizes.flashcardCharacter
       : fontSizes.flashcardPhrase;
+  const characterSize = textFit.fontSizeFor(baseCharacterSize, MINIMUM_CARD_FONT_SIZES.character);
   const characterStyle = {
     ...styles.character,
     fontSize: characterSize,
     lineHeight: Math.round(characterSize * CHARACTER_LINE_HEIGHT_RATIO),
+  };
+  const phoneticSize = textFit.fontSizeFor(fontSizes.heading, MINIMUM_CARD_FONT_SIZES.phonetic);
+  const phoneticStyle = {
+    ...styles.phonetic,
+    fontSize: phoneticSize,
+    letterSpacing: textFit.letterSpacingFor(phoneticSize),
+  };
+  const meaningSize = textFit.fontSizeFor(fontSizes.cardMeaning, MINIMUM_CARD_FONT_SIZES.meaning);
+  const meaningStyle = {
+    ...styles.definition,
+    fontSize: meaningSize,
+    letterSpacing: textFit.letterSpacingFor(meaningSize),
   };
   const variantText = word.variant ?? '';
   const revealHint = isRevealed ? undefined : 'Reveals pronunciation and meaning';
@@ -92,32 +116,33 @@ export function Flashcard({
     <Text style={styles.levelBadge}>{learningLevelLabel}</Text>
   ) : null;
   const sentencesButton = onShowSentences ? (
-    <View style={styles.sentencesButton}>
-      <CompactButton label="In a sentence" onPress={onShowSentences} isOutlined />
-    </View>
+    <CompactButton label="In a sentence" onPress={onShowSentences} isOutlined isSmall />
   ) : null;
-  const cardStyle = onShowSentences ? [styles.card, styles.cardWithButton] : styles.card;
   const wordAnswer = (
     <>
-      <PhoneticText numberedPinyin={word.reading} style={styles.phonetic} isStacked />
+      <PhoneticText numberedPinyin={word.reading} style={phoneticStyle} isStacked />
       {definitions.map((definition) => (
-        <Text key={definition} style={styles.definition}>
+        <Text key={definition} style={meaningStyle}>
           {definition}
         </Text>
       ))}
     </>
   );
-  const revealedAnswer = studyDetails ? <StudyCardAnswer details={studyDetails} /> : wordAnswer;
+  const revealedAnswer = studyDetails ? (
+    <StudyCardAnswer details={studyDetails} fontSizeFor={textFit.fontSizeFor} />
+  ) : (
+    wordAnswer
+  );
   const answer = isRevealed ? revealedAnswer : <Text style={styles.hint}>Tap to reveal</Text>;
 
   return (
-    <View style={cardStyle}>
+    <View style={styles.card}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
-        scrollEnabled={isOverflowing}
-        onLayout={onScrollLayout}
-        onContentSizeChange={onContentSizeChange}
+        scrollEnabled={textFit.isScrollEnabled}
+        onLayout={textFit.onScrollLayout}
+        onContentSizeChange={textFit.onContentSizeChange}
       >
         <Pressable
           style={styles.content}
@@ -131,11 +156,32 @@ export function Flashcard({
       </ScrollView>
       {levelBadge}
       {variantForm}
-      {sentencesButton}
+      {/* Greyed out rather than hidden, so In a sentence never moves. Wraps at large text. */}
+      <View style={styles.cardActions}>
+        <CompactButton
+          label="Previous card"
+          onPress={onPreviousCard}
+          isDisabled={!canGoToPreviousCard}
+          isOutlined
+          isSmall
+        />
+        {sentencesButton}
+        <CompactButton
+          label="Skip"
+          onPress={onSkip}
+          isDisabled={!canSkip}
+          isOutlined
+          isSmall
+        />
+      </View>
 
       <InfoModal isVisible={isVariantModalVisible} onClose={() => setIsVariantModalVisible(false)}>
         <Text style={styles.modalLabel}>{variantLabels.name}</Text>
-        <ChineseText text={variantText} style={styles.modalCharacter} />
+        <ChineseText
+          text={variantText}
+          style={styles.modalCharacter}
+          spokenReading={word.reading}
+        />
       </InfoModal>
     </View>
   );
@@ -160,10 +206,9 @@ function variantIndicator({
   if (!hasVariantForm) return null;
   if (variantDisplay === SimplifiedDisplay.CornerBadge) {
     const badgeLabel = `${variantLabels.name}: ${variantText}`;
-    const badgeText = `${variantLabels.symbol} ${variantText}`;
     return (
       <Text style={styles.simplifiedBadge} accessibilityLabel={badgeLabel}>
-        {badgeText}
+        {variantText}
       </Text>
     );
   }
@@ -198,9 +243,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.large,
     paddingTop: CARD_TOP_SPACE_FOR_BADGES,
-    paddingBottom: spacing.large,
+    paddingBottom: spacing.medium,
   },
   scroll: {
+    flex: 1,
     alignSelf: 'stretch',
   },
   scrollContent: {
@@ -212,21 +258,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.large,
   },
-  cardWithButton: {
-    paddingBottom: CARD_BOTTOM_SPACE_FOR_BUTTON,
-  },
   answer: {
     minHeight: 120,
     alignItems: 'center',
     gap: spacing.small,
   },
   phonetic: {
-    fontSize: fontSizes.heading,
     color: colors.phonetic,
   },
   definition: {
     fontFamily: ENGLISH_FONT_FAMILY,
-    fontSize: fontSizes.title,
     color: colors.textPrimary,
     textAlign: 'center',
   },
@@ -243,9 +284,15 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.small,
     color: colors.textSecondary,
   },
-  sentencesButton: {
-    position: 'absolute',
-    bottom: spacing.medium,
+  cardActions: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: spacing.small,
+    paddingTop: spacing.medium,
+    // Reaches into the card's side padding, so the three buttons fit on one line more often.
+    marginHorizontal: -spacing.medium,
   },
   simplifiedBadge: {
     position: 'absolute',

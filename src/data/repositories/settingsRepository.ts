@@ -1,3 +1,5 @@
+import type { CardTextSize } from '../../domain/cardTextFit';
+import { CARD_TEXT_SIZES_IN_ORDER, DEFAULT_CARD_TEXT_SIZE } from '../../domain/cardTextFit';
 import type { NewWordsListSize, NewWordsSeenLimit } from '../../domain/newWordsList';
 import {
   DEFAULT_NEW_WORDS_LIST_SIZE,
@@ -52,6 +54,10 @@ export interface AppSettings {
   othersMayUsePhotoText: boolean;
   /** Only read from the owner's settings: other profiles may get language packs. */
   othersMayGetLanguages: boolean;
+  /** How large flashcard text is, from Smaller to Largest. */
+  cardTextSize: CardTextSize;
+  /** Long cards shrink their text (down to a minimum) before scrolling. */
+  allowsSmallerCardText: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -73,6 +79,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   isPhotoTextAddOnEnabled: false,
   othersMayUsePhotoText: false,
   othersMayGetLanguages: false,
+  cardTextSize: DEFAULT_CARD_TEXT_SIZE,
+  allowsSmallerCardText: true,
 };
 
 type BooleanSettingKey = {
@@ -89,6 +97,7 @@ const BOOLEAN_SETTING_KEYS: readonly BooleanSettingKey[] = [
   'isPhotoTextAddOnEnabled',
   'othersMayUsePhotoText',
   'othersMayGetLanguages',
+  'allowsSmallerCardText',
 ];
 
 function oneOf<T extends string | number | boolean>(
@@ -133,6 +142,11 @@ function parseSettings(storedValues: Record<string, unknown>): AppSettings {
       NEW_WORDS_SEEN_LIMITS,
       storedValues.newWordsSeenLimit,
       DEFAULT_SETTINGS.newWordsSeenLimit,
+    ),
+    cardTextSize: oneOf(
+      CARD_TEXT_SIZES_IN_ORDER,
+      storedValues.cardTextSize,
+      DEFAULT_SETTINGS.cardTextSize,
     ),
     allWordsSort: oneOf(
       Object.values(WordSort),

@@ -6,11 +6,12 @@ merged into main. **Phase 5 (store-hosted packs) done for Android** and merged i
 download and the Play Console declaration wait for the account (docs/RELEASE.md). **Phase 4d done** (2026-11-20). **Phase 4e done** (phone-checked
 2026-11-22; see "Practice and word list improvements"). **Phase 6 challenges built** (2026-11-24,
 phone-checked; see "Games (Phase 6)"). **Phase 7b built** (2026-11-24, phone-checked; see "All
-words sorting"). **Phase 7 (OCR) in progress:** PaddleOCR was chosen over ML Kit (2026-11-24),
-running on ncnn (2026-12-03; ONNX Runtime was dropped for its telemetry). Steps 1 (Find words
-in text) and 2 (sharing text into the app on Android) are built and phone-checked, step 3
-(measuring) is done, and step 4 (the add-on) is in progress on branch `ocr-measure`. See "Photo
-text recognition (Phase 7)".
+words sorting"). **Phase 7 (OCR) done** and merged (2026-12-05): PaddleOCR on ncnn, see "Photo
+text recognition (Phase 7)". **Phase 7c (fixes from phone testing) done** and merged
+(2026-12-06). **Third round of phone-testing notes done** (2026-12-10, phone-checked, on branch
+`manual-testing-round-3`; see "Third round of notes, 2026-12-09"). **Next, in an order the user
+is choosing:** the iOS port (docs/ios-port-plan.md)
+and German (docs/german-plan.md).
 Update this file as work lands or decisions change.
 
 Phase 5 decisions (2026-11-16):
@@ -1251,6 +1252,64 @@ Second round of notes, 2026-12-04:
 - **Transactions run one at a time** (src/data/transactionQueue.ts): opening a new profile's
   Get started while its lists were being filled ran two at once and failed on the phone.
 
+Third round of notes, 2026-12-09:
+
+- **Tab icons:** Practice is 練習 and Settings 設定 (the icon slot is widened for two
+  characters); Word lists and Challenges keep one character.
+- **Simplified in the corner** shows the Simplified form alone, without 简.
+- **Leaving New Words** defaults to 20 times seen (was 30); profiles that chose a number keep it.
+- **Remove list** replaces Delete list: the list goes from Word lists and Practice, and its words
+  stay in All words.
+- **List tools:** a menu that opens and closes (Import CSV, Export CSV, Rename, Remove list, Hide
+  list, Select); Sort stays visible beside it.
+- **Selecting words:** Select or a long press on a word starts it, in word lists and All words.
+  Selected words can move to another learning level together (which restarts their practice
+  stats, as for one word); lists can also remove them, and All words can still add them to lists
+  or delete them.
+- **Practice screen:** Save set, Pause and End sit together at the top; the answer buttons are a
+  normal size instead of the large one.
+- **CSV level column:** export adds a "level" column (e.g. High practice). Import reads it in any
+  capitals; files without it, or with an unreadable level, give High practice. A word the
+  profile already has keeps its own level.
+- **Who's practicing? screen:** underlined language tabs, the selected one bold in its color with
+  a thick underline and the others faded. The most recently used language comes first; each
+  language keeps the color of its first-used place. Up to three tabs share the width, names
+  wrapping as "Mandarin" over "(Traditional)"; more languages scroll sideways (the user chose
+  this, Material Design's scrollable tabs, over a "+" menu or a second row). The chosen
+  language's profiles are one centered list of equal width on its pale color, with Add a new user
+  last.
+- **Settings → Accessibility:** card text size (Smaller, Default, Larger, Largest: 0.85, 1, 1.25
+  and 1.5 times) for the character, pronunciation and meanings on practice cards only (the user's
+  choice; the rest of the app follows the phone's font size). Meanings on cards are a little
+  smaller by default (18 instead of 20).
+- **Shrinking long cards** ("Allow smaller font for longer text on cards", on by default): a card
+  whose content is taller than the card shrinks its text in steps, Latin text closing up slightly,
+  until it fits or each text reaches its minimum (character 40, pinyin 20, meanings 16, all
+  multiplied by the card text size, so someone who chose large text keeps it); then it scrolls.
+  With the setting off, cards keep the chosen size and scroll.
+- **Tap targets** are at least 48dp (Material Design), including the ✕ remove buttons.
+
+Phone checks and practice additions, 2026-12-10:
+
+- **200% font size check:** screens reflow. The tab bar has a fixed height, so its 練習/詞/設定
+  icons keep their size (like other apps' icons) and its labels grow to 1.3 times at most; the
+  checkbox tick keeps its size inside its fixed box. Screens themselves have no limit.
+- **Screen readers:** Chinese shown without its reading beside it (the Simplified popup, the list
+  meanings editor) is read with its pinyin after it. Card fronts are left alone, so the answer
+  isn't given away. Example sentences have no stored pinyin.
+- **Reduce motion:** with Android's Remove animations on, a card let go too early jumps back
+  instead of springing back.
+- **Previous card and Skip** sit in the card's bottom row: Previous card, In a sentence, Skip
+  (the user's layout). Both are greyed out rather than hidden when they can't be used, so In a
+  sentence never moves; the row wraps at large text.
+- **Previous card** undoes the newest answer or skip and shows that card again, revealed; it can
+  step back several times. The saved answer is deleted (so stats and the New Words count come
+  out right), and undoing Learned puts back the level and its stats start time. Undo history
+  isn't kept through a pause.
+- **Skip** is offered the first time a card comes up in a set (also after its first answer is
+  undone). Nothing is saved, and the card comes back after 8 to 12 other cards, like Partly
+  correct; it isn't done until it's answered. Which cards have come up is kept through a pause.
+
 ## Phases
 
 Each phase ships on its own with tests and `npm run check` passing.
@@ -1289,7 +1348,8 @@ Each phase ships on its own with tests and `npm run check` passing.
 7b. **All words sorting and profile badge icons** (built 2026-11-24). Per-language sorts from the language
    definition, English and learning level sorts, and radical data in the Mandarin pack. Before the
    new languages, since each brings its own sorts.
-8. **New languages,** in this order: German (simplest, proves the pipeline), Japanese (best open
+7d. **iOS port** (proposed 2026-12-06, before or after German). See docs/ios-port-plan.md.
+8. **New languages,** in this order (German's steps: docs/german-plan.md): German (simplest, proves the pipeline), Japanese (best open
    data; reuses the Chinese groundwork), Korean, Scottish Gaelic (beta tester available), Irish
    (shares the mutation handling), Ukrainian, Russian (shares the Cyrillic work), Finnish,
    Arabic.

@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { readFileSync } from 'node:fs';
 
 import type { TaiwanReadingPair } from './wiktionaryTaiwanReadings';
 
@@ -39,6 +40,32 @@ export function parseTaiwanReadingsFile(text: string): TaiwanReadingPair[] {
     }
     return { headword, mainlandReading, taiwanReading };
   });
+}
+
+export function readTaiwanReadingFiles(
+  extractedPath: string,
+  correctionsPath: string,
+): TaiwanReadingPair[] {
+  return withReadingCorrections(
+    parseTaiwanReadingsFile(readFileSync(extractedPath, 'utf8')),
+    parseTaiwanReadingsFile(readFileSync(correctionsPath, 'utf8')),
+  );
+}
+
+/**
+ * The extracted Wiktionary readings with hand corrections on top: a correction replaces the
+ * extracted reading for the same headword and mainland reading.
+ */
+export function withReadingCorrections(
+  extracted: readonly TaiwanReadingPair[],
+  corrections: readonly TaiwanReadingPair[],
+): TaiwanReadingPair[] {
+  const correctedKeys = new Set(corrections.map(readingKey));
+  return [...extracted.filter((pair) => !correctedKeys.has(readingKey(pair))), ...corrections];
+}
+
+function readingKey(pair: TaiwanReadingPair): string {
+  return `${pair.headword}\t${pair.mainlandReading}`;
 }
 
 /** Taiwan readings by headword and mainland reading. */

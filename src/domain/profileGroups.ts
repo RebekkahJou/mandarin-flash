@@ -104,3 +104,17 @@ export function copySourceProfile(
         profile.languageId !== targetLanguageId && profile.name.toLowerCase() === lowerCaseName,
     );
 }
+
+function groupLastUsedAtMs(group: LanguageProfileGroup): number {
+  return Math.max(...group.profiles.map((profile) => profile.lastUsedAtMs));
+}
+
+/**
+ * The welcome screen's tab order: the language used most recently first. Languages used at the
+ * same time keep their first-used order.
+ */
+export function sortGroupsByRecentUse(
+  groups: readonly LanguageProfileGroup[],
+): LanguageProfileGroup[] {
+  return [...groups].sort((first, second) => groupLastUsedAtMs(second) - groupLastUsedAtMs(first));
+}

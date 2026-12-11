@@ -7,7 +7,7 @@ describe('saved practice text', () => {
   });
 
   it('labels the saved set with its word count', () => {
-    expect(practiceSavedSetLabel(20)).toBe('Practice saved set (20 words)');
+    expect(practiceSavedSetLabel(20)).toBe('Saved set (20 words)');
   });
 
   it('lists the times newest first, or explains how to record one', () => {

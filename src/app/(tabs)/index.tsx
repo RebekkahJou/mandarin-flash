@@ -66,11 +66,13 @@ export default function PracticeSetupScreen() {
   };
   const savedSetLabel = savedSet ? practiceSavedSetLabel(savedSet.wordIds.length) : '';
   const savedTimes = savedSet ? savedSetTimesText(savedSet.timesMs) : '';
-  const savedSetSection = savedSet ? (
+  const savedSetButton = savedSet ? (
+    <PrimaryButton label={savedSetLabel} onPress={() => void practiceSavedSet()} isOutlined />
+  ) : null;
+  // The times scroll with the lists so the pinned footer stays short.
+  const savedTimesSection = savedSet ? (
     <>
-      <View style={styles.startRow}>
-        <PrimaryButton label={savedSetLabel} onPress={() => void practiceSavedSet()} isOutlined />
-      </View>
+      <SectionTitle title="Saved set" />
       <Text style={styles.hint}>{savedTimes}</Text>
     </>
   ) : null;
@@ -145,6 +147,7 @@ export default function PracticeSetupScreen() {
         />
         {wordBasicsSection}
         {yourListsSection}
+        {savedTimesSection}
       </ScrollView>
 
       <View style={styles.footer}>
@@ -155,8 +158,8 @@ export default function PracticeSetupScreen() {
             onPress={() => void startPractice()}
             isDisabled={isStartDisabled}
           />
+          {savedSetButton}
         </View>
-        {savedSetSection}
       </View>
     </ScreenContainer>
   );
@@ -185,6 +188,7 @@ const styles = StyleSheet.create({
   },
   startRow: {
     flexDirection: 'row',
+    gap: spacing.small,
   },
   emptyState: {
     flex: 1,

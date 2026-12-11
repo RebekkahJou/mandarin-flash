@@ -6,6 +6,7 @@ import { PartOfSpeechWordList } from '../../domain/partOfSpeechWordList';
 import type { WordList, WordListEntry } from '../../domain/wordList';
 import { definitionsForEntry, definitionsOverrideFor } from '../../domain/wordList';
 import { findPartOfSpeechMismatches } from '../../services/partOfSpeechCheck';
+import { formatWordCount } from '../../services/wordCount';
 import { WordSortPlace } from '../../services/wordSorting';
 import { useAppServices } from '../AppServicesContext';
 import { confirm } from '../confirm';
@@ -15,7 +16,7 @@ import { useWordSorting } from './useWordSorting';
 
 /**
  * Loads one word list in the saved word list sort order, and handles removing words, editing
- * meanings and CSV import/export.
+ * meanings and CSV import/export. Words can be removed one at a time or several together.
  */
 export function useWordListDetail(wordListId: number) {
   const { wordListRepository, dictionaryLookup } = useAppServices();
@@ -75,6 +76,18 @@ export function useWordListDetail(wordListId: number) {
     await reload();
   };
 
+  const removeWords = async (wordIds: ReadonlySet<number>) => {
+    if (!list) return;
+    const isConfirmed = await confirm(
+      'Remove words?',
+      `Remove ${formatWordCount(wordIds.size)} from ${list.name}? They stay in All words.`,
+      'Remove',
+    );
+    if (!isConfirmed) return;
+    for (const wordId of wordIds) await wordListRepository.removeWordFromList(wordId, list.id);
+    await reload();
+  };
+
   const setEntryMeanings = async (entry: WordListEntry, meanings: string[]) => {
     await wordListRepository.setEntryDefinitions(
       entry.entryId,
@@ -101,6 +114,7 @@ export function useWordListDetail(wordListId: number) {
     mismatchedWordIds,
     mismatchWarning,
     removeEntry,
+    removeWords,
     setEntryMeanings,
     exportCsv,
     importCsv,
