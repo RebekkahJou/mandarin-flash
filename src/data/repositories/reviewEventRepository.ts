@@ -4,11 +4,17 @@ import type { WordPracticeStats } from '../../domain/wordPracticeStats';
 import type { SqlDatabase } from '../sqlDatabase';
 
 export function createReviewEventRepository(database: SqlDatabase) {
-  async function recordReviewEvent(event: ReviewEvent): Promise<void> {
-    await database.run(
+  /** Returns the answer's id, so Previous card in practice can take it back. */
+  async function recordReviewEvent(event: ReviewEvent): Promise<number> {
+    const result = await database.run(
       'INSERT INTO review_events (profile_id, word_id, answer, answered_at) VALUES (?, ?, ?, ?)',
       [event.profileId, event.wordId, event.answer, event.answeredAtMs],
     );
+    return result.lastInsertRowId;
+  }
+
+  async function deleteReviewEvent(reviewEventId: number): Promise<void> {
+    await database.run('DELETE FROM review_events WHERE id = ?', [reviewEventId]);
   }
 
   /** The word's answers since its stats_since time (see the words table). */
@@ -29,7 +35,7 @@ export function createReviewEventRepository(database: SqlDatabase) {
     };
   }
 
-  return { recordReviewEvent, practiceStatsForWord };
+  return { recordReviewEvent, deleteReviewEvent, practiceStatsForWord };
 }
 
 export type ReviewEventRepository = ReturnType<typeof createReviewEventRepository>;

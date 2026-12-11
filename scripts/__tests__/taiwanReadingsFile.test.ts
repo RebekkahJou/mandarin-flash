@@ -9,6 +9,7 @@ import {
   formatTaiwanReadingsFile,
   indexTaiwanReadings,
   parseTaiwanReadingsFile,
+  withReadingCorrections,
   withTaiwanReadings,
 } from '../lib/taiwanReadingsFile';
 
@@ -21,6 +22,17 @@ const PAIRS = [
   { headword: '不值得', mainlandReading: 'bu4 zhi2 de2', taiwanReading: 'bu4 zhi2 de5' },
 ];
 const INDEX = indexTaiwanReadings(PAIRS);
+
+describe('Taiwan reading corrections', () => {
+  it('replace the extracted reading for the same word and keep the others', () => {
+    const correction = { headword: '舒服', mainlandReading: 'shu1 fu5', taiwanReading: 'shu1 fu5' };
+    const added = { headword: '戒指', mainlandReading: 'jie4 zhi5', taiwanReading: 'jie4 zhi3' };
+    const merged = withReadingCorrections(PAIRS, [correction, added]);
+    expect(merged).toHaveLength(PAIRS.length + 1);
+    expect(indexTaiwanReadings(merged).get('舒服')?.get('shu1 fu5')).toBe('shu1 fu5');
+    expect(indexTaiwanReadings(merged).get('戒指')?.get('jie4 zhi5')).toBe('jie4 zhi3');
+  });
+});
 
 describe('the Taiwan readings file', () => {
   it('round-trips through its text form', () => {

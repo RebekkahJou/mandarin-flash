@@ -1,20 +1,30 @@
 import { Tabs, useIsFocused } from 'expo-router';
 import type { StatusBarStyle } from 'expo-status-bar';
+import type { ColorValue } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
 import { useSettings } from '../../ui/AppServicesContext';
 import { TabIcon } from '../../ui/components/TabIcon';
+import { TabLabel } from '../../ui/components/TabLabel';
 import { useProfileBadgeHeader } from '../../ui/hooks/useProfileBadgeHeader';
-import { colors, spacing } from '../../ui/theme';
+import { colors, fontSizes, spacing } from '../../ui/theme';
 
 const TAB_ICON_CHARACTERS = {
-  practice: '練',
+  practice: '練習',
   lists: '詞',
   games: '賽',
-  settings: '設',
+  settings: '設定',
 } as const;
 
+/** The default icon slot fits one character; the longest icon here has two. */
+const LONGEST_TAB_ICON_LENGTH = 2;
+const TAB_ICON_WIDTH = fontSizes.tabIcon * LONGEST_TAB_ICON_LENGTH + spacing.small;
+
 const TAB_SCREEN_OPTIONS = {
+  tabBarIconStyle: { width: TAB_ICON_WIDTH },
+  tabBarLabel: ({ color, children }: { color: ColorValue; children: string }) => (
+    <TabLabel label={children} color={color} />
+  ),
   tabBarActiveTintColor: colors.accentStrong,
   tabBarInactiveTintColor: colors.textSecondary,
   headerStyle: { backgroundColor: colors.primary },

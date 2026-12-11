@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { canRenameOrDeleteList } from '../../domain/defaultWordLists';
 import type { WordList } from '../../domain/wordList';
 import { wordListNameProblem } from '../../domain/wordListName';
-import { formatWordCount } from '../../services/wordCount';
 import { useAppServices } from '../AppServicesContext';
 import { confirm, showMessage } from '../confirm';
 
@@ -42,8 +41,8 @@ export function useWordListRenameDelete(list: WordList | null, onRenamed: () => 
 
   const deleteList = async (): Promise<ListDeletionResult> => {
     if (!list) return ListDeletionResult.NotDeleted;
-    const message = `Delete ${list.name} and its ${formatWordCount(list.length)}? The words stay in All words and in any other lists they are in.`;
-    if (!(await confirm('Delete list?', message, 'Delete'))) return ListDeletionResult.NotDeleted;
+    const message = `Remove ${list.name} from Word lists and Practice? Its words stay in All words and in any other lists they are in.`;
+    if (!(await confirm('Remove list?', message, 'Remove'))) return ListDeletionResult.NotDeleted;
     await wordListRepository.deleteList(list.id);
     return ListDeletionResult.Deleted;
   };

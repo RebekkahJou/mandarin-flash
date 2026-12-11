@@ -1,10 +1,18 @@
 import Papa from 'papaparse';
 
+import type { FrequencyTier } from '../domain/frequencyTier';
+import { NEW_WORD_TIER } from '../domain/frequencyTier';
 import type { PartOfSpeech } from '../domain/partOfSpeech';
 import { UNKNOWN_ADDED_AT_MS } from '../domain/word';
 import type { WordList } from '../domain/wordList';
 import type { CsvColumn, CsvHeaderNames } from './csvFormat';
-import { CSV_COLUMNS, acceptedHeaderNames, parseAddedTime, splitMeanings } from './csvFormat';
+import {
+  CSV_COLUMNS,
+  acceptedHeaderNames,
+  parseAddedTime,
+  parseLearningLevel,
+  splitMeanings,
+} from './csvFormat';
 import type { DictionaryEntry } from './dictionaryLookup';
 import { findReading, partsOfSpeechOf } from './dictionaryLookup';
 import type { LanguageAdapter } from './languages/languageAdapter';
@@ -23,6 +31,8 @@ export interface CsvWordRow {
   reading?: string;
   /** From the file's time added column, when it has a readable one. */
   addedAtMs?: number;
+  /** From the file's level column; words found in pasted text have none and start at High practice. */
+  frequencyTier?: FrequencyTier;
 }
 
 export interface ParsedCsv {
@@ -92,6 +102,7 @@ export function parseWordCsv(
       meanings: splitMeanings(cellAt(row, positions.meaning)),
       reading: readingCell ? languageBundle.normalizeReading(readingCell) : undefined,
       addedAtMs: parseAddedTime(cellAt(row, positions.added)),
+      frequencyTier: parseLearningLevel(cellAt(row, positions.level)),
     });
   });
   return { rows, invalidRowNumbers };
@@ -104,6 +115,8 @@ export interface ImportWordDraft {
   definitions: string[];
   /** The file's time added, or an old time so imported words don't count as new. */
   addedAtMs: number;
+  /** Used only for a new word; a word the profile already has keeps its own level. */
+  frequencyTier: FrequencyTier;
 }
 
 export interface CsvImportPlan {
@@ -151,6 +164,7 @@ async function draftWord(
       reading: row.reading ?? entry?.reading ?? '',
       definitions,
       addedAtMs: row.addedAtMs ?? UNKNOWN_ADDED_AT_MS,
+      frequencyTier: row.frequencyTier ?? NEW_WORD_TIER,
     },
     fitsList:
       targetList.validateWord(partsOfSpeechOf(entry ? [entry] : []), reliablePartsOfSpeech) ===

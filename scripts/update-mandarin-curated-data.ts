@@ -1,8 +1,8 @@
 /**
- * Writes the curated Mandarin data (scripts/data/mandarin-taiwan-readings.tsv,
- * mandarin-starter-words.tsv, mandarin-components.tsv, mandarin-radical-strokes.tsv and the
- * mandarin-word-set*.tsv files) into
- * the built-in Mandarin pack without rebuilding its dictionary, and rewrites its metadata
+ * Writes the curated Mandarin data (scripts/data/mandarin-taiwan-readings.tsv and its
+ * corrections file, mandarin-starter-words.tsv, mandarin-components.tsv,
+ * mandarin-radical-strokes.tsv and the mandarin-word-set*.tsv files) into the built-in Mandarin
+ * pack without rebuilding its dictionary, and rewrites its metadata
  * (versions and licenses) from MANDARIN_PACK_METADATA. Run on a developer machine after
  * editing either file:
  *
@@ -21,6 +21,7 @@ import {
   MANDARIN_RADICAL_STROKES_PATH,
   MANDARIN_STARTER_WORDS_PATH,
   MANDARIN_WORD_SETS_PATH,
+  MANDARIN_TAIWAN_READING_CORRECTIONS_PATH,
   MANDARIN_TAIWAN_READINGS_PATH,
   MANDARIN_WORD_SET_ENTRIES_PATH,
   writePackMetadata,
@@ -31,7 +32,7 @@ import {
   parseStarterWordsFile,
   writeStarterWords,
 } from './lib/starterWordsFile';
-import { applyTaiwanReadings, parseTaiwanReadingsFile } from './lib/taiwanReadingsFile';
+import { applyTaiwanReadings, readTaiwanReadingFiles } from './lib/taiwanReadingsFile';
 import {
   findWordSetReadingNotes,
   parseWordSetEntriesFile,
@@ -47,8 +48,9 @@ function main(): void {
     readFileSync(MANDARIN_WORD_SET_ENTRIES_PATH, 'utf8'),
     wordSets,
   );
-  const taiwanReadings = parseTaiwanReadingsFile(
-    readFileSync(MANDARIN_TAIWAN_READINGS_PATH, 'utf8'),
+  const taiwanReadings = readTaiwanReadingFiles(
+    MANDARIN_TAIWAN_READINGS_PATH,
+    MANDARIN_TAIWAN_READING_CORRECTIONS_PATH,
   );
   const database = new Database(MANDARIN_PACK_PATH);
   const updatedCount = applyTaiwanReadings(database, taiwanReadings);

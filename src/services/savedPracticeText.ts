@@ -18,7 +18,7 @@ export const REPLACE_SAVED_MESSAGE =
 export const REPLACE_SAVED_LABEL = 'Replace';
 
 export function practiceSavedSetLabel(wordCount: number): string {
-  return `Practice saved set (${formatWordCount(wordCount)})`;
+  return `Saved set (${formatWordCount(wordCount)})`;
 }
 
 /** The saved set's times to get every word, newest first. */

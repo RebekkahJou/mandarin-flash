@@ -6,6 +6,7 @@ import type { WordWithListIds } from '../../data/repositories/wordRepository';
 import { Checkboxes } from '../../ui/components/Checkboxes';
 import { CompactButton } from '../../ui/components/CompactButton';
 import { InfoModal } from '../../ui/components/InfoModal';
+import { LevelPickerModal } from '../../ui/components/LevelPickerModal';
 import { ListPickerModal } from '../../ui/components/ListPickerModal';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
@@ -17,7 +18,7 @@ import { colors, fontSizes, radii, spacing } from '../../ui/theme';
 const wordKey = ({ word }: WordWithListIds) => String(word.id);
 
 const OPEN_WORD_HINT = "Change this word's lists and learning level";
-const SELECT_WORD_HINT = 'Selects this word to add to lists or delete';
+const SELECT_WORD_HINT = 'Selects this word to add to lists, change its level or delete';
 
 export default function AllWordsScreen() {
   const {
@@ -40,6 +41,11 @@ export default function AllWordsScreen() {
   const selectionButtons = selection.hasSelection ? (
     <View style={styles.selectionRow}>
       <PrimaryButton label={selection.addToListsLabel} onPress={listAddition.open} isOutlined />
+      <PrimaryButton
+        label={selection.levelPicker.buttonLabel}
+        onPress={selection.levelPicker.open}
+        isOutlined
+      />
       <PrimaryButton label={selection.deleteLabel} onPress={selection.deleteSelected} />
     </View>
   ) : null;
@@ -59,6 +65,7 @@ export default function AllWordsScreen() {
         showsLearningLevel={showsLearningLevel}
         onPress={onPress}
         pressHint={pressHint}
+        onLongPress={() => selection.startSelectingWith(item.word.id)}
         isSelected={isSelected}
       />
     );
@@ -92,6 +99,12 @@ export default function AllWordsScreen() {
         renderItem={renderWord}
       />
 
+      <LevelPickerModal
+        isVisible={selection.levelPicker.isVisible}
+        title={selection.levelPicker.buttonLabel}
+        onChoose={selection.levelPicker.setLevel}
+        onClose={selection.levelPicker.close}
+      />
       <ListPickerModal
         isVisible={listAddition.isPickerVisible}
         title="Add to which lists?"
@@ -139,6 +152,7 @@ const styles = StyleSheet.create({
   },
   selectionRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.small,
   },
   note: {

@@ -1,8 +1,12 @@
+import type { FrequencyTier } from '../domain/frequencyTier';
+import { FREQUENCY_TIERS_IN_ORDER, NEW_WORD_TIER, isFrequencyTier } from '../domain/frequencyTier';
+import { LEARNING_LEVEL_LABELS } from './learningLevelText';
+
 /**
  * Column order shared by export and header-less import, so a file exported here always imports
  * back cleanly. Each language names the columns in its header row (e.g. "character", "pinyin").
  */
-export const CSV_COLUMNS = ['headword', 'meaning', 'reading', 'added'] as const;
+export const CSV_COLUMNS = ['headword', 'meaning', 'reading', 'added', 'level'] as const;
 export type CsvColumn = (typeof CSV_COLUMNS)[number];
 export type CsvHeaderNames = Readonly<Record<CsvColumn, string>>;
 
@@ -12,6 +16,7 @@ const GENERIC_CSV_HEADERS: Readonly<Record<CsvColumn, readonly string[]>> = {
   meaning: ['meaning'],
   reading: ['reading'],
   added: ['added', 'time added', 'date added'],
+  level: ['level', 'learning level'],
 };
 
 /** Lower-case header names that identify a column on import: the language's own, then generic. */
@@ -35,6 +40,24 @@ export function parseAddedTime(cell: string): number | undefined {
   if (cell === '') return undefined;
   const addedAtMs = Date.parse(cell);
   return Number.isFinite(addedAtMs) && addedAtMs >= 0 ? addedAtMs : undefined;
+}
+
+/** The learning level as the app names it, e.g. "High practice". */
+export function formatLearningLevel(tier: FrequencyTier): string {
+  return LEARNING_LEVEL_LABELS[tier];
+}
+
+/**
+ * Reads a level name in any capitals (or the stored value, e.g. "retention"). Files from before
+ * the level column, and unreadable cells, give High practice, the level new words start at.
+ */
+export function parseLearningLevel(cell: string): FrequencyTier {
+  const normalizedCell = cell.trim().toLowerCase();
+  if (isFrequencyTier(normalizedCell)) return normalizedCell;
+  const namedTier = FREQUENCY_TIERS_IN_ORDER.find(
+    (tier) => LEARNING_LEVEL_LABELS[tier].toLowerCase() === normalizedCell,
+  );
+  return namedTier ?? NEW_WORD_TIER;
 }
 
 /** Meanings often contain ";" themselves (e.g. "row; line"), so a distinct separator is used. */

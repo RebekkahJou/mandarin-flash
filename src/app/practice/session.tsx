@@ -121,8 +121,12 @@ export default function PracticeSessionScreen() {
         <Text style={styles.progress}>
           {practice.progress.completed} / {practice.progress.total} done
         </Text>
-        {saveButton}
         <TimerDisplay elapsedMs={practice.elapsedMs} />
+      </View>
+      <View style={styles.setButtonRow}>
+        {saveButton}
+        <CompactButton label="Pause" onPress={() => void pause()} isOutlined />
+        <CompactButton label="End" onPress={practice.endSession} isOutlined />
       </View>
 
       <SwipeableCard onSwipe={answerBySwipe}>
@@ -136,19 +140,18 @@ export default function PracticeSessionScreen() {
           learningLevelLabel={learningLevelLabel}
           studyDetails={studyDetails}
           onShowSentences={showSentencesHandler}
+          onPreviousCard={() => void practice.goToPreviousCard()}
+          canGoToPreviousCard={practice.canGoBack}
+          onSkip={practice.skipCard}
+          canSkip={practice.canSkip}
         />
       </SwipeableCard>
 
-      <View style={styles.accessoryRow}>
-        <CompactButton label="Pause" onPress={() => void pause()} isOutlined />
-        <CompactButton label="End" onPress={practice.endSession} isOutlined />
-      </View>
       <View style={styles.answerRows}>
         <View style={styles.compassEndRow}>
           <View style={styles.compassEndButton}>
             <PrimaryButton
               label={ANSWER_BUTTON_LABELS.partlyCorrect}
-              isProminent
               accessibilityLabel="Partly correct"
               onPress={practice.markPartlyCorrect}
               color={colors.partlyCorrect}
@@ -158,14 +161,12 @@ export default function PracticeSessionScreen() {
         <View style={styles.compassMiddleRow}>
           <PrimaryButton
             label={ANSWER_BUTTON_LABELS.missed}
-            isProminent
             accessibilityLabel="Missed"
             onPress={practice.markMissed}
             color={colors.missed}
           />
           <PrimaryButton
             label={ANSWER_BUTTON_LABELS.gotten}
-            isProminent
             accessibilityLabel="Gotten"
             onPress={practice.markGotten}
             color={colors.gotten}
@@ -175,7 +176,6 @@ export default function PracticeSessionScreen() {
           <View style={styles.compassEndButton}>
             <PrimaryButton
               label={ANSWER_BUTTON_LABELS.learned}
-              isProminent
               accessibilityLabel="Learned"
               onPress={practice.markLearned}
               color={colors.learned}
@@ -233,11 +233,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: COMPASS_END_BUTTON_WIDTH,
   },
-  accessoryRow: {
+  setButtonRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: spacing.medium,
+    justifyContent: 'flex-end',
+    gap: spacing.small,
   },
   promptTitle: {
     fontSize: fontSizes.title,

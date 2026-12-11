@@ -1,10 +1,7 @@
 import type { PressableStateCallbackType } from 'react-native';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, fontSizes } from '../theme';
-
-/** Large enough to tap comfortably around the single arrow. */
-const MINIMUM_TOUCH_SIZE = 44;
+import { MINIMUM_TOUCH_SIZE, colors, fontSizes } from '../theme';
 
 interface HeaderBackButtonProps {
   onPress: () => void;

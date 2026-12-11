@@ -5,6 +5,7 @@ import { Animated, StyleSheet } from 'react-native';
 
 import type { SwipeAnswer } from '../../domain/practiceSwipe';
 import { swipeAnswerFor } from '../../domain/practiceSwipe';
+import { useIsReduceMotionEnabled } from '../hooks/useIsReduceMotionEnabled';
 import { usePanGesture } from '../hooks/usePanGesture';
 
 /** Movement (in dp) before a touch counts as a swipe, so taps still reach the card. */
@@ -19,11 +20,19 @@ function isSwipeMovement(gesture: PanResponderGestureState): boolean {
   return Math.abs(gesture.dx) > SWIPE_START_DISTANCE || Math.abs(gesture.dy) > SWIPE_START_DISTANCE;
 }
 
-/** Follows the finger; a long enough swipe answers the card, anything shorter springs back. */
+/**
+ * Follows the finger; a long enough swipe answers the card, anything shorter springs back (or
+ * jumps back when the phone asks for reduced motion).
+ */
 export function SwipeableCard({ children, onSwipe }: SwipeableCardProps) {
   const [position] = useState(() => new Animated.ValueXY());
+  const isReduceMotionEnabled = useIsReduceMotionEnabled();
 
   const springBack = () => {
+    if (isReduceMotionEnabled) {
+      position.setValue({ x: 0, y: 0 });
+      return;
+    }
     Animated.spring(position, { toValue: { x: 0, y: 0 }, useNativeDriver: true }).start();
   };
 

@@ -2,7 +2,7 @@ import Papa from 'papaparse';
 
 import type { WordListEntry } from '../domain/wordList';
 import { definitionsForEntry } from '../domain/wordList';
-import { exportHeaderRow, formatAddedTime, joinMeanings } from './csvFormat';
+import { exportHeaderRow, formatAddedTime, formatLearningLevel, joinMeanings } from './csvFormat';
 import type { LanguageAdapter } from './languages/languageAdapter';
 
 /** Characters that make spreadsheet apps treat a cell as a formula (CSV injection). */
@@ -13,7 +13,7 @@ export function escapeFormulaCell(cell: string): string {
 }
 
 /**
- * Builds headword, meaning, reading and time added CSV text for one word list, using its
+ * Builds headword, meaning, reading, time added and learning level CSV text for one word list, using its
  * per-list meanings.
  */
 export function buildWordListCsv(
@@ -26,6 +26,7 @@ export function buildWordListCsv(
       joinMeanings(definitionsForEntry(entry)),
       languageBundle.formatReading(entry.word.reading),
       formatAddedTime(entry.word.addedAtMs),
+      formatLearningLevel(entry.word.frequencyTier),
     ].map(escapeFormulaCell),
   );
   return Papa.unparse({ fields: exportHeaderRow(languageBundle.csvHeaders), data: rows });

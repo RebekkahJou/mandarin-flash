@@ -1,10 +1,7 @@
 import type { PressableStateCallbackType } from 'react-native';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, fontSizes, radii, spacing } from '../theme';
-
-/** Large enough to tap comfortably, even when the label is a single symbol. */
-const MINIMUM_TOUCH_SIZE = 44;
+import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, spacing } from '../theme';
 
 interface CompactButtonProps {
   label: string;
@@ -12,6 +9,12 @@ interface CompactButtonProps {
   /** Read aloud instead of the label, for symbol-only buttons such as "+". */
   accessibilityLabel?: string;
   isOutlined?: boolean;
+  /** Set on a button that opens and closes a menu: whether the menu is open. */
+  isExpanded?: boolean;
+  /** Greyed out and not pressable, e.g. Previous card on a set's first card. */
+  isDisabled?: boolean;
+  /** Smaller label and padding (the tap target stays full size), for rows of several buttons. */
+  isSmall?: boolean;
 }
 
 /** A button sized to its label, for headings and toolbars where PrimaryButton would stretch. */
@@ -20,18 +23,31 @@ export function CompactButton({
   onPress,
   accessibilityLabel = label,
   isOutlined = false,
+  isExpanded,
+  isDisabled = false,
+  isSmall = false,
 }: CompactButtonProps) {
+  const accessibilityState = { expanded: isExpanded, disabled: isDisabled };
   const buttonStyle = ({ pressed }: PressableStateCallbackType) => [
     styles.button,
     isOutlined && styles.outlinedButton,
+    isDisabled && styles.disabledButton,
+    isSmall && styles.smallButton,
     pressed && styles.pressed,
   ];
-  const labelStyle = [styles.label, isOutlined && styles.outlinedLabel];
+  const labelStyle = [
+    styles.label,
+    isOutlined && styles.outlinedLabel,
+    isDisabled && styles.disabledLabel,
+    isSmall && styles.smallLabel,
+  ];
   return (
     <Pressable
       onPress={onPress}
+      disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={accessibilityState}
       style={buttonStyle}
     >
       <Text style={labelStyle}>{label}</Text>
@@ -64,5 +80,18 @@ const styles = StyleSheet.create({
   },
   outlinedLabel: {
     color: colors.primary,
+  },
+  disabledButton: {
+    borderColor: colors.disabled,
+    backgroundColor: colors.surface,
+  },
+  smallButton: {
+    paddingHorizontal: spacing.small,
+  },
+  smallLabel: {
+    fontSize: fontSizes.small,
+  },
+  disabledLabel: {
+    color: colors.textSecondary,
   },
 });

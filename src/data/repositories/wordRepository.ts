@@ -21,6 +21,14 @@ export interface NewWord {
   definitions: readonly string[];
   /** When the word was added; now unless given, e.g. by a CSV file's time added. */
   addedAtMs?: number;
+  /** The level a new word starts at; High practice unless given, e.g. by a CSV file's level. */
+  frequencyTier?: FrequencyTier;
+}
+
+/** A word's learning level and when its practice stats began, to put back after an undo. */
+export interface WordLevelState {
+  frequencyTier: FrequencyTier;
+  statsSinceMs: number;
 }
 
 /** How many of a profile's words from one starter set sit in one tier. */
@@ -74,6 +82,7 @@ export function createWordRepository(database: SqlDatabase) {
     const existing = await findWord(newWord.profileId, newWord.headword, newWord.reading);
     if (existing) return existing;
     const addedAtMs = newWord.addedAtMs ?? Date.now();
+    const frequencyTier = newWord.frequencyTier ?? NEW_WORD_TIER;
     const result = await database.run(
       `INSERT INTO words (profile_id, headword, variant, reading, definitions, frequency_tier, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -83,7 +92,7 @@ export function createWordRepository(database: SqlDatabase) {
         newWord.variant ?? null,
         newWord.reading,
         serializeDefinitions(newWord.definitions),
-        NEW_WORD_TIER,
+        frequencyTier,
         addedAtMs,
       ],
     );
@@ -94,7 +103,7 @@ export function createWordRepository(database: SqlDatabase) {
       variant: newWord.variant,
       reading: newWord.reading,
       definitions: [...newWord.definitions],
-      frequencyTier: NEW_WORD_TIER,
+      frequencyTier,
       addedAtMs,
     };
   }
@@ -282,6 +291,24 @@ export function createWordRepository(database: SqlDatabase) {
     await database.run('UPDATE words SET stats_since = ? WHERE id = ?', [clearedAtMs, wordId]);
   }
 
+  async function levelStateOf(wordId: number): Promise<WordLevelState | null> {
+    const row = await database.getFirst<{ frequency_tier: string; stats_since: number }>(
+      'SELECT frequency_tier, stats_since FROM words WHERE id = ?',
+      [wordId],
+    );
+    if (!row) return null;
+    return { frequencyTier: toFrequencyTier(row.frequency_tier), statsSinceMs: row.stats_since };
+  }
+
+  /** Puts a level back exactly, stats start included, e.g. when Learned is undone in practice. */
+  async function restoreLevelState(wordId: number, state: WordLevelState): Promise<void> {
+    await database.run('UPDATE words SET frequency_tier = ?, stats_since = ? WHERE id = ?', [
+      state.frequencyTier,
+      state.statsSinceMs,
+      wordId,
+    ]);
+  }
+
   /** One UPDATE on the shared word row, so the new tier applies in every list at once. */
   async function markWordLearned(wordId: number): Promise<FrequencyTier | null> {
     const word = await getWord(wordId);
@@ -390,6 +417,8 @@ export function createWordRepository(database: SqlDatabase) {
     setFrequencyTierForList,
     clearPracticeStats,
     markWordLearned,
+    levelStateOf,
+    restoreLevelState,
     assignStarterSet,
     starterSetTierCounts,
     findWordByHeadword,

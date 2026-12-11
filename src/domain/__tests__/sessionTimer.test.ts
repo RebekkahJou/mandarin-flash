@@ -35,6 +35,17 @@ describe('SessionTimer', () => {
     expect(times.totalElapsedMs).toBe(100_000);
   });
 
+  it('forgets the deck completion when it is cleared, and takes the next one', () => {
+    const { clock, advance } = fakeClock(0);
+    const timer = new SessionTimer(clock);
+    advance(60_000);
+    timer.markDeckCompleted();
+    timer.clearDeckCompleted();
+    advance(5000);
+    timer.markDeckCompleted();
+    expect(timer.end().deckCompletedMs).toBe(65_000);
+  });
+
   it('leaves paused time out of the total and the deck completion time', () => {
     const { clock, advance } = fakeClock(0);
     const timer = new SessionTimer(clock);

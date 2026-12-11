@@ -1,19 +1,22 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import type { ListRenderItemInfo } from 'react-native';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text } from 'react-native';
 
 import type { WordListEntry } from '../../domain/wordList';
 import { definitionsForEntry } from '../../domain/wordList';
-import { formatWordCount } from '../../services/wordCount';
+import { formatWordCount, removeSelectedButtonLabel } from '../../services/wordCount';
 import { ChineseText } from '../../ui/components/ChineseText';
-import { CompactButton } from '../../ui/components/CompactButton';
 import { InfoModal } from '../../ui/components/InfoModal';
+import { LevelPickerModal } from '../../ui/components/LevelPickerModal';
 import { ListNameModal } from '../../ui/components/ListNameModal';
 import { MeaningsEditor } from '../../ui/components/MeaningsEditor';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
+import type { WordListTool } from '../../ui/components/WordListToolsMenu';
+import { WordListToolsMenu } from '../../ui/components/WordListToolsMenu';
 import { WordRow } from '../../ui/components/WordRow';
+import { WordSelectionBar } from '../../ui/components/WordSelectionBar';
 import { WordSortPicker } from '../../ui/components/WordSortPicker';
 import {
   ListDeletionResult,
@@ -21,6 +24,7 @@ import {
 } from '../../ui/hooks/useWordListRenameDelete';
 import { useListHiding } from '../../ui/hooks/useListHiding';
 import { useWordListDetail } from '../../ui/hooks/useWordListDetail';
+import { useWordSelection } from '../../ui/hooks/useWordSelection';
 import { colors, fontSizes, spacing } from '../../ui/theme';
 
 const entryKey = (entry: WordListEntry) => String(entry.entryId);
@@ -29,6 +33,8 @@ const NEW_WORDS_NOTE =
   'Your newest High practice words that you haven’t marked Learned yet. Marking one Learned brings in the next newest. Change how many it holds in Settings.';
 
 const SORT_HINT = 'Every word list uses this order. All words keeps its own.';
+
+const SELECT_WORD_HINT = 'Selects this word to change its level or remove it from the list';
 
 function openWord(wordId: number) {
   router.push({ pathname: '/words/[wordId]', params: { wordId: String(wordId) } });
@@ -43,6 +49,7 @@ export default function WordListScreen() {
     mismatchedWordIds,
     mismatchWarning,
     removeEntry,
+    removeWords,
     setEntryMeanings,
     exportCsv,
     importCsv,
@@ -54,6 +61,7 @@ export default function WordListScreen() {
   const [editingEntry, setEditingEntry] = useState<WordListEntry | null>(null);
   const [editedMeanings, setEditedMeanings] = useState<string[]>([]);
   const [isSortVisible, setIsSortVisible] = useState(false);
+  const selection = useWordSelection(reload);
 
   const startEditing = (entry: WordListEntry) => {
     setEditingEntry(entry);
@@ -68,24 +76,55 @@ export default function WordListScreen() {
   const deleteList = async () => {
     if ((await renameDelete.deleteList()) === ListDeletionResult.Deleted) router.back();
   };
-  const renameDeleteButtons = renameDelete.canRenameOrDelete ? (
-    <View style={styles.buttonRow}>
-      <PrimaryButton label="Rename" onPress={renameDelete.openRename} isOutlined />
-      <PrimaryButton label="Delete list" onPress={() => void deleteList()} isOutlined />
-    </View>
-  ) : null;
-
   const hideList = async () => {
     if (await listHiding.hideList()) router.back();
   };
-  const hideButtonRow = listHiding.canHide ? (
-    <View style={styles.buttonRow}>
-      <PrimaryButton label="Hide list" onPress={() => void hideList()} isOutlined />
-    </View>
+  const removeSelected = async () => {
+    if (!selection.selectedWordIds) return;
+    await removeWords(selection.selectedWordIds);
+    selection.stopSelecting();
+  };
+
+  const isEmpty = !list || list.length === 0;
+  const tools: WordListTool[] = [
+    ...(isFilledAutomatically ? [] : [{ label: 'Import CSV', onPress: importCsv }]),
+    ...(isEmpty ? [] : [{ label: 'Export CSV', onPress: exportCsv }]),
+    ...(renameDelete.canRenameOrDelete
+      ? [
+          { label: 'Rename', onPress: renameDelete.openRename },
+          { label: 'Remove list', onPress: () => void deleteList() },
+        ]
+      : []),
+    ...(listHiding.canHide ? [{ label: 'Hide list', onPress: () => void hideList() }] : []),
+    ...(isEmpty ? [] : [{ label: 'Select', onPress: selection.toggleSelecting }]),
+  ];
+
+  const removeSelectedButton = isFilledAutomatically ? null : (
+    <PrimaryButton
+      label={removeSelectedButtonLabel(selection.selectedCount)}
+      onPress={() => void removeSelected()}
+    />
+  );
+  const selectionActions = selection.hasSelection ? (
+    <>
+      <PrimaryButton
+        label={selection.levelPicker.buttonLabel}
+        onPress={selection.levelPicker.open}
+        isOutlined
+      />
+      {removeSelectedButton}
+    </>
+  ) : null;
+  const selectionCountText = `${formatWordCount(selection.selectedCount)} selected`;
+  const selectionBar = selection.isSelecting ? (
+    <WordSelectionBar
+      countText={selectionCountText}
+      onCancel={selection.stopSelecting}
+      actions={selectionActions}
+    />
   ) : null;
 
   const screenOptions = { title: list ? `${list.name} (${list.length})` : 'Word list' };
-  const isExportDisabled = !list || list.length === 0;
   const mismatchCount = formatWordCount(mismatchedWordIds.size);
   const mismatchSummary =
     mismatchedWordIds.size > 0 ? (
@@ -94,16 +133,17 @@ export default function WordListScreen() {
         to edit its meanings.
       </Text>
     ) : null;
-  const importButton = isFilledAutomatically ? null : (
-    <PrimaryButton label="Import CSV" onPress={importCsv} isOutlined />
-  );
   const automaticNote = isFilledAutomatically ? (
     <Text style={styles.empty}>{NEW_WORDS_NOTE}</Text>
   ) : null;
   const isEditorVisible = editingEntry !== null;
   const editorContent = editingEntry ? (
     <>
-      <ChineseText text={editingEntry.word.headword} style={styles.editingCharacter} />
+      <ChineseText
+        text={editingEntry.word.headword}
+        style={styles.editingCharacter}
+        spokenReading={editingEntry.word.reading}
+      />
       <Text style={styles.empty}>Meanings in this list only</Text>
       <MeaningsEditor meanings={editedMeanings} onChange={setEditedMeanings} />
     </>
@@ -112,6 +152,21 @@ export default function WordListScreen() {
   const renderEntry = ({ item }: ListRenderItemInfo<WordListEntry>) => {
     const warning = mismatchedWordIds.has(item.word.id) ? mismatchWarning : undefined;
     const meanings = definitionsForEntry(item);
+    // Kept while selecting: without it, lifting the finger after the long press counts as a tap.
+    const onLongPress = () => selection.startSelectingWith(item.word.id);
+    if (selection.isSelecting) {
+      return (
+        <WordRow
+          word={item.word}
+          meanings={meanings}
+          onPress={() => selection.toggleWord(item.word.id)}
+          pressHint={SELECT_WORD_HINT}
+          onLongPress={onLongPress}
+          isSelected={selection.selectedWordIds?.has(item.word.id)}
+          warning={warning}
+        />
+      );
+    }
     // New Words has no entries to edit or remove, so its rows open the word instead.
     const onPress = isFilledAutomatically ? () => openWord(item.word.id) : () => startEditing(item);
     const pressHint = isFilledAutomatically
@@ -126,6 +181,7 @@ export default function WordListScreen() {
         meanings={meanings}
         onPress={onPress}
         pressHint={pressHint}
+        onLongPress={onLongPress}
         onRemove={onRemove}
         warning={warning}
       />
@@ -135,24 +191,13 @@ export default function WordListScreen() {
   return (
     <ScreenContainer>
       <Stack.Screen options={screenOptions} />
-      <View style={styles.buttonRow}>
-        {importButton}
-        <PrimaryButton
-          label="Export CSV"
-          onPress={exportCsv}
-          isOutlined
-          isDisabled={isExportDisabled}
-        />
-      </View>
-      {renameDeleteButtons}
-      {hideButtonRow}
+      <WordListToolsMenu tools={tools} onSort={() => setIsSortVisible(true)} />
+      {selectionBar}
       {automaticNote}
       {mismatchSummary}
-      <View style={styles.sortRow}>
-        <CompactButton label="Sort" onPress={() => setIsSortVisible(true)} isOutlined />
-      </View>
       <FlatList
         data={sortedEntries}
+        extraData={selection.selectedWordIds}
         keyExtractor={entryKey}
         contentContainerStyle={styles.entries}
         ListEmptyComponent={<Text style={styles.empty}>No words in this list yet.</Text>}
@@ -167,6 +212,12 @@ export default function WordListScreen() {
         onChangeName={renameDelete.setNameDraft}
         onConfirm={() => void renameDelete.saveRename()}
         onCancel={renameDelete.closeRename}
+      />
+      <LevelPickerModal
+        isVisible={selection.levelPicker.isVisible}
+        title={selection.levelPicker.buttonLabel}
+        onChoose={selection.levelPicker.setLevel}
+        onClose={selection.levelPicker.close}
       />
       <InfoModal
         isVisible={isSortVisible}
@@ -185,14 +236,6 @@ export default function WordListScreen() {
 }
 
 const styles = StyleSheet.create({
-  buttonRow: {
-    flexDirection: 'row',
-    gap: spacing.small,
-  },
-  sortRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-  },
   sortTitle: {
     fontSize: fontSizes.title,
     fontWeight: '600',

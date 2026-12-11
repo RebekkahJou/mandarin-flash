@@ -3,7 +3,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { PhoneticDisplay } from '../../data/repositories/settingsRepository';
 import type { Word } from '../../domain/word';
 import { LEARNING_LEVEL_LABELS } from '../../services/learningLevelText';
-import { ENGLISH_FONT_FAMILY, colors, fontSizes, radii, spacing } from '../theme';
+import {
+  ENGLISH_FONT_FAMILY,
+  MINIMUM_TOUCH_SIZE,
+  colors,
+  fontSizes,
+  radii,
+  spacing,
+} from '../theme';
 import { CheckboxMark } from './CheckboxMark';
 import { ChineseText } from './ChineseText';
 import { PhoneticText } from './PhoneticText';
@@ -18,6 +25,8 @@ interface WordRowProps {
   showsEveryMeaning?: boolean;
   onPress: () => void;
   pressHint: string;
+  /** A long press, e.g. to start selecting words with this one. */
+  onLongPress?: () => void;
   /** Extra line under the learning level, e.g. the lists the word is in. */
   detail?: string;
   /** Shows a remove button when set. */
@@ -38,6 +47,7 @@ export function WordRow({
   showsEveryMeaning = false,
   onPress,
   pressHint,
+  onLongPress,
   detail,
   onRemove,
   warning,
@@ -69,7 +79,7 @@ export function WordRow({
       onPress={onRemove}
       accessibilityRole="button"
       accessibilityLabel={removeLabel}
-      hitSlop={spacing.small}
+      style={styles.removeButton}
     >
       <Text style={styles.remove}>✕</Text>
     </Pressable>
@@ -79,6 +89,7 @@ export function WordRow({
       <Pressable
         style={styles.details}
         onPress={onPress}
+        onLongPress={onLongPress}
         accessibilityRole={accessibilityRole}
         accessibilityState={accessibilityState}
         accessibilityHint={pressHint}
@@ -153,6 +164,12 @@ const styles = StyleSheet.create({
     fontFamily: ENGLISH_FONT_FAMILY,
     fontSize: fontSizes.small,
     color: colors.textSecondary,
+  },
+  removeButton: {
+    minWidth: MINIMUM_TOUCH_SIZE,
+    minHeight: MINIMUM_TOUCH_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   remove: {
     fontSize: fontSizes.title,

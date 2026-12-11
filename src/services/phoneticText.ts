@@ -22,3 +22,11 @@ export function phoneticText(
     [PhoneticDisplay.Both]: `${pinyin}${separator}${zhuyin}`,
   }[phoneticDisplay];
 }
+
+/**
+ * What a screen reader says for Chinese text shown without its reading beside it: the characters,
+ * then their pinyin, as an English voice may skip or misread the characters.
+ */
+export function spokenChineseLabel(text: string, numberedPinyin: string): string {
+  return `${text}, ${toToneMarkedPinyin(numberedPinyin)}`;
+}

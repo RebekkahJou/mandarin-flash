@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { ENGLISH_FONT_FAMILY, colors, fontSizes, radii, spacing } from '../theme';
+import {
+  ENGLISH_FONT_FAMILY,
+  MINIMUM_TOUCH_SIZE,
+  colors,
+  fontSizes,
+  radii,
+  spacing,
+} from '../theme';
 
 interface MeaningsEditorProps {
   meanings: readonly string[];
@@ -34,7 +41,7 @@ export function MeaningsEditor({ meanings, onChange }: MeaningsEditorProps) {
               onPress={() => removeMeaning(meaning)}
               accessibilityRole="button"
               accessibilityLabel={removeLabel}
-              hitSlop={spacing.small}
+              style={styles.removeButton}
             >
               <Text style={styles.remove}>✕</Text>
             </Pressable>
@@ -76,10 +83,15 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.textPrimary,
   },
+  removeButton: {
+    minWidth: MINIMUM_TOUCH_SIZE,
+    minHeight: MINIMUM_TOUCH_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   remove: {
     fontSize: fontSizes.body,
     color: colors.textSecondary,
-    paddingLeft: spacing.medium,
   },
   input: {
     fontFamily: ENGLISH_FONT_FAMILY,

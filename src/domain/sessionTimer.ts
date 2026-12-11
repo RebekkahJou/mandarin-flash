@@ -44,6 +44,11 @@ export class SessionTimer {
     this.deckCompletedMs ??= this.elapsedMs();
   }
 
+  /** The answer that completed the deck was undone, so the deck isn't complete any more. */
+  clearDeckCompleted(): void {
+    this.deckCompletedMs = undefined;
+  }
+
   pause(): void {
     this.accumulatedMs = this.elapsedMs();
     this.runningSinceMs = undefined;

@@ -82,9 +82,14 @@ export const fontSizes = {
   title: 20,
   tabIcon: 20,
   heading: 28,
+  /** Meanings on a flashcard: a little smaller than the pinyin above them. */
+  cardMeaning: 18,
   flashcardCharacter: 96,
   flashcardPhrase: 56,
 } as const;
+
+/** Android's smallest comfortable tap target (Material Design), in density-independent pixels. */
+export const MINIMUM_TOUCH_SIZE = 48;
 
 export const radii = {
   small: 6,
