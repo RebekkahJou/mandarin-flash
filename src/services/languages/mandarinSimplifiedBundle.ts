@@ -1,8 +1,10 @@
 import { LANGUAGE_DEFINITIONS, LanguageId } from '../../domain/language';
 import { toMainlandSimplified } from '../chineseConverter';
+import { expandAbbreviations } from '../../domain/meaningCorrections';
 import { formatCrossReferences } from '../meaningCrossReferences';
 import { taiwanUsageMeaningsLast } from '../taiwanUsageMeanings';
 import type { LanguageAdapter } from './languageAdapter';
+import { MANDARIN_MEANING_REMOVALS } from './mandarinMeaningRemovals';
 import { MANDARIN_SHARED } from './mandarinShared';
 import { mandarinStudyCardDetails } from './mandarinStudyCards';
 
@@ -13,7 +15,8 @@ export const mandarinSimplifiedBundle: LanguageAdapter = {
   dictionaryForm: {
     readsVariants: true,
     convertSentence: toMainlandSimplified,
-    formatMeaning: (meaning) => formatCrossReferences(meaning, true),
+    formatMeaning: (meaning) => formatCrossReferences(expandAbbreviations(meaning), true),
+    removedMeanings: MANDARIN_MEANING_REMOVALS,
     orderMeanings: taiwanUsageMeaningsLast,
   },
   // The bundled fonts are Traditional subsets; Simplified cards use the system font until a

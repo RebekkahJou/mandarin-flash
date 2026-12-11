@@ -29,6 +29,8 @@ export interface LanguageDefinition {
   description: string;
   /** What a word's pronunciation guide is called, e.g. "pinyin". */
   readingName: string;
+  /** What a written word is called in this language's settings, e.g. "character" or "German word". */
+  headwordName: string;
   /** Characters carry meaning alone, so a compound can be split into characters to study. */
   splitsCompoundsIntoCharacters: boolean;
   scriptStudySets: readonly ScriptStudySet[];
@@ -57,6 +59,7 @@ const MANDARIN_TRADITIONAL: LanguageDefinition = {
   name: 'Mandarin (Traditional)',
   description: 'Traditional characters, with Taiwan pronunciation and words.',
   readingName: 'pinyin',
+  headwordName: 'character',
   splitsCompoundsIntoCharacters: true,
   scriptStudySets: [{ id: ScriptStudySetId.Zhuyin, name: 'Zhuyin' }],
   variantName: 'Simplified',
@@ -72,6 +75,7 @@ const MANDARIN_SIMPLIFIED: LanguageDefinition = {
   name: 'Mandarin (Simplified)',
   description: 'Simplified characters, with mainland China pronunciation and words.',
   readingName: 'pinyin',
+  headwordName: 'character',
   splitsCompoundsIntoCharacters: true,
   scriptStudySets: [{ id: ScriptStudySetId.Zhuyin, name: 'Zhuyin' }],
   variantName: 'Traditional',

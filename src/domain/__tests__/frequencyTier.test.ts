@@ -1,4 +1,4 @@
-import { FrequencyTier, downgradeTier, isFrequencyTier } from '../frequencyTier';
+import { FrequencyTier, canMarkLearned, downgradeTier, isFrequencyTier } from '../frequencyTier';
 
 describe('downgradeTier', () => {
   it('moves each tier one step toward Retention', () => {
@@ -8,6 +8,14 @@ describe('downgradeTier', () => {
 
   it('keeps Retention as the lowest tier', () => {
     expect(downgradeTier(FrequencyTier.Retention)).toBe(FrequencyTier.Retention);
+  });
+});
+
+describe('canMarkLearned', () => {
+  it('allows Learned above Retention only', () => {
+    expect(canMarkLearned(FrequencyTier.HighIncidence)).toBe(true);
+    expect(canMarkLearned(FrequencyTier.MemoryReinforcement)).toBe(true);
+    expect(canMarkLearned(FrequencyTier.Retention)).toBe(false);
   });
 });
 

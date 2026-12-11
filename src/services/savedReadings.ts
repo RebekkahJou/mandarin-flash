@@ -9,7 +9,7 @@ export interface SavedReadingServices {
   profileId: number;
   /** Identifies the pack's data, e.g. "mandarin:3"; the update runs once per value. */
   packVersionKey: string;
-  dictionaryLookup: Pick<DictionaryLookup, 'replacedReadings' | 'formatMeaning'>;
+  dictionaryLookup: Pick<DictionaryLookup, 'replacedReadings' | 'correctSavedMeanings'>;
   wordRepository: WordRepository;
   wordListRepository: Pick<WordListRepository, 'listEntryMeanings' | 'setEntryDefinitions'>;
   settingsRepository: Pick<SettingsRepository, 'loadInternalValue' | 'saveInternalValue'>;
@@ -22,7 +22,8 @@ const updatesInProgress = new Map<number, Promise<number>>();
 
 /**
  * Gives the profile's saved words the readings the current pack uses (Taiwan readings for
- * Traditional Mandarin) and the way it shows meanings, once per pack version. Resolves to how
+ * Traditional Mandarin), the way it shows meanings and its meaning removals, once per pack
+ * version. Resolves to how
  * many readings changed.
  */
 export function updateSavedReadings(services: SavedReadingServices): Promise<number> {
@@ -35,13 +36,13 @@ export function updateSavedReadings(services: SavedReadingServices): Promise<num
 
 async function updateSavedMeanings(services: SavedReadingServices): Promise<void> {
   const { profileId, wordRepository, wordListRepository } = services;
-  const { formatMeaning } = services.dictionaryLookup;
+  const { correctSavedMeanings } = services.dictionaryLookup;
   const wordMeanings = await wordRepository.listWordMeanings(profileId);
-  for (const { id, meanings } of planMeaningUpdates(wordMeanings, formatMeaning)) {
+  for (const { id, meanings } of planMeaningUpdates(wordMeanings, correctSavedMeanings)) {
     await wordRepository.setWordMeanings(id, meanings);
   }
   const entryMeanings = await wordListRepository.listEntryMeanings(profileId);
-  for (const { id, meanings } of planMeaningUpdates(entryMeanings, formatMeaning)) {
+  for (const { id, meanings } of planMeaningUpdates(entryMeanings, correctSavedMeanings)) {
     await wordListRepository.setEntryDefinitions(id, meanings);
   }
 }

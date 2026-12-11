@@ -14,6 +14,8 @@ const SWIPE_START_DISTANCE = 10;
 interface SwipeableCardProps {
   children: ReactNode;
   onSwipe: (answer: SwipeAnswer) => void;
+  /** Swipes that can't be used on this card (e.g. Learned for a Retention word) spring back. */
+  disabledAnswers?: readonly SwipeAnswer[];
 }
 
 function isSwipeMovement(gesture: PanResponderGestureState): boolean {
@@ -24,7 +26,7 @@ function isSwipeMovement(gesture: PanResponderGestureState): boolean {
  * Follows the finger; a long enough swipe answers the card, anything shorter springs back (or
  * jumps back when the phone asks for reduced motion).
  */
-export function SwipeableCard({ children, onSwipe }: SwipeableCardProps) {
+export function SwipeableCard({ children, onSwipe, disabledAnswers = [] }: SwipeableCardProps) {
   const [position] = useState(() => new Animated.ValueXY());
   const isReduceMotionEnabled = useIsReduceMotionEnabled();
 
@@ -38,7 +40,7 @@ export function SwipeableCard({ children, onSwipe }: SwipeableCardProps) {
 
   const endSwipe = (gesture: PanResponderGestureState, isCancelled: boolean) => {
     const answer = isCancelled ? null : swipeAnswerFor(gesture.dx, gesture.dy);
-    if (!answer) {
+    if (!answer || disabledAnswers.includes(answer)) {
       springBack();
       return;
     }

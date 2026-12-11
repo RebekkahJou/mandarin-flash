@@ -1,7 +1,9 @@
 import { LANGUAGE_DEFINITIONS, LanguageId } from '../../domain/language';
 import { toTaiwanTraditional } from '../chineseConverter';
+import { expandAbbreviations } from '../../domain/meaningCorrections';
 import { formatCrossReferences } from '../meaningCrossReferences';
 import type { LanguageAdapter } from './languageAdapter';
+import { MANDARIN_MEANING_REMOVALS } from './mandarinMeaningRemovals';
 import { MANDARIN_SHARED } from './mandarinShared';
 import { mandarinStudyCardDetails } from './mandarinStudyCards';
 
@@ -12,7 +14,8 @@ export const mandarinTraditionalBundle: LanguageAdapter = {
   dictionaryForm: {
     readsVariants: false,
     convertSentence: (text) => text,
-    formatMeaning: (meaning) => formatCrossReferences(meaning, false),
+    formatMeaning: (meaning) => formatCrossReferences(expandAbbreviations(meaning), false),
+    removedMeanings: MANDARIN_MEANING_REMOVALS,
   },
   usesBundledFonts: true,
   normalizeHeadword: toTaiwanTraditional,

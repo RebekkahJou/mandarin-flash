@@ -4,6 +4,7 @@ import { GeneralWordList } from '../../domain/generalWordList';
 import { NewWordsWordList } from '../../domain/newWordsWordList';
 import { isPartOfSpeech } from '../../domain/partOfSpeech';
 import { PartOfSpeechWordList } from '../../domain/partOfSpeechWordList';
+import type { SavedMeanings } from '../../domain/savedMeaningUpdates';
 import { ScriptStudyWordList } from '../../domain/scriptStudyWordList';
 import type { Word } from '../../domain/word';
 import type { WordList, WordListEntry } from '../../domain/wordList';
@@ -43,6 +44,19 @@ export function serializeDefinitions(definitions: readonly string[]): string {
 export function parseDefinitions(serialized: string): string[] {
   const parsed: unknown = JSON.parse(serialized);
   return Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string') : [];
+}
+
+/** A row's id and its word's written forms, for reading saved meanings. */
+export interface WordMeaningsRow {
+  id: number;
+  headword: string;
+  variant: string | null;
+}
+
+/** serializedMeanings is the word's own meanings or a list entry's. */
+export function savedMeaningsFrom(row: WordMeaningsRow, serializedMeanings: string): SavedMeanings {
+  const wordForms = row.variant ? [row.headword, row.variant] : [row.headword];
+  return { id: row.id, meanings: parseDefinitions(serializedMeanings), wordForms };
 }
 
 /** An unexpected stored value falls back to the most frequent tier rather than hiding the word. */

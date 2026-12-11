@@ -2,6 +2,8 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import { DEFAULT_CARD_FRONT, isCardFront, practiceCardFront } from '../../domain/cardFront';
+import { canMarkLearned } from '../../domain/frequencyTier';
 import { DEFAULT_PRACTICE_SET_SIZE } from '../../domain/practiceSetBuilder';
 import { WordListKind, isWordListKind } from '../../domain/wordList';
 import type { ExampleSentence } from '../../services/dictionaryLookup';
@@ -50,6 +52,7 @@ export default function PracticeSessionScreen() {
     start?: string;
     listName?: string;
     listKind?: string;
+    cardFront?: string;
   }>();
   const wordListId = Number(params.listId);
   const setSize = Number(params.setSize) || DEFAULT_PRACTICE_SET_SIZE;
@@ -57,6 +60,7 @@ export default function PracticeSessionScreen() {
   const practice = usePracticeSession(wordListId, setSize, start);
   const screenOptions = { title: practiceTitle(params.listName) };
   const listKind = isWordListKind(params.listKind) ? params.listKind : WordListKind.General;
+  const chosenCardFront = isCardFront(params.cardFront) ? params.cardFront : DEFAULT_CARD_FRONT;
   const { dictionaryLookup, languageBundle } = useAppServices();
   const { variantName, variantSymbol } = languageBundle.definition;
   const variantLabels = { name: variantName, symbol: variantSymbol };
@@ -108,10 +112,15 @@ export default function PracticeSessionScreen() {
     );
   }
 
-  const learningLevelLabel = LEARNING_LEVEL_LABELS[practice.currentCard.word.frequencyTier];
+  const currentTier = practice.currentCard.word.frequencyTier;
+  const learningLevelLabel = LEARNING_LEVEL_LABELS[currentTier];
+  const isLearnedDisabled = !canMarkLearned(currentTier);
+  const disabledSwipes = isLearnedDisabled ? [SwipeAnswer.Learned] : [];
   const studyDetails = languageBundle.studyCardDetails(practice.currentCard.word, listKind);
   // Components and zhuyin symbols aren't words, so they have no example sentences.
   const showSentencesHandler = studyDetails ? undefined : () => void showSentences();
+  const cardFront = practiceCardFront(chosenCardFront, studyDetails !== null);
+  const sameMeaningWords = practice.sameMeaningCards.map((card) => card.word);
   const areSentencesVisible = sentences !== null;
   const shownSentences = sentences ?? [];
   return (
@@ -129,7 +138,7 @@ export default function PracticeSessionScreen() {
         <CompactButton label="End" onPress={practice.endSession} isOutlined />
       </View>
 
-      <SwipeableCard onSwipe={answerBySwipe}>
+      <SwipeableCard onSwipe={answerBySwipe} disabledAnswers={disabledSwipes}>
         <Flashcard
           word={practice.currentCard.word}
           definitions={practice.currentCard.definitions}
@@ -137,6 +146,8 @@ export default function PracticeSessionScreen() {
           variantLabels={variantLabels}
           isRevealed={practice.isRevealed}
           onReveal={practice.reveal}
+          front={cardFront}
+          sameMeaningWords={sameMeaningWords}
           learningLevelLabel={learningLevelLabel}
           studyDetails={studyDetails}
           onShowSentences={showSentencesHandler}
@@ -179,6 +190,7 @@ export default function PracticeSessionScreen() {
               accessibilityLabel="Learned"
               onPress={practice.markLearned}
               color={colors.learned}
+              isDisabled={isLearnedDisabled}
             />
           </View>
         </View>
