@@ -9,10 +9,10 @@ import type { WordList } from '../../domain/wordList';
 import { WordListKind } from '../../domain/wordList';
 import type { SqlDatabase } from '../sqlDatabase';
 import { createSettingsRepository } from './settingsRepository';
-import type { WordListEntryRow, WordListRow, WordRow } from './rowMappers';
+import type { WordListEntryRow, WordListRow, WordMeaningsRow, WordRow } from './rowMappers';
 import {
   WORD_COLUMNS,
-  parseDefinitions,
+  savedMeaningsFrom,
   serializeDefinitions,
   toWord,
   toWordList,
@@ -291,16 +291,15 @@ export function createWordListRepository(database: SqlDatabase) {
 
   /** List entries with meanings of their own, for updating saved copies. */
   async function listEntryMeanings(profileId: number): Promise<SavedMeanings[]> {
-    const rows = await database.getAll<{ id: number; definitions_override: string }>(
-      `SELECT word_list_entries.id, word_list_entries.definitions_override
+    const rows = await database.getAll<WordMeaningsRow & { definitions_override: string }>(
+      `SELECT word_list_entries.id, word_list_entries.definitions_override,
+         words.headword, words.variant
        FROM word_list_entries JOIN word_lists ON word_lists.id = word_list_entries.word_list_id
+         JOIN words ON words.id = word_list_entries.word_id
        WHERE word_lists.profile_id = ? AND word_list_entries.definitions_override IS NOT NULL`,
       [profileId],
     );
-    return rows.map((row) => ({
-      id: row.id,
-      meanings: parseDefinitions(row.definitions_override),
-    }));
+    return rows.map((row) => savedMeaningsFrom(row, row.definitions_override));
   }
 
   async function setEntryDefinitions(

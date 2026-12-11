@@ -2,14 +2,16 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import type { CardFront } from '../../domain/cardFront';
 import type { PracticeSetSize } from '../../domain/practiceSetBuilder';
 import { WORD_BASICS_TITLE, isWordBasicsList } from '../../domain/wordList';
-import { PRACTICE_SET_SIZES } from '../../domain/practiceSetBuilder';
 import { resumePausedSetLabel } from '../../services/pausedPracticeText';
+import { cardFrontChoices, practiceSettingsSummary } from '../../services/practiceSettingsText';
 import { PracticeStart } from '../../services/practiceSetLoading';
 import { practiceSavedSetLabel, savedSetTimesText } from '../../services/savedPracticeText';
-import { useSettings } from '../../ui/AppServicesContext';
-import { ChoiceChips } from '../../ui/components/ChoiceChips';
+import { useAppServices, useSettings } from '../../ui/AppServicesContext';
+import { CompactButton } from '../../ui/components/CompactButton';
+import { PracticeSettingsModal } from '../../ui/components/PracticeSettingsModal';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
 import { SectionTitle } from '../../ui/components/SectionTitle';
@@ -18,8 +20,6 @@ import { usePausedPracticeSets } from '../../ui/hooks/usePausedPracticeSets';
 import { useSavedPracticeSets } from '../../ui/hooks/useSavedPracticeSets';
 import { useWordListSummaries } from '../../ui/hooks/useWordListSummaries';
 import { colors, fontSizes, spacing } from '../../ui/theme';
-
-const SET_SIZE_CHOICES = PRACTICE_SET_SIZES.map((size) => ({ value: size, label: `${size}` }));
 
 export default function PracticeSetupScreen() {
   const { summaries: allSummaries } = useWordListSummaries();
@@ -34,6 +34,12 @@ export default function PracticeSetupScreen() {
   // Follows the default from Settings until the user picks a size here.
   const [chosenSetSize, setChosenSetSize] = useState<PracticeSetSize | null>(null);
   const setSize = chosenSetSize ?? settings.defaultPracticeSetSize;
+  const [chosenCardFront, setChosenCardFront] = useState<CardFront | null>(null);
+  const cardFront = chosenCardFront ?? settings.defaultCardFront;
+  const [isPracticeSettingsVisible, setIsPracticeSettingsVisible] = useState(false);
+  const { headwordName } = useAppServices().languageBundle.definition;
+  const frontChoices = cardFrontChoices(headwordName);
+  const settingsSummary = practiceSettingsSummary(setSize, cardFront, headwordName);
 
   const selectedSummary = summaries.find((summary) => summary.list.id === selectedListId);
   const isStartDisabled = selectedSummary === undefined;
@@ -48,6 +54,7 @@ export default function PracticeSetupScreen() {
         start,
         listName: list?.name ?? '',
         listKind: list?.kind ?? '',
+        cardFront,
       },
     });
   };
@@ -139,12 +146,14 @@ export default function PracticeSetupScreen() {
   return (
     <ScreenContainer>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-        <SectionTitle title="Cards per set" />
-        <ChoiceChips
-          choices={SET_SIZE_CHOICES}
-          selectedValue={setSize}
-          onSelect={setChosenSetSize}
-        />
+        <View style={styles.practiceSettingsRow}>
+          <CompactButton
+            label="Practice settings"
+            onPress={() => setIsPracticeSettingsVisible(true)}
+            isOutlined
+          />
+          <Text style={styles.practiceSettingsSummary}>{settingsSummary}</Text>
+        </View>
         {wordBasicsSection}
         {yourListsSection}
         {savedTimesSection}
@@ -161,6 +170,16 @@ export default function PracticeSetupScreen() {
           {savedSetButton}
         </View>
       </View>
+
+      <PracticeSettingsModal
+        isVisible={isPracticeSettingsVisible}
+        onClose={() => setIsPracticeSettingsVisible(false)}
+        setSize={setSize}
+        onSelectSetSize={setChosenSetSize}
+        cardFront={cardFront}
+        cardFrontChoices={frontChoices}
+        onSelectCardFront={setChosenCardFront}
+      />
     </ScreenContainer>
   );
 }
@@ -181,6 +200,17 @@ const styles = StyleSheet.create({
   },
   lists: {
     gap: spacing.small,
+  },
+  practiceSettingsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.medium,
+  },
+  practiceSettingsSummary: {
+    flexShrink: 1,
+    fontSize: fontSizes.body,
+    color: colors.textSecondary,
   },
   hint: {
     fontSize: fontSizes.body,

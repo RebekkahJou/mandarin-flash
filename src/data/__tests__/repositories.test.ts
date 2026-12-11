@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { ComponentsWordList } from '../../domain/componentsWordList';
+import { CardFront } from '../../domain/cardFront';
 import { CardTextSize } from '../../domain/cardTextFit';
 import { FrequencyTier } from '../../domain/frequencyTier';
 import { NEW_WORDS_NO_SEEN_LIMIT } from '../../domain/newWordsList';
@@ -717,6 +718,18 @@ describe('settings', () => {
     const saved = await settingsRepository.loadSettings(profile.id);
     expect(saved.cardTextSize).toBe(CardTextSize.Largest);
     expect(saved.allowsSmallerCardText).toBe(false);
+  });
+
+  it('shows the word first by default and remembers a chosen card front', async () => {
+    const { database, profile } = await setUp();
+    const settingsRepository = createSettingsRepository(database);
+    expect((await settingsRepository.loadSettings(profile.id)).defaultCardFront).toBe(
+      CardFront.Word,
+    );
+    await settingsRepository.saveSetting(profile.id, 'defaultCardFront', CardFront.Meanings);
+    expect((await settingsRepository.loadSettings(profile.id)).defaultCardFront).toBe(
+      CardFront.Meanings,
+    );
   });
 
   it('keeps Learn zhuyin off by default and remembers it', async () => {

@@ -4,6 +4,7 @@
  */
 import type { GameWinner } from './gamePlayers';
 import { GamePlayer, otherPlayer, winnerByScore } from './gamePlayers';
+import { hideWordInMeanings } from './hiddenWordMeanings';
 import type { RandomSource } from './random';
 import { shuffle } from './random';
 import type { GameWord, SharedWordPair } from './sharedWords';
@@ -55,12 +56,32 @@ export function wordFor<PairedWord extends GameWord>(
   return player === GamePlayer.First ? pair.first : pair.second;
 }
 
-/** A fresh random choice of shared words for the picker's turn. */
+/**
+ * The picked word's meanings, as the picker studies it, that the answerer reads. Both players'
+ * forms of the word are hidden, since a meaning that quotes the word would give the answer away.
+ */
+export function meaningMatchClue(pair: SharedWordPair, picker: GamePlayer): string[] {
+  return hideWordInMeanings(wordFor(pair, picker).definitions, [
+    pair.first.headword,
+    pair.second.headword,
+  ]);
+}
+
+/**
+ * A fresh random choice of shared words for the picker's turn, leaving out the words this picker
+ * already chose so the other player isn't asked the same word twice. Once every word has been
+ * chosen, all of them are offered again.
+ */
 export function meaningMatchPickList<PairedWord extends GameWord>(
   pairs: readonly SharedWordPair<PairedWord>[],
   random: RandomSource,
+  alreadyPicked: readonly SharedWordPair<PairedWord>[] = [],
 ): SharedWordPair<PairedWord>[] {
-  return shuffle(pairs, random).slice(0, MEANING_MATCH_PICK_LIST_SIZE);
+  // Each word is in at most one pair, so the first player's word identifies the pair.
+  const pickedIds = new Set(alreadyPicked.map((pair) => pair.first.id));
+  const unpicked = pairs.filter((pair) => !pickedIds.has(pair.first.id));
+  const offered = unpicked.length > 0 ? unpicked : pairs;
+  return shuffle(offered, random).slice(0, MEANING_MATCH_PICK_LIST_SIZE);
 }
 
 /**

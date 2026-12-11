@@ -5,6 +5,7 @@ import type { MeaningMatchRoundCount, MeaningMatchScores } from '../../domain/me
 import {
   addMeaningMatchAnswer,
   meaningMatchOptions,
+  meaningMatchClue,
   meaningMatchPickList,
   meaningMatchTurn,
   meaningMatchTurnCount,
@@ -28,6 +29,10 @@ export enum MeaningMatchStage {
 }
 
 const NO_SCORES: MeaningMatchScores = { firstPlayerCorrect: 0, secondPlayerCorrect: 0 };
+const NO_PICKS: Record<GamePlayer, SharedWordPair<Word>[]> = {
+  [GamePlayer.First]: [],
+  [GamePlayer.Second]: [],
+};
 
 function playerInfo(players: LoadedGamePlayers, player: GamePlayer): GamePlayerInfo {
   return player === GamePlayer.First ? players.first : players.second;
@@ -49,11 +54,17 @@ export function useMeaningMatch(players: LoadedGamePlayers, roundCount: MeaningM
   const [options, setOptions] = useState<Word[]>([]);
   const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
   const [scores, setScores] = useState(NO_SCORES);
+  const [picksByPlayer, setPicksByPlayer] = useState(NO_PICKS);
   const turn = meaningMatchTurn(turnIndex);
   const answerWord = chosen ? wordFor(chosen, turn.answerer) : null;
+  const clueMeanings = chosen ? meaningMatchClue(chosen, turn.picker) : [];
 
   const pick = (pair: SharedWordPair<Word>) => {
     setChosen(pair);
+    setPicksByPlayer((current) => ({
+      ...current,
+      [turn.picker]: [...current[turn.picker], pair],
+    }));
     setOptions(meaningMatchOptions(pairs, pair, turn.answerer, Math.random));
     setSelectedWordId(null);
     setStage(MeaningMatchStage.Handoff);
@@ -87,8 +98,9 @@ export function useMeaningMatch(players: LoadedGamePlayers, roundCount: MeaningM
       void finish();
       return;
     }
+    const nextPicker = meaningMatchTurn(turnIndex + 1).picker;
     setTurnIndex(turnIndex + 1);
-    setPickList(meaningMatchPickList(pairs, Math.random));
+    setPickList(meaningMatchPickList(pairs, Math.random, picksByPlayer[nextPicker]));
     setChosen(null);
     setStage(MeaningMatchStage.Picking);
   };
@@ -100,8 +112,7 @@ export function useMeaningMatch(players: LoadedGamePlayers, roundCount: MeaningM
     picker: playerInfo(players, turn.picker),
     answerer: playerInfo(players, turn.answerer),
     pickWords: pickList.map((pair) => ({ pair, word: wordFor(pair, turn.picker) })),
-    /** The meanings the answerer sees: the picked word's, as the picker studies it. */
-    clueMeanings: chosen ? wordFor(chosen, turn.picker).definitions : [],
+    clueMeanings,
     options,
     answerWord,
     selectedWordId,

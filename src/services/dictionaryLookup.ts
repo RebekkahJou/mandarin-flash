@@ -8,6 +8,8 @@ import type { SqlDatabase } from '../data/sqlDatabase';
 import { chooseExampleSentences } from '../domain/exampleSentences';
 import { hasOtherProfanity } from './sentenceProfanity';
 import type { LanguageId } from '../domain/language';
+import type { MeaningRemoval } from '../domain/meaningCorrections';
+import { correctMeanings } from '../domain/meaningCorrections';
 import type { PartOfSpeech } from '../domain/partOfSpeech';
 import { PartOfSpeech as PartsOfSpeech, hasPartOfSpeech } from '../domain/partOfSpeech';
 import type { StarterWordType } from '../domain/starterVocabulary';
@@ -42,6 +44,8 @@ export interface DictionaryForm {
   convertSentence: (text: string) => string;
   /** Makes a pack meaning readable, e.g. its references to other words; unchanged if absent. */
   formatMeaning?: (meaning: string) => string;
+  /** Meanings removed by hand (see meaningCorrections); none if absent. */
+  removedMeanings?: readonly MeaningRemoval[];
   /** Puts a word's meanings in the order this language prefers; pack order if absent. */
   orderMeanings?: (candidates: DefinitionCandidate[]) => DefinitionCandidate[];
 }
@@ -478,10 +482,19 @@ export function createDictionaryLookup(
     return radicalPositionsLoad;
   }
 
+  /** A saved word's meanings without the removed ones, formatted the way the pack's are shown. */
+  function correctSavedMeanings(
+    meanings: readonly string[],
+    wordForms: readonly string[],
+  ): string[] {
+    const formatMeaning = form.formatMeaning ?? unchangedMeaning;
+    return correctMeanings(meanings, wordForms, form.removedMeanings ?? [], formatMeaning);
+  }
+
   return {
     lookUp,
     findKnownWords,
-    formatMeaning: form.formatMeaning ?? unchangedMeaning,
+    correctSavedMeanings,
     radicalPositions,
     replacedReadings,
     wordSets,
