@@ -26,6 +26,7 @@ import {
   MANDARIN_PACK_PATH,
   MANDARIN_RADICAL_STROKES_PATH,
   MANDARIN_STARTER_WORDS_PATH,
+  MANDARIN_SENTENCE_REMOVALS_PATH,
   MANDARIN_TAIWAN_READING_CORRECTIONS_PATH,
   MANDARIN_TAIWAN_READINGS_PATH,
   MANDARIN_WORD_SETS_PATH,
@@ -42,6 +43,7 @@ import {
 import { applyTaiwanReadings, readTaiwanReadingFiles } from './lib/taiwanReadingsFile';
 import { MANDARIN_MEANING_REMOVALS } from '../src/services/languages/mandarinMeaningRemovals';
 import { applyMeaningCorrections } from './lib/packMeaningCorrections';
+import { parseSentenceRemovalsFile, removeSentences } from './lib/packSentenceRemovals';
 import { parseWordSetEntriesFile, parseWordSetsFile, writeWordSets } from './lib/wordSetsFile';
 
 /** Short sentences are easiest for learners and keep the bundle small. */
@@ -143,6 +145,11 @@ function main(): void {
   applyTaiwanReadings(database, taiwanReadings);
   for (const problem of applyMeaningCorrections(database, MANDARIN_MEANING_REMOVALS))
     console.error(problem);
+  const sentenceRemovals = parseSentenceRemovalsFile(
+    readFileSync(MANDARIN_SENTENCE_REMOVALS_PATH, 'utf8'),
+  );
+  // A new Tatoeba export can drop a listed sentence; that's harmless, but worth knowing.
+  for (const problem of removeSentences(database, sentenceRemovals)) console.warn(problem);
   const starterWords = parseStarterWordsFile(readFileSync(MANDARIN_STARTER_WORDS_PATH, 'utf8'));
   // A dictionary update can drop a reading; report it so the word list gets fixed.
   for (const problem of findStarterWordProblems(database, starterWords)) console.error(problem);

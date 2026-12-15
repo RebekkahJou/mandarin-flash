@@ -4,6 +4,7 @@ import { expandAbbreviations } from '../../domain/meaningCorrections';
 import { formatCrossReferences } from '../meaningCrossReferences';
 import type { LanguageAdapter } from './languageAdapter';
 import { MANDARIN_MEANING_REMOVALS } from './mandarinMeaningRemovals';
+import { MANDARIN_SENTENCE_THEMES } from './mandarinSentenceThemes';
 import { MANDARIN_SHARED } from './mandarinShared';
 import { mandarinStudyCardDetails } from './mandarinStudyCards';
 
@@ -16,6 +17,7 @@ export const mandarinTraditionalBundle: LanguageAdapter = {
     convertSentence: (text) => text,
     formatMeaning: (meaning) => formatCrossReferences(expandAbbreviations(meaning), false),
     removedMeanings: MANDARIN_MEANING_REMOVALS,
+    sentenceThemes: MANDARIN_SENTENCE_THEMES,
   },
   usesBundledFonts: true,
   normalizeHeadword: toTaiwanTraditional,
