@@ -120,3 +120,17 @@ Built (`npm run check` passes, 897 tests; not yet phone-checked, the phone was d
 - Sentence case: General vocabulary, Focus vocabulary, New words, Word basics, Radicals (a
   migration renames lists still carrying the app's old names). Hints and messages put UI names
   in quotes ("All words", "Settings", "Learned"…).
+
+Phone check of part B (debug build, 2026-12-16, temporary profile, deleted after): passed. Lists
+show the new names (New words, General vocabulary); every Settings page and its contents; About &
+licenses' button opens the licenses page at "Language data"; Edit profile's layout; the info
+popups in Practice settings; the rule under Practice settings; the card's shadow ending along the
+fold; Reorder above the section name; Parts of speech's "+" offers only word-type lists without a
+name box; Topic words' "+" offers a name box, Time words and "Add topic word sets"; adding the
+Convenience store set made a "Convenience store" list in Topic words. Found and fixed: the side
+menu broke "Accessibility" mid-word (now 124dp wide with less side padding). Still unchecked:
+reduce motion.
+
+A UI review by the ui-reviewer subagent (.claude/agents/ui-reviewer.md) is in docs/ui-review.md
+for the owner to go through.
+

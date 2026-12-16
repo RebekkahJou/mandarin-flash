@@ -2,8 +2,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, spacing } from '../theme';
 
-/** Wide enough for "Parts of speech" on two lines; longer names wrap further at large text. */
-const NAV_WIDTH = 112;
+/**
+ * Wide enough for the longest single word ("Accessibility") on one line at the default font size;
+ * names wrap between words, and further at large text.
+ */
+const NAV_WIDTH = 124;
 
 /** One entry in the side menu: its value and the name shown for it. */
 export interface SectionNavItem<Section extends string> {
@@ -60,7 +63,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.primary,
     backgroundColor: colors.surface,
-    paddingHorizontal: spacing.small,
+    paddingHorizontal: spacing.extraSmall,
     paddingVertical: spacing.small,
   },
   selectedItem: {
