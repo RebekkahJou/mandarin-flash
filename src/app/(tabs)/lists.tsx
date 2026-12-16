@@ -3,15 +3,17 @@ import { StyleSheet, View } from 'react-native';
 
 import type { WordListSummary } from '../../data/repositories/wordListRepository';
 import { hasNoAddedWords } from '../../domain/starterVocabulary';
-import { WORD_BASICS_TITLE, isWordBasicsList } from '../../domain/wordList';
+import { LIST_SECTION_TITLES } from '../../domain/listSections';
 import { CompactButton } from '../../ui/components/CompactButton';
 import { DraggableReorderList } from '../../ui/components/DraggableReorderList';
 import { ListNameModal } from '../../ui/components/ListNameModal';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
+import { SectionNav } from '../../ui/components/SectionNav';
 import { SectionTitle } from '../../ui/components/SectionTitle';
 import { StarterVocabularyCard } from '../../ui/components/StarterVocabularyCard';
 import { WordListRow } from '../../ui/components/WordListRow';
+import { useListSections } from '../../ui/hooks/useListSections';
 import { useStarterVocabulary } from '../../ui/hooks/useStarterVocabulary';
 import { useWordListManagement } from '../../ui/hooks/useWordListManagement';
 import { useWordListSummaries } from '../../ui/hooks/useWordListSummaries';
@@ -23,9 +25,8 @@ function openList(wordListId: number) {
 
 export default function WordListsScreen() {
   const { summaries, shownWordCount, refresh } = useWordListSummaries();
-  const wordBasics = summaries.filter((summary) => isWordBasicsList(summary.list));
-  const ownSummaries = summaries.filter((summary) => !isWordBasicsList(summary.list));
-  const ownLists = ownSummaries.map((summary) => summary.list);
+  const sections = useListSections(summaries);
+  const sectionLists = sections.itemsInSection.map((summary) => summary.list);
   const management = useWordListManagement(
     summaries.map((summary) => summary.list),
     refresh,
@@ -53,19 +54,21 @@ export default function WordListsScreen() {
   );
   const listRows = management.isReordering ? (
     <DraggableReorderList
-      items={ownLists}
+      items={sectionLists}
       onReorder={(orderedIds) => void management.saveListOrder(orderedIds)}
       onDragStateChange={management.setIsDragging}
     />
   ) : (
-    <View style={styles.lists}>{ownSummaries.map(renderListRow)}</View>
+    <View style={styles.lists}>{sections.itemsInSection.map(renderListRow)}</View>
   );
-  const wordBasicsSection =
-    wordBasics.length > 0 ? (
-      <>
-        <SectionTitle title={WORD_BASICS_TITLE} />
-        <View style={styles.lists}>{wordBasics.map(renderListRow)}</View>
-      </>
+  const sectionTitle = sections.section ? LIST_SECTION_TITLES[sections.section] : '';
+  const sectionNav =
+    sections.hasSeveralSections && sections.section ? (
+      <SectionNav
+        sections={sections.sections}
+        selectedSection={sections.section}
+        onSelect={sections.selectSection}
+      />
     ) : null;
   const isScrollEnabled = !management.isDragging;
 
@@ -81,19 +84,25 @@ export default function WordListsScreen() {
         onPress={() => router.push('/words')}
       />
       {starterCard}
-      {wordBasicsSection}
-      <View style={styles.listsHeader}>
-        <View style={styles.listsTitle}>
-          <SectionTitle title="Your lists" />
+      <View style={styles.sectionArea}>
+        {sectionNav}
+        <View style={styles.sectionLists}>
+          <View style={styles.listsHeader}>
+            <View style={styles.listsTitle}>
+              <SectionTitle title={sectionTitle} />
+            </View>
+            <CompactButton
+              label="+"
+              accessibilityLabel="New word list"
+              onPress={management.openCreator}
+            />
+          </View>
+          <View style={styles.reorderRow}>
+            <CompactButton label={reorderLabel} onPress={management.toggleReordering} isOutlined />
+          </View>
+          {listRows}
         </View>
-        <CompactButton label={reorderLabel} onPress={management.toggleReordering} isOutlined />
-        <CompactButton
-          label="+"
-          accessibilityLabel="New word list"
-          onPress={management.openCreator}
-        />
       </View>
-      {listRows}
 
       <ListNameModal
         isVisible={management.isCreatorVisible}
@@ -114,10 +123,22 @@ const styles = StyleSheet.create({
   buttonRow: {
     flexDirection: 'row',
   },
+  sectionArea: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.medium,
+  },
+  sectionLists: {
+    flex: 1,
+    gap: spacing.small,
+  },
   listsHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.small,
+  },
+  reorderRow: {
+    flexDirection: 'row',
   },
   listsTitle: {
     flex: 1,

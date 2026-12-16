@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { WordLevelState } from '../../data/repositories/wordRepository';
 import type { PracticeCard } from '../../domain/practiceCard';
+import type { PracticeLevels } from '../../domain/practiceLevels';
 import { canMarkLearned } from '../../domain/frequencyTier';
 import { ReviewAnswer } from '../../domain/reviewEvent';
 import { sameMeaningCards } from '../../domain/sameMeaningCards';
@@ -43,7 +44,12 @@ interface AnswerUndo {
  * records its time to get every word. A card can be skipped the first time it comes up, and
  * Previous card undoes answers one at a time, saved results included.
  */
-export function usePracticeSession(wordListId: number, setSize: number, start: PracticeStart) {
+export function usePracticeSession(
+  wordListId: number,
+  setSize: number,
+  start: PracticeStart,
+  levels: PracticeLevels,
+) {
   const {
     profileId,
     wordListRepository,
@@ -76,7 +82,7 @@ export function usePracticeSession(wordListId: number, setSize: number, start: P
     let isCancelled = false;
     void (async () => {
       const sources = { wordListRepository, wordRepository, practiceSessionRepository };
-      const loaded = await loadPracticeSet(sources, wordListId, setSize, start);
+      const loaded = await loadPracticeSet(sources, wordListId, setSize, start, levels);
       if (isCancelled) return;
       loadedRef.current = loaded;
       setListCards([...loaded.cardsByWordId.values()]);
@@ -89,7 +95,15 @@ export function usePracticeSession(wordListId: number, setSize: number, start: P
     return () => {
       isCancelled = true;
     };
-  }, [wordListId, setSize, start, wordListRepository, wordRepository, practiceSessionRepository]);
+  }, [
+    wordListId,
+    setSize,
+    start,
+    levels,
+    wordListRepository,
+    wordRepository,
+    practiceSessionRepository,
+  ]);
 
   useEffect(() => {
     if (isLoading || summary) return undefined;
@@ -273,6 +287,8 @@ export function usePracticeSession(wordListId: number, setSize: number, start: P
 
   return {
     isLoading,
+    /** Loaded, but the set is empty, e.g. Reinforcement only on a list with no such words. */
+    hasNoCards: !isLoading && progress.total === 0,
     currentCard,
     /** Other words in the list whose meanings all match the current card's. */
     sameMeaningCards: currentSameMeaningCards,

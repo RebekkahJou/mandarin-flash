@@ -7,7 +7,8 @@ export interface DefaultWordListDefinition {
   name: string;
   partOfSpeech?: PartOfSpeech;
   /** Only for lists of a special kind, such as Components; otherwise derived from partOfSpeech. */
-  kind?: WordListKind.Components | WordListKind.ScriptStudy | WordListKind.NewWords;
+  kind?:
+    WordListKind.Components | WordListKind.ScriptStudy | WordListKind.NewWords | WordListKind.Topic;
 }
 
 export const GENERAL_VOCABULARY_LIST_NAME = 'General Vocabulary';
@@ -24,7 +25,7 @@ export const DEFAULT_WORD_LISTS: readonly DefaultWordListDefinition[] = [
   { name: 'Verbs', partOfSpeech: PartOfSpeech.Verb },
   { name: 'Adjectives', partOfSpeech: PartOfSpeech.Adjective },
   { name: 'Adverbs', partOfSpeech: PartOfSpeech.Adverb },
-  { name: PHRASES_LIST_NAME },
+  { name: PHRASES_LIST_NAME, kind: WordListKind.Topic },
 ];
 
 /** Offered when the user creates a list, in every language. */
@@ -35,7 +36,7 @@ export const SUGGESTED_WORD_LISTS: readonly DefaultWordListDefinition[] = [
   { name: 'Numbers', partOfSpeech: PartOfSpeech.Numeral },
   { name: 'Question words', partOfSpeech: PartOfSpeech.QuestionWord },
   { name: 'Particles', partOfSpeech: PartOfSpeech.Particle },
-  { name: TIME_WORDS_LIST_NAME },
+  { name: TIME_WORDS_LIST_NAME, kind: WordListKind.Topic },
 ];
 
 /** Every list a new profile of this language starts with, in display order. */

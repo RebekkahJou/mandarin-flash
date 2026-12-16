@@ -166,3 +166,23 @@ describe('migration adding starter sets', () => {
     expect(row?.starter_set).toBeNull();
   });
 });
+
+describe('migration adding topic lists', () => {
+  it('turns Phrases, Time words and topic set lists into topic lists, leaving others', async () => {
+    const database = await createVersionOneDatabaseWithWords();
+    const insertList = `INSERT INTO word_lists (profile_id, name, kind, part_of_speech, sort_order)
+                        VALUES (1, ?, 'general', NULL, ?)`;
+    const names = ['Phrases', 'Time words', 'Travel words', 'My phrases'];
+    for (const [index, name] of names.entries()) await database.run(insertList, [name, index + 1]);
+    await migrateUserDatabase(database);
+    const lists = await database.getAll<{ name: string; kind: string }>(
+      `SELECT name, kind FROM word_lists WHERE kind IN ('general', 'topic') ORDER BY sort_order`,
+    );
+    expect(lists).toEqual([
+      { name: 'Phrases', kind: 'topic' },
+      { name: 'Time words', kind: 'topic' },
+      { name: 'Travel words', kind: 'topic' },
+      { name: 'My phrases', kind: 'general' },
+    ]);
+  });
+});

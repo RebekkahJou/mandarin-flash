@@ -23,6 +23,10 @@ interface DraggableReorderListProps {
   onReorder: (orderedIds: number[]) => void;
   /** Lets the screen stop scrolling while a row is being dragged. */
   onDragStateChange: (isDragging: boolean) => void;
+  /** Shows a ✕ on each row that removes it. */
+  onRemove?: (id: number) => void;
+  /** Long names (e.g. meanings) wrap instead of being cut to one line. */
+  areNamesWrapped?: boolean;
 }
 
 /** Rows that can be dragged into a new order by their ☰ handle. */
@@ -30,6 +34,8 @@ export function DraggableReorderList({
   items,
   onReorder,
   onDragStateChange,
+  onRemove,
+  areNamesWrapped = false,
 }: DraggableReorderListProps) {
   const [displayItems, setDisplayItems] = useState(items);
   const [dragState, setDragState] = useState<DragState | null>(null);
@@ -91,6 +97,8 @@ export function DraggableReorderList({
     rowPitchRef.current = event.nativeEvent.layout.height + ROW_GAP;
   };
 
+  const removeHandlerFor = (id: number) => (onRemove ? () => onRemove(id) : undefined);
+
   const shownItems = dragState
     ? moveItemTo(displayItems, dragState.fromIndex, dragState.targetIndex)
     : displayItems;
@@ -111,6 +119,8 @@ export function DraggableReorderList({
         onDragEnd={endDrag}
         onMoveUp={() => commitMove(index, index - 1)}
         onMoveDown={() => commitMove(index, index + 1)}
+        onRemove={removeHandlerFor(item.id)}
+        isNameWrapped={areNamesWrapped}
       />
     );
   });

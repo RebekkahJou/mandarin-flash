@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
-import type { PanResponderGestureState } from 'react-native';
+import { createContext, useContext, useState } from 'react';
+import type { GestureResponderHandlers, PanResponderGestureState } from 'react-native';
 import { Animated, StyleSheet } from 'react-native';
 
 import type { SwipeAnswer } from '../../domain/practiceSwipe';
@@ -16,6 +16,17 @@ interface SwipeableCardProps {
   onSwipe: (answer: SwipeAnswer) => void;
   /** Swipes that can't be used on this card (e.g. Learned for a Retention word) spring back. */
   disabledAnswers?: readonly SwipeAnswer[];
+}
+
+/**
+ * Touch handlers for a drag handle inside the card (its folded corner). The handle takes the
+ * touch at once, so the card can be swiped from it even while the card's content scrolls.
+ */
+const SwipeHandleContext = createContext<GestureResponderHandlers | null>(null);
+
+/** The enclosing SwipeableCard's handle handlers; null outside one (e.g. a game card). */
+export function useSwipeHandle(): GestureResponderHandlers | null {
+  return useContext(SwipeHandleContext);
 }
 
 function isSwipeMovement(gesture: PanResponderGestureState): boolean {
@@ -49,16 +60,24 @@ export function SwipeableCard({ children, onSwipe, disabledAnswers = [] }: Swipe
     onSwipe(answer);
   };
 
+  const followFinger = (gesture: PanResponderGestureState) =>
+    position.setValue({ x: gesture.dx, y: gesture.dy });
   const panHandlers = usePanGesture({
     shouldClaimMove: isSwipeMovement,
-    onMove: (gesture) => position.setValue({ x: gesture.dx, y: gesture.dy }),
+    onMove: followFinger,
+    onEnd: endSwipe,
+  });
+  const handleHandlers = usePanGesture({
+    claimsTouchStart: true,
+    shouldClaimMove: () => true,
+    onMove: followFinger,
     onEnd: endSwipe,
   });
 
   const cardStyle = [styles.card, { transform: position.getTranslateTransform() }];
   return (
     <Animated.View style={cardStyle} {...panHandlers}>
-      {children}
+      <SwipeHandleContext.Provider value={handleHandlers}>{children}</SwipeHandleContext.Provider>
     </Animated.View>
   );
 }

@@ -9,6 +9,8 @@ import {
   NEW_WORDS_LIST_SIZES,
   NEW_WORDS_SEEN_LIMITS,
 } from '../../domain/newWordsList';
+import type { PracticeLevels } from '../../domain/practiceLevels';
+import { DEFAULT_PRACTICE_LEVELS, PRACTICE_LEVELS_IN_ORDER } from '../../domain/practiceLevels';
 import type { PracticeSetSize } from '../../domain/practiceSetBuilder';
 import { DEFAULT_PRACTICE_SET_SIZE, PRACTICE_SET_SIZES } from '../../domain/practiceSetBuilder';
 import { WordSort } from '../../domain/wordSort';
@@ -32,6 +34,8 @@ export interface AppSettings {
   defaultPracticeSetSize: PracticeSetSize;
   /** Which side practice cards show first, until changed in Practice settings. */
   defaultCardFront: CardFront;
+  /** Which learning levels new practice sets draw from, until changed in Practice settings. */
+  defaultPracticeLevels: PracticeLevels;
   /** How many words the New Words list holds at most. */
   newWordsListSize: NewWordsListSize;
   /** How many times a word is seen in practice before it leaves New Words (it stays High practice). */
@@ -69,6 +73,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   simplifiedDisplay: SimplifiedDisplay.Hidden,
   defaultPracticeSetSize: DEFAULT_PRACTICE_SET_SIZE,
   defaultCardFront: DEFAULT_CARD_FRONT,
+  defaultPracticeLevels: DEFAULT_PRACTICE_LEVELS,
   newWordsListSize: DEFAULT_NEW_WORDS_LIST_SIZE,
   newWordsSeenLimit: DEFAULT_NEW_WORDS_SEEN_LIMIT,
   learnZhuyin: false,
@@ -142,6 +147,11 @@ function parseSettings(storedValues: Record<string, unknown>): AppSettings {
       CARD_FRONTS_IN_ORDER,
       storedValues.defaultCardFront,
       DEFAULT_SETTINGS.defaultCardFront,
+    ),
+    defaultPracticeLevels: oneOf(
+      PRACTICE_LEVELS_IN_ORDER,
+      storedValues.defaultPracticeLevels,
+      DEFAULT_SETTINGS.defaultPracticeLevels,
     ),
     newWordsListSize: oneOf(
       NEW_WORDS_LIST_SIZES,

@@ -99,9 +99,15 @@ describe('listForStarterWordType', () => {
     expect(listForStarterWordType(PartOfSpeech.Pronoun, MEASURE_WORDS).name).toBe('Pronouns');
   });
 
-  it('puts phrases and time words in their own general lists', () => {
-    expect(listForStarterWordType(StarterWordGroup.Phrase, [])).toEqual({ name: 'Phrases' });
-    expect(listForStarterWordType(StarterWordGroup.TimeWord, [])).toEqual({ name: 'Time words' });
+  it('puts phrases and time words in their own topic lists', () => {
+    expect(listForStarterWordType(StarterWordGroup.Phrase, [])).toEqual({
+      name: 'Phrases',
+      kind: WordListKind.Topic,
+    });
+    expect(listForStarterWordType(StarterWordGroup.TimeWord, [])).toEqual({
+      name: 'Time words',
+      kind: WordListKind.Topic,
+    });
   });
 
   it('names a list after the word type when no language list matches', () => {

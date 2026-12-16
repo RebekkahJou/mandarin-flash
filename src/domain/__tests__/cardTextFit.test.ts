@@ -3,6 +3,7 @@ import {
   canShrinkFurther,
   fittedFontSize,
   fittedLetterSpacing,
+  hasContentBelow,
   nextFitScale,
 } from '../cardTextFit';
 
@@ -45,5 +46,18 @@ describe('fittedLetterSpacing', () => {
     expect(fittedLetterSpacing(20, FULL_FIT_SCALE)).toBe(0);
     expect(fittedLetterSpacing(20, 0.7)).toBeCloseTo(-0.25);
     expect(fittedLetterSpacing(20, 0.4)).toBeCloseTo(-0.5);
+  });
+});
+
+describe('hasContentBelow', () => {
+  it('is true until the end of the content is shown', () => {
+    expect(hasContentBelow(0, 300, 500)).toBe(true);
+    expect(hasContentBelow(150, 300, 500)).toBe(true);
+    expect(hasContentBelow(195, 300, 500)).toBe(false);
+  });
+
+  it('is false for content that fits, or before the card is measured', () => {
+    expect(hasContentBelow(0, 300, 280)).toBe(false);
+    expect(hasContentBelow(0, 0, 500)).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { FrequencyTier } from '../../domain/frequencyTier';
@@ -38,6 +38,8 @@ export default function EditWordScreen() {
   if (!word) return <ScreenContainer>{null}</ScreenContainer>;
 
   const screenOptions = { title: word.headword };
+  const openMeaningsEditor = () =>
+    router.push({ pathname: '/words/meanings', params: { wordId: String(word.id) } });
   const meaningsText = word.definitions.join('; ');
   const levelLabel = LEARNING_LEVEL_LABELS[word.frequencyTier];
   const statsSummary = stats ? practiceStatsSummary(stats, levelLabel) : '';
@@ -58,6 +60,9 @@ export default function EditWordScreen() {
       <ChineseText text={word.headword} style={styles.character} />
       <PhoneticText numberedPinyin={word.reading} style={styles.phonetic} />
       <Text style={styles.meanings}>{meaningsText}</Text>
+      <View style={styles.centeredButtonRow}>
+        <PrimaryButton label="Edit meanings" onPress={openMeaningsEditor} isOutlined />
+      </View>
 
       <SectionTitle title="Learning level" />
       <Text style={styles.hint}>{LEARNING_LEVEL_HINT}</Text>
@@ -105,5 +110,9 @@ const styles = StyleSheet.create({
   },
   buttonRow: {
     flexDirection: 'row',
+  },
+  centeredButtonRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
   },
 });

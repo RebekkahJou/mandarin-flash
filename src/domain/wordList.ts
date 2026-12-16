@@ -18,6 +18,8 @@ export enum WordListKind {
   ScriptStudy = 'script_study',
   /** The newest High practice words, worked out each time; holds no entries. */
   NewWords = 'new_words',
+  /** Words on a theme rather than a word type: Phrases, Time words and topic word set lists. */
+  Topic = 'topic',
 }
 
 export interface WordListValidationWarning {

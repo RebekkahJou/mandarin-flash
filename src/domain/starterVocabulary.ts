@@ -87,8 +87,12 @@ export function listForStarterWordType(
   wordType: StarterWordType,
   languageExtraLists: readonly DefaultWordListDefinition[],
 ): DefaultWordListDefinition {
-  if (wordType === StarterWordGroup.Phrase) return { name: PHRASES_LIST_NAME };
-  if (wordType === StarterWordGroup.TimeWord) return { name: TIME_WORDS_LIST_NAME };
+  if (wordType === StarterWordGroup.Phrase) {
+    return { name: PHRASES_LIST_NAME, kind: WordListKind.Topic };
+  }
+  if (wordType === StarterWordGroup.TimeWord) {
+    return { name: TIME_WORDS_LIST_NAME, kind: WordListKind.Topic };
+  }
   const candidates = [...defaultWordListsFor(languageExtraLists), ...SUGGESTED_WORD_LISTS];
   const matching = candidates.find((list) => list.partOfSpeech === wordType);
   return matching ?? { name: pluralListName(wordType), partOfSpeech: wordType };

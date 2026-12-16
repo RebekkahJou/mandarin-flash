@@ -9,7 +9,11 @@ import {
 } from '../../domain/newWordsList';
 import { PRACTICE_SET_SIZES } from '../../domain/practiceSetBuilder';
 import { WORD_BASICS_TITLE } from '../../domain/wordList';
-import { cardFrontChoices } from '../../services/practiceSettingsText';
+import {
+  PRACTICE_LEVELS_HINT,
+  cardFrontChoices,
+  practiceLevelsChoices,
+} from '../../services/practiceSettingsText';
 import { useAppServices, useSettings } from '../../ui/AppServicesContext';
 import { AccessibilitySettings } from '../../ui/components/AccessibilitySettings';
 import { Checkboxes } from '../../ui/components/Checkboxes';
@@ -85,6 +89,8 @@ const PHOTO_TEXT_ADD_ON_OPTIONS = [
 ];
 
 const SET_SIZE_CHOICES = PRACTICE_SET_SIZES.map((size) => ({ value: size, label: `${size}` }));
+
+const PRACTICE_LEVELS_CHOICES = practiceLevelsChoices();
 
 const NEW_WORDS_SIZE_CHOICES = NEW_WORDS_LIST_SIZES.map((size) => ({
   value: size,
@@ -243,11 +249,19 @@ export default function SettingsScreen() {
         onSelect={(value) => updateSetting('defaultPracticeSetSize', value)}
       />
 
-      <SectionTitle title="Default card front" />
+      <SectionTitle title="Default language shown first" />
       <ChoiceChips
         choices={frontChoices}
         selectedValue={settings.defaultCardFront}
         onSelect={(value) => updateSetting('defaultCardFront', value)}
+      />
+
+      <SectionTitle title="Default words to practice" />
+      <Text style={styles.hint}>{PRACTICE_LEVELS_HINT}</Text>
+      <ChoiceChips
+        choices={PRACTICE_LEVELS_CHOICES}
+        selectedValue={settings.defaultPracticeLevels}
+        onSelect={(value) => updateSetting('defaultPracticeLevels', value)}
       />
 
       <SectionTitle title="New Words list size" />

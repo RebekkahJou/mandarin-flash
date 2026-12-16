@@ -1,5 +1,10 @@
 import { CardFront } from '../../domain/cardFront';
-import { cardFrontChoices, practiceSettingsSummary } from '../practiceSettingsText';
+import { PracticeLevels } from '../../domain/practiceLevels';
+import {
+  cardFrontChoices,
+  practiceLevelsChoices,
+  practiceSettingsSummary,
+} from '../practiceSettingsText';
 
 describe('practice settings text', () => {
   it('names the word side after the language', () => {
@@ -16,6 +21,19 @@ describe('practice settings text', () => {
     );
     expect(practiceSettingsSummary(40, CardFront.Meanings, 'character')).toBe(
       '40 cards, English meanings first',
+    );
+  });
+
+  it('offers all levels or Reinforcement only, and names a narrowed set in the summary', () => {
+    expect(practiceLevelsChoices().map((choice) => choice.label)).toEqual([
+      'All levels',
+      'Reinforcement only',
+    ]);
+    expect(
+      practiceSettingsSummary(20, CardFront.Word, 'character', PracticeLevels.ReinforcementOnly),
+    ).toBe('20 cards, character first, Reinforcement only');
+    expect(practiceSettingsSummary(20, CardFront.Word, 'character', PracticeLevels.All)).toBe(
+      '20 cards, character first',
     );
   });
 });

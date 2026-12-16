@@ -1,8 +1,8 @@
 import type { AccessibilityActionEvent, LayoutChangeEvent } from 'react-native';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { usePanGesture } from '../hooks/usePanGesture';
-import { colors, fontSizes, radii, spacing } from '../theme';
+import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, spacing } from '../theme';
 
 const HANDLE_TOUCH_SIZE = 44;
 const DRAGGING_ELEVATION = 6;
@@ -26,9 +26,16 @@ interface DraggableRowProps extends DragCallbacks {
   onMoveUp: () => void;
   onMoveDown: () => void;
   onLayout?: (event: LayoutChangeEvent) => void;
+  /** Shows a ✕ that removes the row. */
+  onRemove?: () => void;
+  /** Long text (e.g. a meaning) wraps instead of being cut to one line. */
+  isNameWrapped?: boolean;
 }
 
-/** A list name with a ☰ handle to drag it; screen readers get Move up / Move down actions. */
+/**
+ * A name (e.g. a list's or a meaning) with a ☰ handle to drag it and an optional ✕ to remove it;
+ * screen readers get Move up / Move down actions.
+ */
 export function DraggableRow({
   name,
   isDragging,
@@ -36,6 +43,8 @@ export function DraggableRow({
   onMoveUp,
   onMoveDown,
   onLayout,
+  onRemove,
+  isNameWrapped = false,
   ...dragCallbacks
 }: DraggableRowProps) {
   const handleProps = usePanGesture({
@@ -48,6 +57,18 @@ export function DraggableRow({
   const rowStyle = isDragging
     ? [styles.row, styles.draggingRow, { transform: [{ translateY }] }]
     : styles.row;
+  const nameLineCount = isNameWrapped ? undefined : 1;
+  const removeLabel = `Remove ${name}`;
+  const removeButton = onRemove ? (
+    <Pressable
+      style={styles.removeButton}
+      onPress={onRemove}
+      accessibilityRole="button"
+      accessibilityLabel={removeLabel}
+    >
+      <Text style={styles.removeIcon}>✕</Text>
+    </Pressable>
+  ) : null;
   const onAccessibilityAction = (event: AccessibilityActionEvent) => {
     if (event.nativeEvent.actionName === MOVE_UP_ACTION) onMoveUp();
     if (event.nativeEvent.actionName === MOVE_DOWN_ACTION) onMoveDown();
@@ -62,9 +83,10 @@ export function DraggableRow({
       accessibilityActions={ACCESSIBILITY_ACTIONS}
       onAccessibilityAction={onAccessibilityAction}
     >
-      <Text style={styles.name} numberOfLines={1}>
+      <Text style={styles.name} numberOfLines={nameLineCount}>
         {name}
       </Text>
+      {removeButton}
       <View style={styles.handle} {...handleProps}>
         <Text style={styles.handleIcon}>☰</Text>
       </View>
@@ -104,5 +126,15 @@ const styles = StyleSheet.create({
   handleIcon: {
     fontSize: fontSizes.title,
     color: colors.primary,
+  },
+  removeButton: {
+    minWidth: MINIMUM_TOUCH_SIZE,
+    minHeight: MINIMUM_TOUCH_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  removeIcon: {
+    fontSize: fontSizes.body,
+    color: colors.textSecondary,
   },
 });

@@ -77,3 +77,16 @@ export function fittedLetterSpacing(fontSize: number, fitScale: number): number 
   const shrinkShare = (FULL_FIT_SCALE - fitScale) / (FULL_FIT_SCALE - MINIMUM_FIT_SCALE);
   return -fontSize * MAXIMUM_LETTER_SPACING_TIGHTENING * shrinkShare;
 }
+
+/** How close (in dp) to the end of a card's content counts as having scrolled to the end. */
+const SCROLL_END_TOLERANCE = 8;
+
+/** True while a scrolling card still has content below what is shown. */
+export function hasContentBelow(
+  scrollOffset: number,
+  visibleHeight: number,
+  contentHeight: number,
+): boolean {
+  if (visibleHeight <= 0) return false;
+  return scrollOffset + visibleHeight < contentHeight - SCROLL_END_TOLERANCE;
+}

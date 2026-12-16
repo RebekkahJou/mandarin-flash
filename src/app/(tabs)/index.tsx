@@ -3,10 +3,16 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { CardFront } from '../../domain/cardFront';
+import type { PracticeLevels } from '../../domain/practiceLevels';
 import type { PracticeSetSize } from '../../domain/practiceSetBuilder';
-import { WORD_BASICS_TITLE, isWordBasicsList } from '../../domain/wordList';
+import { LIST_SECTION_TITLES } from '../../domain/listSections';
 import { resumePausedSetLabel } from '../../services/pausedPracticeText';
-import { cardFrontChoices, practiceSettingsSummary } from '../../services/practiceSettingsText';
+import {
+  PRACTICE_LEVELS_HINT,
+  cardFrontChoices,
+  practiceLevelsChoices,
+  practiceSettingsSummary,
+} from '../../services/practiceSettingsText';
 import { PracticeStart } from '../../services/practiceSetLoading';
 import { practiceSavedSetLabel, savedSetTimesText } from '../../services/savedPracticeText';
 import { useAppServices, useSettings } from '../../ui/AppServicesContext';
@@ -14,12 +20,16 @@ import { CompactButton } from '../../ui/components/CompactButton';
 import { PracticeSettingsModal } from '../../ui/components/PracticeSettingsModal';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
+import { SectionNav } from '../../ui/components/SectionNav';
 import { SectionTitle } from '../../ui/components/SectionTitle';
 import { WordListRow } from '../../ui/components/WordListRow';
+import { useListSections } from '../../ui/hooks/useListSections';
 import { usePausedPracticeSets } from '../../ui/hooks/usePausedPracticeSets';
 import { useSavedPracticeSets } from '../../ui/hooks/useSavedPracticeSets';
 import { useWordListSummaries } from '../../ui/hooks/useWordListSummaries';
 import { colors, fontSizes, spacing } from '../../ui/theme';
+
+const LEVELS_CHOICES = practiceLevelsChoices();
 
 export default function PracticeSetupScreen() {
   const { summaries: allSummaries } = useWordListSummaries();
@@ -27,6 +37,7 @@ export default function PracticeSetupScreen() {
   const hasLoaded = allSummaries.length > 0;
   // Empty lists have nothing to practice, so they aren't offered.
   const summaries = allSummaries.filter((summary) => summary.length > 0);
+  const sections = useListSections(summaries);
   const { settings } = useSettings();
   const pausedSets = usePausedPracticeSets();
   const savedSets = useSavedPracticeSets();
@@ -36,10 +47,12 @@ export default function PracticeSetupScreen() {
   const setSize = chosenSetSize ?? settings.defaultPracticeSetSize;
   const [chosenCardFront, setChosenCardFront] = useState<CardFront | null>(null);
   const cardFront = chosenCardFront ?? settings.defaultCardFront;
+  const [chosenLevels, setChosenLevels] = useState<PracticeLevels | null>(null);
+  const levels = chosenLevels ?? settings.defaultPracticeLevels;
   const [isPracticeSettingsVisible, setIsPracticeSettingsVisible] = useState(false);
   const { headwordName } = useAppServices().languageBundle.definition;
   const frontChoices = cardFrontChoices(headwordName);
-  const settingsSummary = practiceSettingsSummary(setSize, cardFront, headwordName);
+  const settingsSummary = practiceSettingsSummary(setSize, cardFront, headwordName, levels);
 
   const selectedSummary = summaries.find((summary) => summary.list.id === selectedListId);
   const isStartDisabled = selectedSummary === undefined;
@@ -55,6 +68,7 @@ export default function PracticeSetupScreen() {
         listName: list?.name ?? '',
         listKind: list?.kind ?? '',
         cardFront,
+        levels,
       },
     });
   };
@@ -105,27 +119,24 @@ export default function PracticeSetupScreen() {
       onPress={() => setSelectedListId(list.id)}
     />
   );
-  const wordListRows = summaries
-    .filter((summary) => !isWordBasicsList(summary.list))
-    .map(renderListRow);
-  const wordBasicsRows = summaries
-    .filter((summary) => isWordBasicsList(summary.list))
-    .map(renderListRow);
-  const wordBasicsSection =
-    wordBasicsRows.length > 0 ? (
-      <>
-        <SectionTitle title={WORD_BASICS_TITLE} />
-        <View style={styles.lists}>{wordBasicsRows}</View>
-      </>
+  const sectionTitle = sections.section ? LIST_SECTION_TITLES[sections.section] : '';
+  const sectionNav =
+    sections.hasSeveralSections && sections.section ? (
+      <SectionNav
+        sections={sections.sections}
+        selectedSection={sections.section}
+        onSelect={sections.selectSection}
+      />
     ) : null;
-
-  const yourListsSection =
-    wordListRows.length > 0 ? (
-      <>
-        <SectionTitle title="Your lists" />
-        <View style={styles.lists}>{wordListRows}</View>
-      </>
-    ) : null;
+  const listsArea = (
+    <View style={styles.sectionArea}>
+      {sectionNav}
+      <View style={styles.sectionLists}>
+        <SectionTitle title={sectionTitle} />
+        <View style={styles.lists}>{sections.itemsInSection.map(renderListRow)}</View>
+      </View>
+    </View>
+  );
 
   if (hasLoaded && summaries.length === 0) {
     return (
@@ -154,8 +165,7 @@ export default function PracticeSetupScreen() {
           />
           <Text style={styles.practiceSettingsSummary}>{settingsSummary}</Text>
         </View>
-        {wordBasicsSection}
-        {yourListsSection}
+        {listsArea}
         {savedTimesSection}
       </ScrollView>
 
@@ -179,6 +189,10 @@ export default function PracticeSetupScreen() {
         cardFront={cardFront}
         cardFrontChoices={frontChoices}
         onSelectCardFront={setChosenCardFront}
+        levels={levels}
+        levelsChoices={LEVELS_CHOICES}
+        levelsHint={PRACTICE_LEVELS_HINT}
+        onSelectLevels={setChosenLevels}
       />
     </ScreenContainer>
   );
@@ -199,6 +213,15 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   lists: {
+    gap: spacing.small,
+  },
+  sectionArea: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.medium,
+  },
+  sectionLists: {
+    flex: 1,
     gap: spacing.small,
   },
   practiceSettingsRow: {
