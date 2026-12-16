@@ -58,6 +58,7 @@ export function useFindWordsInText(lists: readonly WordList[]) {
   const [isListPickerVisible, setIsListPickerVisible] = useState(false);
   const [explicitListIds, setExplicitListIds] = useState<Set<number> | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+  const [isFinding, setIsFinding] = useState(false);
   const selectedListIds = explicitListIds ?? defaultListIdsForNewWords(lists);
   const words = toCheckableWords(search);
   const checkedEntries = (search?.words ?? [])
@@ -67,6 +68,7 @@ export function useFindWordsInText(lists: readonly WordList[]) {
   const searchText = async (textToSearch: string) => {
     if (isBusy) return;
     setIsBusy(true);
+    setIsFinding(true);
     try {
       const services = { profileId, languageBundle, dictionaryLookup, wordRepository };
       const found = await findWordsInText(services, textToSearch);
@@ -74,6 +76,7 @@ export function useFindWordsInText(lists: readonly WordList[]) {
       setSearch(found);
     } finally {
       setIsBusy(false);
+      setIsFinding(false);
     }
   };
 
@@ -113,6 +116,8 @@ export function useFindWordsInText(lists: readonly WordList[]) {
     toggleWord: (wordKey: string) => setUncheckedKeys(toggled(uncheckedKeys, wordKey)),
     checkedCount: checkedEntries.length,
     isBusy,
+    /** True while the text is being searched (not while words are being added). */
+    isFinding,
     listPicker: {
       isVisible: isListPickerVisible,
       open: () => setIsListPickerVisible(true),

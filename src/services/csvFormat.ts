@@ -60,6 +60,12 @@ export function parseLearningLevel(cell: string): FrequencyTier {
   return namedTier ?? NEW_WORD_TIER;
 }
 
+/** What an imported CSV file may hold, for the info button in the import popup. */
+export function csvImportHelp(languageHeaders: CsvHeaderNames): string {
+  const columns = CSV_COLUMNS.map((column) => languageHeaders[column]).join(', ');
+  return `Each row is one word. The columns are ${columns}, in that order, or in any order when a first row names them. Only the ${languageHeaders.headword} is needed: a missing meaning or ${languageHeaders.reading} comes from the dictionary. Separate several meanings with "${MEANING_SEPARATOR.trim()}". "Export CSV" in "List tools" makes a file in this format.`;
+}
+
 /** Meanings often contain ";" themselves (e.g. "row; line"), so a distinct separator is used. */
 export const MEANING_SEPARATOR = ' / ';
 

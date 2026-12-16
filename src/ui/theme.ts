@@ -60,6 +60,16 @@ export const colors = {
   cardRule: palette.darkOrange,
   /** A flashcard's shadow, drawn as a layer so it can follow the folded corner. */
   cardShadow: 'rgba(28, 28, 28, 0.12)',
+  /** Android's pressed ripple on a filled cerulean (or other dark) button. No text sits on it. */
+  rippleOnFilled: 'rgba(255, 255, 255, 0.3)',
+  /** Android's pressed ripple on a white or cream button. No text sits on it. */
+  rippleOnSurface: 'rgba(36, 123, 160, 0.2)',
+} as const;
+
+/** Android's ripple settings for Pressable's android_ripple, by what the button is filled with. */
+export const ripples = {
+  onFilled: { color: colors.rippleOnFilled },
+  onSurface: { color: colors.rippleOnSurface },
 } as const;
 
 /**
@@ -103,6 +113,18 @@ export const radii = {
   large: 20,
   /** Fully rounded ends, whatever the height. */
   pill: 999,
+} as const;
+
+/**
+ * Shared text styles, so the same kind of text looks the same on every screen: a screen's one
+ * heading, section and popup titles, body text, hints (secondary) and small notes.
+ */
+export const textStyles = {
+  screenHeading: { fontSize: fontSizes.heading, fontWeight: '600', color: colors.textPrimary },
+  title: { fontSize: fontSizes.title, fontWeight: '600', color: colors.textPrimary },
+  body: { fontSize: fontSizes.body, color: colors.textPrimary },
+  hint: { fontSize: fontSizes.body, color: colors.textSecondary },
+  note: { fontSize: fontSizes.small, color: colors.textSecondary },
 } as const;
 
 /** English text never rotates fonts; the platform sans-serif is used throughout. */

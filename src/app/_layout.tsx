@@ -1,16 +1,18 @@
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { APP_NAME } from '../services/appName';
 import { BUNDLED_CHINESE_FONTS } from '../services/fontRotation';
 import { useAppCoreLoader } from '../ui/AppServicesContext';
 import { LanguagePacksProvider } from '../ui/LanguagePacksContext';
+import { LoadingView } from '../ui/components/LoadingView';
 import { useProfileBadgeHeader } from '../ui/hooks/useProfileBadgeHeader';
 import { useSharedTextAfterProfileChoice } from '../ui/hooks/useSharedTextAfterProfileChoice';
 import { useGetStartedAfterProfileCreation } from '../ui/hooks/useGetStartedAfterProfileCreation';
 import { ProfileSessionProvider, useProfileSession } from '../ui/ProfileSessionContext';
-import { colors, fontSizes, spacing } from '../ui/theme';
+import { colors, fontSizes, spacing, textStyles } from '../ui/theme';
 
 const STACK_SCREEN_OPTIONS = {
   headerStyle: { backgroundColor: colors.background },
@@ -84,7 +86,9 @@ export default function RootLayout() {
   if (coreState.status === 'failed') {
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorTitle}>Mandarin Flash could not start</Text>
+        <Text style={styles.errorTitle} accessibilityRole="header">
+          {START_ERROR_TITLE}
+        </Text>
         <Text style={styles.errorMessage}>{coreState.errorMessage}</Text>
       </View>
     );
@@ -92,7 +96,7 @@ export default function RootLayout() {
   if (coreState.status === 'loading' || !areFontsLoaded) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator color={colors.accent} size="large" />
+        <LoadingView />
       </View>
     );
   }
@@ -107,6 +111,8 @@ export default function RootLayout() {
   );
 }
 
+const START_ERROR_TITLE = `Couldn’t start ${APP_NAME}`;
+
 const styles = StyleSheet.create({
   centered: {
     flex: 1,
@@ -116,11 +122,7 @@ const styles = StyleSheet.create({
     gap: spacing.small,
     backgroundColor: colors.background,
   },
-  errorTitle: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
+  errorTitle: textStyles.title,
   errorMessage: {
     fontSize: fontSizes.body,
     color: colors.textSecondary,

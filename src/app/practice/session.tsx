@@ -1,29 +1,38 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { DEFAULT_CARD_FRONT, isCardFront, practiceCardFront } from '../../domain/cardFront';
 import { canMarkLearned } from '../../domain/frequencyTier';
-import { DEFAULT_PRACTICE_LEVELS, isPracticeLevels } from '../../domain/practiceLevels';
+import {
+  DEFAULT_PRACTICE_LEVELS,
+  PracticeLevels,
+  isPracticeLevels,
+} from '../../domain/practiceLevels';
 import { DEFAULT_PRACTICE_SET_SIZE } from '../../domain/practiceSetBuilder';
 import { WordListKind, isWordListKind } from '../../domain/wordList';
 import type { ExampleSentence } from '../../services/dictionaryLookup';
 import { PracticeStart, isPracticeStart } from '../../services/practiceSetLoading';
-import { NO_REINFORCEMENT_WORDS_MESSAGE } from '../../services/practiceSettingsText';
+import { PRACTICE_ALL_LEVELS_LABEL, emptyPracticeText } from '../../services/practiceSettingsText';
 import { useAppServices } from '../../ui/AppServicesContext';
 import { SwipeAnswer } from '../../domain/practiceSwipe';
 import { CompactButton } from '../../ui/components/CompactButton';
+import { EmptyState } from '../../ui/components/EmptyState';
 import { ExampleSentencesModal } from '../../ui/components/ExampleSentencesModal';
 import { Flashcard } from '../../ui/components/Flashcard';
 import { InfoModal } from '../../ui/components/InfoModal';
+import { LoadingView } from '../../ui/components/LoadingView';
+import { PopupTitle } from '../../ui/components/PopupTitle';
 import { PracticeSummaryView } from '../../ui/components/PracticeSummaryView';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
+import { ProgressBar } from '../../ui/components/ProgressBar';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
+import type { SwipePreview } from '../../ui/components/SwipeableCard';
 import { SwipeableCard } from '../../ui/components/SwipeableCard';
 import { TimerDisplay } from '../../ui/components/TimerDisplay';
 import { usePracticeSession } from '../../ui/hooks/usePracticeSession';
 import { LEARNING_LEVEL_LABELS } from '../../services/learningLevelText';
-import { colors, fontSizes, spacing } from '../../ui/theme';
+import { colors, spacing, textStyles } from '../../ui/theme';
 
 /**
  * The buttons sit like a compass, each on the side its swipe goes (down: the word comes up less
@@ -38,6 +47,21 @@ const ANSWER_BUTTON_LABELS = {
   gotten: '→ Gotten ✓',
   learned: '↓ Learned',
 } as const;
+
+/** Shown on the card while it's dragged toward an answer, in that answer's color. */
+const SWIPE_PREVIEWS: Record<SwipeAnswer, SwipePreview> = {
+  [SwipeAnswer.Missed]: { label: ANSWER_BUTTON_LABELS.missed, color: colors.missed },
+  [SwipeAnswer.PartlyCorrect]: {
+    label: ANSWER_BUTTON_LABELS.partlyCorrect,
+    color: colors.partlyCorrect,
+  },
+  [SwipeAnswer.Gotten]: { label: ANSWER_BUTTON_LABELS.gotten, color: colors.gotten },
+  [SwipeAnswer.Learned]: {
+    label: ANSWER_BUTTON_LABELS.learned,
+    color: colors.learned,
+    disabledLabel: 'Can’t mark Learned',
+  },
+};
 
 /** Partly correct (top) and Learned (bottom) are as wide as Missed or Gotten, centered between them. */
 const COMPASS_END_BUTTON_WIDTH = '50%';
@@ -91,9 +115,12 @@ export default function PracticeSessionScreen() {
   };
 
   const saveFromSummary = practice.isSavedSet ? undefined : () => void practice.saveSet();
-  const saveButton = practice.isSavedSet ? null : (
-    <CompactButton label="Save set" onPress={() => void practice.saveSet()} isOutlined />
-  );
+  // Replaces this screen, so Back still returns to the Practice tab.
+  const restartWith = (changes: { start?: PracticeStart; levels?: PracticeLevels }) =>
+    router.replace({
+      pathname: '/practice/session',
+      params: { ...params, setSize: String(setSize), start: PracticeStart.New, ...changes },
+    });
 
   if (practice.summary) {
     return (
@@ -102,17 +129,29 @@ export default function PracticeSessionScreen() {
         <PracticeSummaryView
           summary={practice.summary}
           onDone={() => router.back()}
+          onAnotherSet={() => restartWith({})}
           onSave={saveFromSummary}
         />
       </ScreenContainer>
     );
   }
   if (practice.hasNoCards) {
+    const emptyText = emptyPracticeText(levels);
+    const practiceAllLevels = {
+      label: PRACTICE_ALL_LEVELS_LABEL,
+      onPress: () => restartWith({ levels: PracticeLevels.All }),
+    };
+    const addWords = { label: 'Add words', onPress: () => router.push('/words/add-words') };
+    const nextStep = emptyText.canPracticeAllLevels ? practiceAllLevels : addWords;
     return (
       <ScreenContainer>
         <Stack.Screen options={screenOptions} />
-        <Text style={styles.emptyMessage}>{NO_REINFORCEMENT_WORDS_MESSAGE}</Text>
-        <PrimaryButton label="Back" onPress={() => router.back()} />
+        <EmptyState
+          title={emptyText.title}
+          hint={emptyText.message}
+          primaryAction={nextStep}
+          secondaryAction={{ label: 'Back', onPress: () => router.back() }}
+        />
       </ScreenContainer>
     );
   }
@@ -120,7 +159,7 @@ export default function PracticeSessionScreen() {
     return (
       <ScreenContainer>
         <Stack.Screen options={screenOptions} />
-        <ActivityIndicator color={colors.accent} size="large" />
+        <LoadingView />
       </ScreenContainer>
     );
   }
@@ -145,13 +184,17 @@ export default function PracticeSessionScreen() {
         </Text>
         <TimerDisplay elapsedMs={practice.elapsedMs} />
       </View>
+      <ProgressBar completed={practice.progress.completed} total={practice.progress.total} />
       <View style={styles.setButtonRow}>
-        {saveButton}
         <CompactButton label="Pause" onPress={() => void pause()} isOutlined />
         <CompactButton label="End" onPress={practice.endSession} isOutlined />
       </View>
 
-      <SwipeableCard onSwipe={answerBySwipe} disabledAnswers={disabledSwipes}>
+      <SwipeableCard
+        onSwipe={answerBySwipe}
+        disabledAnswers={disabledSwipes}
+        previews={SWIPE_PREVIEWS}
+      >
         <Flashcard
           word={practice.currentCard.word}
           definitions={practice.currentCard.definitions}
@@ -218,12 +261,10 @@ export default function PracticeSessionScreen() {
         isVisible={practice.isDeckCompletePromptVisible}
         onClose={practice.keepGoing}
         closeLabel="Keep going"
+        primaryAction={{ label: 'End set', onPress: practice.endSession }}
       >
-        <Text style={styles.promptTitle}>You got every word!</Text>
+        <PopupTitle title="You got every word!" />
         <Text style={styles.promptBody}>End the set now, or keep practicing?</Text>
-        <View style={styles.buttonRow}>
-          <PrimaryButton label="End set" onPress={practice.endSession} />
-        </View>
       </InfoModal>
     </ScreenContainer>
   );
@@ -235,19 +276,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  progress: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
-  emptyMessage: {
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
-  },
+  progress: textStyles.hint,
   answerRows: {
-    gap: spacing.small,
-  },
-  buttonRow: {
-    flexDirection: 'row',
     gap: spacing.small,
   },
   compassMiddleRow: {
@@ -268,13 +298,5 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: spacing.small,
   },
-  promptTitle: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  promptBody: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
+  promptBody: textStyles.hint,
 });

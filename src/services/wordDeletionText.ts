@@ -32,7 +32,3 @@ export function deleteWordsPrompt(count: number): DeletionPrompt {
     confirmLabel: DELETE_LABEL,
   };
 }
-
-export function deleteSelectedButtonLabel(selectedCount: number): string {
-  return `Delete ${formatWordCount(selectedCount)}`;
-}

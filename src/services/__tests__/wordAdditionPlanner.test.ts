@@ -69,6 +69,7 @@ describe('planWordAddition', () => {
       selectedLists: [nounList],
     });
     expect(plan[0].warnings[0].kind).toBe(AdditionWarningKind.PartOfSpeechMismatch);
+    expect(plan[0].warnings[0].title).toBe(`Add ${baseRequest.headword} to ${nounList.name}?`);
   });
 
   it('does not warn about word types the language tags loosely', () => {

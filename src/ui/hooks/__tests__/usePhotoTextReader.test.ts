@@ -132,6 +132,6 @@ describe('usePhotoTextReader', () => {
     engine.recognizeText.mockRejectedValue(new Error('The photo could not be read'));
     await readPhoto();
     expect(onText).not.toHaveBeenCalled();
-    expect(showMessage).toHaveBeenCalledWith('Photo not read', expect.any(String));
+    expect(showMessage).toHaveBeenCalledWith('Couldn’t read the photo', expect.any(String));
   });
 });

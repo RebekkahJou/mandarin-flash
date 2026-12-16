@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { ActivityIndicator } from 'react-native';
 
 import type { SpeedRaceOptions } from '../../domain/speedRace';
 import { parseSpeedRaceOptions } from '../../domain/speedRace';
 import { GameHandoff } from '../../ui/components/GameHandoff';
+import { LoadingView } from '../../ui/components/LoadingView';
 import { GameResultsView } from '../../ui/components/GameResultsView';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
 import { SpeedRaceTurnView } from '../../ui/components/SpeedRaceTurnView';
@@ -13,7 +13,6 @@ import { useGamePlayers } from '../../ui/hooks/useGamePlayers';
 import { useLeaveChallengeConfirmation } from '../../ui/hooks/useLeaveChallengeConfirmation';
 import { SpeedRaceStage, useSpeedRace } from '../../ui/hooks/useSpeedRace';
 import { useSpeedRaceText } from '../../ui/hooks/useSpeedRaceText';
-import { colors } from '../../ui/theme';
 
 type SpeedRaceParams = {
   opponentId: string;
@@ -33,20 +32,23 @@ export default function SpeedRaceScreen() {
   if (!players) {
     return (
       <ScreenContainer>
-        <ActivityIndicator color={colors.accent} size="large" />
+        <LoadingView />
       </ScreenContainer>
     );
   }
-  return <SpeedRace players={players} options={options} />;
+  // Replacing the screen starts a fresh race with the same players and options.
+  const playAgain = () => router.replace({ pathname: '/games/speed-race', params });
+  return <SpeedRace players={players} options={options} onPlayAgain={playAgain} />;
 }
 
 interface SpeedRaceProps {
   players: LoadedGamePlayers;
   options: SpeedRaceOptions;
+  onPlayAgain: () => void;
 }
 
 /** The race itself, started once both players and their shared words have loaded. */
-function SpeedRace({ players, options }: SpeedRaceProps) {
+function SpeedRace({ players, options, onPlayAgain }: SpeedRaceProps) {
   const race = useSpeedRace(players, options);
   const text = useSpeedRaceText(race, players);
   useLeaveChallengeConfirmation(race.stage !== SpeedRaceStage.Finished);
@@ -56,7 +58,10 @@ function SpeedRace({ players, options }: SpeedRaceProps) {
       <ScreenContainer>
         <GameResultsView
           title={text.resultTitle}
-          lines={text.resultLines}
+          rows={text.resultRows}
+          notes={text.resultNotes}
+          winners={text.winners}
+          onPlayAgain={onPlayAgain}
           onDone={() => router.back()}
         />
       </ScreenContainer>
@@ -68,6 +73,7 @@ function SpeedRace({ players, options }: SpeedRaceProps) {
         <GameHandoff
           stepLabel={text.stepLabel}
           title={text.handoffTitle}
+          icon={text.handoffIcon}
           note={text.handoffNote}
           startLabel={text.startLabel}
           onStart={race.startTurn}

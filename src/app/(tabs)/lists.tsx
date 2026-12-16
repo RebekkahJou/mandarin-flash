@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { WordListSummary } from '../../data/repositories/wordListRepository';
 import { hasNoAddedWords } from '../../domain/starterVocabulary';
@@ -19,7 +19,10 @@ import { useStarterVocabulary } from '../../ui/hooks/useStarterVocabulary';
 import { useWordListManagement } from '../../ui/hooks/useWordListManagement';
 import { useWordListSummaries } from '../../ui/hooks/useWordListSummaries';
 import { useWordSets } from '../../ui/hooks/useWordSets';
-import { spacing } from '../../ui/theme';
+import { spacing, textStyles } from '../../ui/theme';
+
+/** With one list there's nothing to reorder, so Reorder is left out. */
+const MINIMUM_LISTS_TO_REORDER = 2;
 
 function openList(wordListId: number) {
   router.push({ pathname: '/lists/[listId]', params: { listId: String(wordListId) } });
@@ -55,6 +58,22 @@ export default function WordListsScreen() {
       />
     ) : null;
   const reorderLabel = management.isReordering ? 'Done' : 'Reorder';
+  // Filled while reordering, so it's clear the screen is in a mode.
+  const isReorderButtonOutlined = !management.isReordering;
+  // Done stays while reordering, even after switching to a section with one list.
+  const canReorder = management.isReordering || sectionLists.length >= MINIMUM_LISTS_TO_REORDER;
+  const reorderButton = canReorder ? (
+    <View style={styles.reorderRow}>
+      <CompactButton
+        label={reorderLabel}
+        onPress={management.toggleReordering}
+        isOutlined={isReorderButtonOutlined}
+      />
+    </View>
+  ) : null;
+  const reorderHint = management.isReordering ? (
+    <Text style={styles.hint}>Drag ☰ to reorder the lists in this section.</Text>
+  ) : null;
 
   const renderListRow = ({ list, length }: WordListSummary) => (
     <WordListRow
@@ -85,7 +104,7 @@ export default function WordListsScreen() {
   const newListButton =
     sections.section && canAddListsIn(sections.section) ? (
       <CompactButton
-        label="+"
+        label="+ New list"
         accessibilityLabel="New word list"
         onPress={management.openCreator}
       />
@@ -107,15 +126,14 @@ export default function WordListsScreen() {
       <View style={styles.sectionArea}>
         {sectionNav}
         <View style={styles.sectionLists}>
-          <View style={styles.reorderRow}>
-            <CompactButton label={reorderLabel} onPress={management.toggleReordering} isOutlined />
-          </View>
+          {reorderButton}
           <View style={styles.listsHeader}>
             <View style={styles.listsTitle}>
               <SectionTitle title={sectionTitle} />
             </View>
             {newListButton}
           </View>
+          {reorderHint}
           {listRows}
         </View>
       </View>
@@ -153,9 +171,11 @@ const styles = StyleSheet.create({
   },
   listsHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.small,
   },
+  hint: textStyles.hint,
   reorderRow: {
     flexDirection: 'row',
   },

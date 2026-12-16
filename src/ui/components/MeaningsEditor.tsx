@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { withAddedMeaning } from '../../domain/meaningsEditing';
 import {
@@ -9,8 +9,10 @@ import {
   fontSizes,
   radii,
   spacing,
+  textStyles,
 } from '../theme';
 import { DraggableReorderList } from './DraggableReorderList';
+import { TextField } from './TextField';
 
 interface MeaningsEditorProps {
   meanings: readonly string[];
@@ -56,15 +58,14 @@ export function MeaningsEditor({ meanings, onChange, onDragStateChange }: Meanin
     <View style={styles.container}>
       {reorderableRows}
       {fixedRows}
-      <TextInput
+      <TextField
+        label="Add a meaning"
         value={newMeaning}
         onChangeText={setNewMeaning}
         onSubmitEditing={addMeaning}
         onBlur={addMeaning}
-        placeholder="Add a meaning"
-        placeholderTextColor={colors.textSecondary}
+        placeholder="Type a meaning, e.g. to study"
         returnKeyType="done"
-        style={styles.input}
       />
     </View>
   );
@@ -125,19 +126,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  remove: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
-  input: {
-    fontFamily: ENGLISH_FONT_FAMILY,
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
-    borderWidth: 1,
-    borderColor: colors.controlBorder,
-    borderRadius: radii.small,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.medium,
-    paddingVertical: spacing.small,
-  },
+  remove: textStyles.hint,
 });

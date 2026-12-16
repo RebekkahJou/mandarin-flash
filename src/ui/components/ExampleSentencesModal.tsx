@@ -4,6 +4,7 @@ import type { ExampleSentence } from '../../services/dictionaryLookup';
 import { ENGLISH_FONT_FAMILY, colors, fontSizes, spacing } from '../theme';
 import { ChineseText } from './ChineseText';
 import { InfoModal } from './InfoModal';
+import { PopupTitle } from './PopupTitle';
 
 interface ExampleSentencesModalProps {
   isVisible: boolean;
@@ -30,7 +31,7 @@ export function ExampleSentencesModal({
     );
   return (
     <InfoModal isVisible={isVisible} onClose={onClose}>
-      <Text style={styles.title}>In a sentence</Text>
+      <PopupTitle title="In a sentence" />
       {content}
       <Text style={styles.attribution}>Sentences from Tatoeba (CC BY 2.0 FR)</Text>
     </InfoModal>

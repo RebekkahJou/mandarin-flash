@@ -68,7 +68,7 @@ export async function confirmPlannedAdditions(
   for (const addition of plan) {
     let isAccepted = true;
     for (const warning of addition.warnings) {
-      isAccepted = isAccepted && (await confirm('Please confirm', warning.message, 'Add anyway'));
+      isAccepted = isAccepted && (await confirm(warning.title, warning.message, 'Add anyway'));
     }
     if (isAccepted) confirmed.push(addition);
   }

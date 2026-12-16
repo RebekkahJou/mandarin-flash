@@ -1,32 +1,30 @@
 import {
   COUNTING_SHARED_WORDS_TEXT,
   GAME_DESCRIPTIONS,
-  NO_RECENT_GAMES_TEXT,
-  gameResultText,
+  gameResultParts,
   notEnoughSharedWordsText,
   opponentLabel,
   sharedWordsText,
   startGameLabel,
 } from '../../services/gameText';
+import type { GameResultParts } from '../../services/gameText';
 import type { useGamesSetup } from './useGamesSetup';
 
 type GamesSetup = ReturnType<typeof useGamesSetup>;
 
-/** A finished game's line, keyed for the list. */
-interface RecentLine {
+/** A finished game's row, keyed for the list. */
+interface RecentLine extends GameResultParts {
   key: string;
-  text: string;
 }
 
 const UNKNOWN_PROFILE_NAME = 'Deleted profile';
 
 function recentLines(setup: GamesSetup): RecentLine[] {
-  if (setup.recentResults.length === 0) return [{ key: 'none', text: NO_RECENT_GAMES_TEXT }];
   const nameForProfile = (profileId: number) =>
     setup.profiles.find((profile) => profile.id === profileId)?.name ?? UNKNOWN_PROFILE_NAME;
   return setup.recentResults.map((result) => ({
     key: `${result.playedAtMs}-${result.firstProfileId}-${result.secondProfileId}`,
-    text: gameResultText(result, nameForProfile),
+    ...gameResultParts(result, nameForProfile),
   }));
 }
 

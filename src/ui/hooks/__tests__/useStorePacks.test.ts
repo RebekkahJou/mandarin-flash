@@ -151,7 +151,7 @@ describe('useStorePacks', () => {
     });
     expect(installPack).not.toHaveBeenCalled();
     expect(mockedShowMessage).toHaveBeenCalledWith(
-      'Not installed',
+      'Couldn’t install the pack',
       expect.stringMatching(/connection/),
     );
     expect(result.current.rows[0].actionLabel).toBe('Get');

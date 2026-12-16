@@ -20,6 +20,7 @@ export const mandarinTraditionalBundle: LanguageAdapter = {
     sentenceThemes: MANDARIN_SENTENCE_THEMES,
   },
   usesBundledFonts: true,
+  sampleWord: { headword: '學', reading: 'xue2', meaning: 'to study' },
   normalizeHeadword: toTaiwanTraditional,
   studyCardDetails: (word, listKind) => mandarinStudyCardDetails(word, listKind, (text) => text),
 };

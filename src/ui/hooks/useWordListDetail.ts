@@ -3,8 +3,8 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { isNewWordsList } from '../../domain/newWordsList';
 import { PartOfSpeechWordList } from '../../domain/partOfSpeechWordList';
-import type { WordList, WordListEntry } from '../../domain/wordList';
-import { definitionsForEntry, definitionsOverrideFor } from '../../domain/wordList';
+import type { WordList } from '../../domain/wordList';
+import { definitionsForEntry } from '../../domain/wordList';
 import { findPartOfSpeechMismatches } from '../../services/partOfSpeechCheck';
 import { formatWordCount } from '../../services/wordCount';
 import { WordSortPlace } from '../../services/wordSorting';
@@ -88,14 +88,6 @@ export function useWordListDetail(wordListId: number) {
     await reload();
   };
 
-  const setEntryMeanings = async (entry: WordListEntry, meanings: string[]) => {
-    await wordListRepository.setEntryDefinitions(
-      entry.entryId,
-      definitionsOverrideFor(entry.word, meanings),
-    );
-    await reload();
-  };
-
   const exportCsv = async () => {
     if (!list) return;
     await exportListCsv(list);
@@ -115,7 +107,6 @@ export function useWordListDetail(wordListId: number) {
     mismatchWarning,
     removeEntry,
     removeWords,
-    setEntryMeanings,
     exportCsv,
     importCsv,
     /** New Words fills itself: no CSV import, and its words can't be removed or edited here. */

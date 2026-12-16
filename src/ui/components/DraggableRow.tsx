@@ -2,9 +2,8 @@ import type { AccessibilityActionEvent, LayoutChangeEvent } from 'react-native';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { usePanGesture } from '../hooks/usePanGesture';
-import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, spacing } from '../theme';
+import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, spacing, textStyles } from '../theme';
 
-const HANDLE_TOUCH_SIZE = 44;
 const DRAGGING_ELEVATION = 6;
 const MOVE_UP_ACTION = 'moveUp';
 const MOVE_DOWN_ACTION = 'moveDown';
@@ -118,8 +117,8 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   handle: {
-    width: HANDLE_TOUCH_SIZE,
-    height: HANDLE_TOUCH_SIZE,
+    width: MINIMUM_TOUCH_SIZE,
+    height: MINIMUM_TOUCH_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -133,8 +132,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  removeIcon: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
+  removeIcon: textStyles.hint,
 });

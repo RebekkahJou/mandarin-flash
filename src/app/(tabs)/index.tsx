@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { CardFront } from '../../domain/cardFront';
 import type { PracticeLevels } from '../../domain/practiceLevels';
@@ -8,6 +8,7 @@ import type { PracticeSetSize } from '../../domain/practiceSetBuilder';
 import { LIST_SECTION_TITLES } from '../../domain/listSections';
 import { resumePausedSetLabel } from '../../services/pausedPracticeText';
 import {
+  CHOOSE_A_LIST_HINT,
   PRACTICE_LEVELS_HINT,
   cardFrontChoices,
   practiceLevelsChoices,
@@ -17,6 +18,7 @@ import { PracticeStart } from '../../services/practiceSetLoading';
 import { practiceSavedSetLabel, savedSetTimesText } from '../../services/savedPracticeText';
 import { useAppServices, useSettings } from '../../ui/AppServicesContext';
 import { CompactButton } from '../../ui/components/CompactButton';
+import { EmptyState } from '../../ui/components/EmptyState';
 import { PracticeSettingsModal } from '../../ui/components/PracticeSettingsModal';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
@@ -27,7 +29,7 @@ import { useListSections } from '../../ui/hooks/useListSections';
 import { usePausedPracticeSets } from '../../ui/hooks/usePausedPracticeSets';
 import { useSavedPracticeSets } from '../../ui/hooks/useSavedPracticeSets';
 import { useWordListSummaries } from '../../ui/hooks/useWordListSummaries';
-import { colors, fontSizes, spacing } from '../../ui/theme';
+import { colors, fontSizes, ripples, spacing, textStyles } from '../../ui/theme';
 
 const LEVELS_CHOICES = practiceLevelsChoices();
 
@@ -141,30 +143,41 @@ export default function PracticeSetupScreen() {
   if (hasLoaded && summaries.length === 0) {
     return (
       <ScreenContainer>
-        <View style={styles.emptyState}>
-          <Text style={styles.emptyTitle}>No words to practice yet</Text>
-          <View style={styles.startRow}>
-            <PrimaryButton
-              label="Add words to practice"
-              onPress={() => router.push('/words/add-words')}
-            />
-          </View>
-        </View>
+        <EmptyState
+          title="No words to practice yet"
+          hint="Add words to a list, and it shows here to practice."
+          primaryAction={{
+            label: 'Add words to practice',
+            onPress: () => router.push('/words/add-words'),
+          }}
+        />
       </ScreenContainer>
     );
   }
 
+  const openPracticeSettings = () => setIsPracticeSettingsVisible(true);
+  const practiceSettingsLabel = `Practice settings: ${settingsSummary}`;
+  const chooseListHint = isStartDisabled ? (
+    <Text style={styles.hint}>{CHOOSE_A_LIST_HINT}</Text>
+  ) : null;
+  const startHint = isStartDisabled ? CHOOSE_A_LIST_HINT : undefined;
+
   return (
     <ScreenContainer>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-        <View style={styles.practiceSettingsRow}>
-          <CompactButton
-            label="Practice settings"
-            onPress={() => setIsPracticeSettingsVisible(true)}
-            isOutlined
-          />
+        {/* The whole row opens the popup; the outlined button stays as the sign it's tappable. */}
+        <Pressable
+          style={styles.practiceSettingsRow}
+          onPress={openPracticeSettings}
+          android_ripple={ripples.onSurface}
+          accessibilityRole="button"
+          accessibilityLabel={practiceSettingsLabel}
+        >
+          <View importantForAccessibility="no-hide-descendants" pointerEvents="none">
+            <CompactButton label="Practice settings" onPress={openPracticeSettings} isOutlined />
+          </View>
           <Text style={styles.practiceSettingsSummary}>{settingsSummary}</Text>
-        </View>
+        </Pressable>
         <View style={styles.rule} />
         {listsArea}
         {savedTimesSection}
@@ -172,11 +185,13 @@ export default function PracticeSetupScreen() {
 
       <View style={styles.footer}>
         {resumeButton}
+        {chooseListHint}
         <View style={styles.startRow}>
           <PrimaryButton
             label="Start practice"
             onPress={() => void startPractice()}
             isDisabled={isStartDisabled}
+            accessibilityHint={startHint}
           />
           {savedSetButton}
         </View>
@@ -241,23 +256,9 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.textSecondary,
   },
-  hint: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
+  hint: textStyles.hint,
   startRow: {
     flexDirection: 'row',
     gap: spacing.small,
-  },
-  emptyState: {
-    flex: 1,
-    justifyContent: 'center',
-    gap: spacing.large,
-  },
-  emptyTitle: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-    textAlign: 'center',
   },
 });

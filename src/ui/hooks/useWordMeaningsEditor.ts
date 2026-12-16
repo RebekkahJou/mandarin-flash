@@ -16,18 +16,24 @@ export function useWordMeaningsEditor(wordId: number) {
   const [word, setWord] = useState<Word | null>(null);
   const [meanings, setMeanings] = useState<string[]>([]);
   const [dictionaryMeanings, setDictionaryMeanings] = useState<string[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     let isCancelled = false;
     void (async () => {
       const loadedWord = await wordRepository.getWord(wordId);
-      if (!loadedWord || isCancelled) return;
+      if (isCancelled) return;
+      if (!loadedWord) {
+        setIsLoaded(true);
+        return;
+      }
       const entries = await dictionaryLookup.lookUp(loadedWord.headword);
       const entry = findReading(entries, loadedWord.reading);
       if (isCancelled) return;
       setWord(loadedWord);
       setMeanings(loadedWord.definitions);
       setDictionaryMeanings(entry?.definitionCandidates.map((candidate) => candidate.text) ?? []);
+      setIsLoaded(true);
     })();
     return () => {
       isCancelled = true;
@@ -44,6 +50,8 @@ export function useWordMeaningsEditor(wordId: number) {
 
   return {
     word,
+    /** False until the first load; a loaded null word was deleted. */
+    isLoaded,
     meanings,
     setMeanings,
     otherMeanings,

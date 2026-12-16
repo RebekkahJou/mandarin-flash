@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { PackLicense } from '../../domain/packMetadata';
-import { colors, fontSizes, radii, spacing } from '../theme';
+import { colors, fontSizes, radii, spacing, textStyles } from '../theme';
 
 interface LicenseNoticesProps {
   licenses: readonly PackLicense[];
@@ -40,12 +40,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.textPrimary,
   },
-  body: {
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
-  },
-  detail: {
-    fontSize: fontSizes.small,
-    color: colors.textSecondary,
-  },
+  body: textStyles.body,
+  detail: textStyles.note,
 });

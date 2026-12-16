@@ -19,7 +19,7 @@ const EXPORT_CHOICE_MESSAGE =
   'Save the CSV file on this phone (for example in Downloads), or share it with another app.';
 const SAVED_TITLE = 'Word list saved';
 const SAVED_MESSAGE = 'The CSV file is saved where you chose.';
-const SAVE_FAILED_TITLE = 'Export failed';
+const SAVE_FAILED_TITLE = 'Couldn’t save the file';
 const SAVE_FAILED_MESSAGE = 'The file could not be saved there. Try another place, or share it.';
 
 /** Exports a word list as CSV, saved on the phone or shared, as the user chooses. */

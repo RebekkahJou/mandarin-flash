@@ -3,9 +3,10 @@ import { StyleSheet, Text } from 'react-native';
 import type { FrequencyTier } from '../../domain/frequencyTier';
 import { FREQUENCY_TIERS_IN_ORDER } from '../../domain/frequencyTier';
 import { LEARNING_LEVEL_LABELS } from '../../services/learningLevelText';
-import { colors, fontSizes } from '../theme';
+import { textStyles } from '../theme';
 import { InfoModal } from './InfoModal';
 import { PrimaryButton } from './PrimaryButton';
+import { PopupTitle } from './PopupTitle';
 
 interface LevelPickerModalProps {
   isVisible: boolean;
@@ -21,7 +22,7 @@ const LEVEL_NOTE = 'Moving a word to another level restarts its practice stats.'
 export function LevelPickerModal({ isVisible, title, onChoose, onClose }: LevelPickerModalProps) {
   return (
     <InfoModal isVisible={isVisible} onClose={onClose} closeLabel="Cancel">
-      <Text style={styles.title}>{title}</Text>
+      <PopupTitle title={title} />
       <Text style={styles.note}>{LEVEL_NOTE}</Text>
       {FREQUENCY_TIERS_IN_ORDER.map((tier) => (
         <PrimaryButton
@@ -35,13 +36,5 @@ export function LevelPickerModal({ isVisible, title, onChoose, onClose }: LevelP
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  note: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
+  note: textStyles.hint,
 });

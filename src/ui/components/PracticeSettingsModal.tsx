@@ -1,15 +1,11 @@
-import { StyleSheet, View } from 'react-native';
-
 import type { CardFront } from '../../domain/cardFront';
 import type { PracticeLevels } from '../../domain/practiceLevels';
 import type { PracticeSetSize } from '../../domain/practiceSetBuilder';
 import { PRACTICE_SET_SIZES } from '../../domain/practiceSetBuilder';
-import { spacing } from '../theme';
 import type { Choice } from './ChoiceChips';
 import { ChoiceChips } from './ChoiceChips';
-import { InfoButton } from './InfoButton';
 import { InfoModal } from './InfoModal';
-import { SectionTitle } from './SectionTitle';
+import { TitleWithInfo } from './TitleWithInfo';
 
 const SET_SIZE_CHOICES: Choice<PracticeSetSize>[] = PRACTICE_SET_SIZES.map((size) => ({
   value: size,
@@ -72,26 +68,3 @@ export function PracticeSettingsModal({
     </InfoModal>
   );
 }
-
-interface TitleWithInfoProps {
-  title: string;
-  hint: string;
-}
-
-/** A section title with its explanation behind an info button. */
-function TitleWithInfo({ title, hint }: TitleWithInfoProps) {
-  return (
-    <View style={styles.titleRow}>
-      <SectionTitle title={title} />
-      <InfoButton topic={title} text={hint} />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.extraSmall,
-  },
-});

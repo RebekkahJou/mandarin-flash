@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator } from 'react-native';
 
 import type { MeaningMatchRoundCount } from '../../domain/meaningMatch';
 import { parseMeaningMatchRoundCount } from '../../domain/meaningMatch';
 import { GameHandoff } from '../../ui/components/GameHandoff';
+import { LoadingView } from '../../ui/components/LoadingView';
 import { GameResultsView } from '../../ui/components/GameResultsView';
 import { MeaningPickView } from '../../ui/components/MeaningPickView';
 import { MeaningQuestionView } from '../../ui/components/MeaningQuestionView';
@@ -13,7 +13,6 @@ import { useGamePlayers } from '../../ui/hooks/useGamePlayers';
 import { useLeaveChallengeConfirmation } from '../../ui/hooks/useLeaveChallengeConfirmation';
 import { MeaningMatchStage, useMeaningMatch } from '../../ui/hooks/useMeaningMatch';
 import { useMeaningMatchView } from '../../ui/hooks/useMeaningMatchView';
-import { colors } from '../../ui/theme';
 
 type MeaningMatchParams = {
   opponentId: string;
@@ -29,20 +28,23 @@ export default function MeaningMatchScreen() {
   if (!players) {
     return (
       <ScreenContainer>
-        <ActivityIndicator color={colors.accent} size="large" />
+        <LoadingView />
       </ScreenContainer>
     );
   }
-  return <MeaningMatch players={players} roundCount={roundCount} />;
+  // Replacing the screen starts a fresh match with the same players and rounds.
+  const playAgain = () => router.replace({ pathname: '/games/meaning-match', params });
+  return <MeaningMatch players={players} roundCount={roundCount} onPlayAgain={playAgain} />;
 }
 
 interface MeaningMatchProps {
   players: LoadedGamePlayers;
   roundCount: MeaningMatchRoundCount;
+  onPlayAgain: () => void;
 }
 
 /** The match itself, started once both players and their shared words have loaded. */
-function MeaningMatch({ players, roundCount }: MeaningMatchProps) {
+function MeaningMatch({ players, roundCount, onPlayAgain }: MeaningMatchProps) {
   const match = useMeaningMatch(players, roundCount);
   const view = useMeaningMatchView(match, players);
   useLeaveChallengeConfirmation(match.stage !== MeaningMatchStage.Finished);
@@ -55,7 +57,9 @@ function MeaningMatch({ players, roundCount }: MeaningMatchProps) {
       <ScreenContainer>
         <GameResultsView
           title={view.resultTitle}
-          lines={view.resultLines}
+          rows={view.resultRows}
+          winners={view.winners}
+          onPlayAgain={onPlayAgain}
           onDone={() => router.back()}
         />
       </ScreenContainer>
@@ -80,6 +84,7 @@ function MeaningMatch({ players, roundCount }: MeaningMatchProps) {
         <GameHandoff
           stepLabel={view.stepLabel}
           title={view.handoffTitle}
+          icon={view.handoffIcon}
           note={null}
           startLabel={START_ANSWERING_LABEL}
           onStart={match.startAnswering}
@@ -88,7 +93,7 @@ function MeaningMatch({ players, roundCount }: MeaningMatchProps) {
     );
   }
   return (
-    <ScreenContainer key={questionKey} isScrollable>
+    <ScreenContainer key={questionKey}>
       <MeaningQuestionView
         heading={view.questionHeading}
         prompt={view.questionPrompt}

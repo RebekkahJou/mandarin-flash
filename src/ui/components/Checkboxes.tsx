@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSizes, spacing } from '../theme';
+import { MINIMUM_TOUCH_SIZE, colors, fontSizes, spacing } from '../theme';
 import { CheckboxMark } from './CheckboxMark';
 
 export interface CheckboxOption<Value> {
@@ -55,6 +55,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.medium,
+    minHeight: MINIMUM_TOUCH_SIZE,
     paddingVertical: spacing.small,
   },
   label: {

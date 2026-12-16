@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, spacing } from '../theme';
+import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, ripples, spacing } from '../theme';
 
 /**
  * Wide enough for the longest single word ("Accessibility") on one line at the default font size;
@@ -31,10 +31,12 @@ export function SectionNav<Section extends string>({
     const itemStyle = isSelected ? [styles.item, styles.selectedItem] : styles.item;
     const labelStyle = isSelected ? [styles.label, styles.selectedLabel] : styles.label;
     const accessibilityState = { selected: isSelected };
+    const ripple = isSelected ? ripples.onFilled : ripples.onSurface;
     return (
       <Pressable
         key={section}
         style={itemStyle}
+        android_ripple={ripple}
         onPress={() => onSelect(section)}
         accessibilityRole="tab"
         accessibilityState={accessibilityState}
@@ -65,6 +67,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.extraSmall,
     paddingVertical: spacing.small,
+    overflow: 'hidden',
   },
   selectedItem: {
     backgroundColor: colors.primary,

@@ -12,6 +12,7 @@ import {
   parseWordCsv,
   planCsvImport,
 } from '../csvImport';
+import { csvImportHelp } from '../csvFormat';
 import type { DictionaryEntry } from '../dictionaryLookup';
 import { UNKNOWN_ADDED_AT_MS } from '../../domain/word';
 import { mandarinTraditionalBundle as mandarin } from '../languages/mandarinTraditionalBundle';
@@ -270,5 +271,14 @@ describe('csvFileNameForList', () => {
   it('keeps letters and replaces unsafe characters', () => {
     expect(csvFileNameForList('My Verbs/../x')).toBe('My-Verbs-x.csv');
     expect(csvFileNameForList('動詞')).toBe('動詞.csv');
+  });
+});
+
+describe('csvImportHelp', () => {
+  it('names the language columns in export order and what may be left out', () => {
+    const help = csvImportHelp(mandarin.csvHeaders);
+    expect(help).toContain('character, meaning, pinyin, added, level');
+    expect(help).toContain('Only the character is needed');
+    expect(help).toContain('"/"');
   });
 });

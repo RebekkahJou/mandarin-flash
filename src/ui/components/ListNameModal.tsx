@@ -1,10 +1,12 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { MAX_WORD_LIST_NAME_LENGTH } from '../../domain/wordListName';
-import { colors, fontSizes, radii, spacing } from '../theme';
+import { spacing, textStyles } from '../theme';
 import { CompactButton } from './CompactButton';
 import { InfoModal } from './InfoModal';
 import { PrimaryButton } from './PrimaryButton';
+import { TextField } from './TextField';
+import { PopupTitle } from './PopupTitle';
 
 interface ListNameModalProps {
   isVisible: boolean;
@@ -56,14 +58,13 @@ export function ListNameModal({
   ) : null;
   const nameEntry = isNameEntryShown ? (
     <>
-      <TextInput
+      <TextField
+        label="List name"
         value={name}
         onChangeText={onChangeName}
         onSubmitEditing={onConfirm}
         placeholder="e.g. Food, Travel, Chapter 3"
-        placeholderTextColor={colors.textSecondary}
         maxLength={MAX_WORD_LIST_NAME_LENGTH}
-        style={styles.input}
         autoFocus
         returnKeyType="done"
       />
@@ -79,7 +80,7 @@ export function ListNameModal({
   ) : null;
   return (
     <InfoModal isVisible={isVisible} onClose={onCancel} closeLabel="Cancel">
-      <Text style={styles.title}>{title}</Text>
+      <PopupTitle title={title} />
       {nameEntry}
       {suggestions}
       {extraActionButton}
@@ -88,31 +89,13 @@ export function ListNameModal({
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  input: {
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.controlBorder,
-    borderRadius: radii.small,
-    paddingHorizontal: spacing.medium,
-    paddingVertical: spacing.small,
-  },
   buttonRow: {
     flexDirection: 'row',
   },
   suggestions: {
     gap: spacing.small,
   },
-  suggestionsTitle: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
+  suggestionsTitle: textStyles.hint,
   suggestionRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',

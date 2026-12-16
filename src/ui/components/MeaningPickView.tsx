@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { PhoneticDisplay } from '../../data/repositories/settingsRepository';
 import type { Word } from '../../domain/word';
-import { colors, fontSizes, spacing } from '../theme';
+import { spacing, textStyles } from '../theme';
 import { WordRow } from './WordRow';
 
 /** A word the picker can choose, keyed by its id. */
@@ -35,7 +35,9 @@ export function MeaningPickView({
   return (
     <View style={styles.container}>
       <Text style={styles.step}>{stepLabel}</Text>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {title}
+      </Text>
       <Text style={styles.hint}>{hint}</Text>
       <View style={styles.list}>
         {words.map(({ key, word, onPick }) => (
@@ -58,19 +60,9 @@ const styles = StyleSheet.create({
   container: {
     gap: spacing.medium,
   },
-  step: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
-  title: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  hint: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
+  step: textStyles.hint,
+  title: textStyles.title,
+  hint: textStyles.hint,
   list: {
     gap: spacing.small,
   },

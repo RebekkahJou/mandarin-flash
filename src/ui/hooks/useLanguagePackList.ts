@@ -45,7 +45,7 @@ export function useLanguagePackList() {
         showMessage('Pack installed', packInstalledMessage(installed));
       });
     } catch (error) {
-      showMessage('Not installed', packFailureMessage(error));
+      showMessage('Couldn’t install the pack', packFailureMessage(error));
     } finally {
       setIsInstalling(false);
     }
@@ -62,7 +62,7 @@ export function useLanguagePackList() {
     try {
       await removePack(pack);
     } catch (error) {
-      showMessage('Not removed', packFailureMessage(error));
+      showMessage('Couldn’t remove the pack', packFailureMessage(error));
     }
   };
 

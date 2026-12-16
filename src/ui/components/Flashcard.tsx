@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SimplifiedDisplay } from '../../data/repositories/settingsRepository';
 import { CardFront } from '../../domain/cardFront';
@@ -10,11 +10,13 @@ import type { CardFontFamily } from '../../services/fontRotation';
 import { useSettings } from '../AppServicesContext';
 import { useCardTextFit } from '../hooks/useCardTextFit';
 import { ENGLISH_FONT_FAMILY, colors, fontSizes, radii, spacing } from '../theme';
+import { CardScrollArea } from './CardScrollArea';
+import { cardTextSizes } from './cardTextStyles';
 import { ChineseText } from './ChineseText';
-import { CardCornerTab } from './CardCornerTab';
-import { CardShadow } from './CardShadow';
 import { CompactButton } from './CompactButton';
+import { FadeIn } from './FadeIn';
 import { InfoModal } from './InfoModal';
+import { PaperCard } from './PaperCard';
 import { PhoneticText } from './PhoneticText';
 import { StudyCardAnswer } from './StudyCardAnswer';
 
@@ -49,27 +51,7 @@ interface FlashcardProps {
   studyDetails?: StudyCardDetails | null;
 }
 
-const SINGLE_CHARACTER_LENGTH = 1;
-/** Room above the character for the level badge and the variant form in the top corners. */
-const CARD_TOP_SPACE_FOR_BADGES = 56;
-const CARD_RULE_WIDTH = 1.5;
-/** How often the card reports its scroll position, for the "More" hint. */
-const SCROLL_EVENT_INTERVAL_MS = 32;
-/**
- * The character's line height, as a share of its size. Fonts differ a lot in their own line
- * height (some leave a large gap below the character), so a fixed one keeps the character and
- * its answer spaced and centred the same way in every font.
- */
-const CHARACTER_LINE_HEIGHT_RATIO = 1.2;
-/**
- * The smallest each card text may shrink to at the Default card text size (larger text sizes
- * raise them), so long cards stay readable; past these the card scrolls.
- */
-const MINIMUM_CARD_FONT_SIZES = {
-  character: 40,
-  phonetic: 20,
-  meaning: fontSizes.body,
-} as const;
+const LEVEL_TAG_VERTICAL_PADDING = 2;
 
 const REVEAL_HINTS: Readonly<Record<CardFront, string>> = {
   [CardFront.Word]: 'Reveals pronunciation and meaning',
@@ -102,28 +84,10 @@ export function Flashcard({
   const [isVariantModalVisible, setIsVariantModalVisible] = useState(false);
   const textFit = useCardTextFit(`${word.id}:${String(isRevealed)}`);
   const hasVariantForm = word.variant !== undefined && word.variant !== word.headword;
-  const baseCharacterSize =
-    [...word.headword].length <= SINGLE_CHARACTER_LENGTH
-      ? fontSizes.flashcardCharacter
-      : fontSizes.flashcardPhrase;
-  const characterSize = textFit.fontSizeFor(baseCharacterSize, MINIMUM_CARD_FONT_SIZES.character);
-  const characterStyle = {
-    ...styles.character,
-    fontSize: characterSize,
-    lineHeight: Math.round(characterSize * CHARACTER_LINE_HEIGHT_RATIO),
-  };
-  const phoneticSize = textFit.fontSizeFor(fontSizes.heading, MINIMUM_CARD_FONT_SIZES.phonetic);
-  const phoneticStyle = {
-    ...styles.phonetic,
-    fontSize: phoneticSize,
-    letterSpacing: textFit.letterSpacingFor(phoneticSize),
-  };
-  const meaningSize = textFit.fontSizeFor(fontSizes.cardMeaning, MINIMUM_CARD_FONT_SIZES.meaning);
-  const meaningStyle = {
-    ...styles.definition,
-    fontSize: meaningSize,
-    letterSpacing: textFit.letterSpacingFor(meaningSize),
-  };
+  const textSizes = cardTextSizes(textFit, word.headword);
+  const characterStyle = { ...styles.character, ...textSizes.character };
+  const phoneticStyle = { ...styles.phonetic, ...textSizes.phonetic };
+  const meaningStyle = { ...styles.definition, ...textSizes.meaning };
   const variantText = word.variant ?? '';
   const revealHint = isRevealed ? undefined : REVEAL_HINTS[front];
   const isMeaningsFront = front === CardFront.Meanings;
@@ -137,7 +101,9 @@ export function Flashcard({
     onShowModal: () => setIsVariantModalVisible(true),
   });
   const levelBadge = learningLevelLabel ? (
-    <Text style={styles.levelBadge}>{learningLevelLabel}</Text>
+    <View style={styles.levelTag}>
+      <Text style={styles.levelTagLabel}>{learningLevelLabel}</Text>
+    </View>
   ) : null;
   // Sentences show the word, so on a meanings-first card they wait for the reveal.
   const areSentencesHidden = isVariantHidden;
@@ -188,73 +154,43 @@ export function Flashcard({
     <StudyCardAnswer details={studyDetails} fontSizeFor={textFit.fontSizeFor} />
   ) : null;
   const revealedAnswer = isMeaningsFront ? meaningsFrontAnswer : (studyAnswer ?? wordAnswer);
-  const answer = isRevealed ? revealedAnswer : <Text style={styles.hint}>Tap to reveal</Text>;
+  const answer = isRevealed ? (
+    <FadeIn>{revealedAnswer}</FadeIn>
+  ) : (
+    <Text style={styles.hint}>Tap to reveal</Text>
+  );
   const cardFront = isMeaningsFront ? <View style={styles.meanings}>{meanings}</View> : character;
-  const moreBelowHint = textFit.hasMoreBelow ? (
-    <View style={styles.moreBelow} pointerEvents="none">
-      <Text style={styles.moreBelowLabel}>More ▾</Text>
-    </View>
-  ) : null;
 
   return (
-    <View style={styles.paper}>
-      <CardShadow />
-      <View style={styles.card}>
-        <View style={styles.topRule} />
-        <View style={styles.scrollArea}>
-          <ScrollView
-            key={textFit.fitKey}
-            style={styles.scroll}
-            contentContainerStyle={styles.scrollContent}
-            scrollEnabled={textFit.isScrollEnabled}
-            persistentScrollbar
-            onLayout={textFit.onScrollLayout}
-            onContentSizeChange={textFit.onContentSizeChange}
-            onScroll={textFit.onScroll}
-            scrollEventThrottle={SCROLL_EVENT_INTERVAL_MS}
-          >
-            <Pressable
-              style={styles.content}
-              onPress={onReveal}
-              accessibilityRole="button"
-              accessibilityHint={revealHint}
-            >
-              {cardFront}
-              <View style={styles.answer}>{answer}</View>
-            </Pressable>
-          </ScrollView>
-          {moreBelowHint}
-        </View>
-        {levelBadge}
-        {variantForm}
-        {/* Greyed out rather than hidden, so In a sentence never moves. Wraps at large text. */}
-        <View style={styles.cardActions}>
-          <CompactButton
-            label="Previous card"
-            onPress={onPreviousCard}
-            isDisabled={!canGoToPreviousCard}
-            isOutlined
-            isSmall
-          />
-          {sentencesButton}
-          <CompactButton label="Skip" onPress={onSkip} isDisabled={!canSkip} isOutlined isSmall />
-        </View>
-
-        <CardCornerTab />
-
-        <InfoModal
-          isVisible={isVariantModalVisible}
-          onClose={() => setIsVariantModalVisible(false)}
-        >
-          <Text style={styles.modalLabel}>{variantLabels.name}</Text>
-          <ChineseText
-            text={variantText}
-            style={styles.modalCharacter}
-            spokenReading={word.reading}
-          />
-        </InfoModal>
+    <PaperCard>
+      <CardScrollArea textFit={textFit} onPress={onReveal} accessibilityHint={revealHint}>
+        {cardFront}
+        <View style={styles.answer}>{answer}</View>
+      </CardScrollArea>
+      {levelBadge}
+      {variantForm}
+      {/* Greyed out rather than hidden, so In a sentence never moves. Wraps at large text. */}
+      <View style={styles.cardActions}>
+        <CompactButton
+          label="Previous card"
+          onPress={onPreviousCard}
+          isDisabled={!canGoToPreviousCard}
+          isOutlined
+          isSmall
+        />
+        {sentencesButton}
+        <CompactButton label="Skip" onPress={onSkip} isDisabled={!canSkip} isOutlined isSmall />
       </View>
-    </View>
+
+      <InfoModal isVisible={isVariantModalVisible} onClose={() => setIsVariantModalVisible(false)}>
+        <Text style={styles.modalLabel}>{variantLabels.name}</Text>
+        <ChineseText
+          text={variantText}
+          style={styles.modalCharacter}
+          spokenReading={word.reading}
+        />
+      </InfoModal>
+    </PaperCard>
   );
 }
 
@@ -305,62 +241,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false,
   },
-  // A sheet of index-card paper, raised a little by CardShadow behind it.
-  paper: {
-    flex: 1,
-  },
-  card: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radii.large,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    paddingHorizontal: spacing.large,
-    paddingTop: CARD_TOP_SPACE_FOR_BADGES,
-    paddingBottom: spacing.medium,
-  },
-  topRule: {
-    position: 'absolute',
-    top: CARD_TOP_SPACE_FOR_BADGES - spacing.small,
-    left: spacing.medium,
-    right: spacing.medium,
-    height: CARD_RULE_WIDTH,
-    backgroundColor: colors.cardRule,
-  },
-  scrollArea: {
-    flex: 1,
-    alignSelf: 'stretch',
-  },
-  moreBelow: {
-    position: 'absolute',
-    bottom: spacing.extraSmall,
-    alignSelf: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radii.large,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.medium,
-    paddingVertical: spacing.extraSmall,
-  },
-  moreBelowLabel: {
-    fontFamily: ENGLISH_FONT_FAMILY,
-    fontSize: fontSizes.small,
-    color: colors.textSecondary,
-  },
-  scroll: {
-    flex: 1,
-    alignSelf: 'stretch',
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  content: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.large,
-  },
   answer: {
     minHeight: 120,
     alignItems: 'center',
@@ -408,10 +288,18 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.textSecondary,
   },
-  levelBadge: {
+  // Outlined like the variant button opposite, but grey: it's information, not a control.
+  levelTag: {
     position: 'absolute',
     top: spacing.medium,
     left: spacing.medium,
+    borderWidth: 1,
+    borderColor: colors.controlBorder,
+    borderRadius: radii.small,
+    paddingHorizontal: spacing.small,
+    paddingVertical: LEVEL_TAG_VERTICAL_PADDING,
+  },
+  levelTagLabel: {
     fontFamily: ENGLISH_FONT_FAMILY,
     fontSize: fontSizes.small,
     color: colors.textSecondary,

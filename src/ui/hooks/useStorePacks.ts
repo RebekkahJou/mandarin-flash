@@ -106,7 +106,7 @@ export function useStorePacks(kind: PackKind, languageId?: LanguageId) {
       await delivery.discardDownload(storePack);
       showMessage('Pack installed', packInstalledMessage(installed));
     } catch (error) {
-      showMessage('Not installed', packFailureMessage(error));
+      showMessage('Couldn’t install the pack', packFailureMessage(error));
     } finally {
       setActivity(name, PackActivity.None);
     }

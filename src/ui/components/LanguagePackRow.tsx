@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSizes, radii, spacing } from '../theme';
+import { colors, fontSizes, radii, spacing, textStyles } from '../theme';
 import { CompactButton } from './CompactButton';
+import { DeleteButton } from './DeleteButton';
 
 interface LanguagePackRowProps {
   title: string;
@@ -13,15 +14,19 @@ interface LanguagePackRowProps {
 export interface LanguagePackRowAction {
   label: string;
   onPress: () => void;
-  /** Outlined for actions that take something away, such as Remove. */
-  isOutlined: boolean;
+  /** Drawn as a DeleteButton, for actions that take something away, such as Remove. */
+  isDestructive: boolean;
+}
+
+function rowActionButton(action: LanguagePackRowAction | null) {
+  if (!action) return null;
+  if (action.isDestructive) return <DeleteButton label={action.label} onPress={action.onPress} />;
+  return <CompactButton label={action.label} onPress={action.onPress} />;
 }
 
 /** One language pack in the Language packs list. */
 export function LanguagePackRow({ title, details, action = null }: LanguagePackRowProps) {
-  const actionButton = action ? (
-    <CompactButton label={action.label} onPress={action.onPress} isOutlined={action.isOutlined} />
-  ) : null;
+  const actionButton = rowActionButton(action);
   return (
     <View style={styles.row}>
       <View style={styles.text}>
@@ -53,8 +58,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.textPrimary,
   },
-  details: {
-    fontSize: fontSizes.small,
-    color: colors.textSecondary,
-  },
+  details: textStyles.note,
 });

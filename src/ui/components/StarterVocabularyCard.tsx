@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { StarterVocabularyCardText } from '../../services/starterVocabularyText';
-import { colors, fontSizes, radii, spacing } from '../theme';
+import { colors, fontSizes, radii, spacing, textStyles } from '../theme';
 import { PrimaryButton } from './PrimaryButton';
 
 interface StarterVocabularyCardProps {
@@ -41,12 +41,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.textPrimary,
   },
-  body: {
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
-  },
-  note: {
-    fontSize: fontSizes.small,
-    color: colors.textSecondary,
-  },
+  body: textStyles.body,
+  note: textStyles.note,
 });

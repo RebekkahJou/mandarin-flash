@@ -1,15 +1,18 @@
 import type { MeaningFeedback, MeaningOption } from '../components/MeaningQuestionView';
+import { MeaningOptionState } from '../components/MeaningQuestionView';
 import type { PickableWord } from '../components/MeaningPickView';
 import {
   MEANING_QUESTION_PROMPT,
   answerFeedbackTitle,
-  meaningMatchScoreLine,
+  meaningMatchScores,
   meaningOptionLabel,
   passPhoneText,
   pickWordHint,
+  playerResultRows,
   pickWordTitle,
   turnText,
   winnerText,
+  winningPlayers,
 } from '../../services/gameText';
 import { phoneticText } from '../../services/phoneticText';
 import type { LoadedGamePlayers } from './useGamePlayers';
@@ -32,24 +35,31 @@ function feedbackFor(match: MeaningMatch): MeaningFeedback | null {
   };
 }
 
+function optionState(isAnswered: boolean, isRight: boolean, isPicked: boolean) {
+  if (!isAnswered) return MeaningOptionState.Open;
+  if (isRight) return MeaningOptionState.Right;
+  return isPicked ? MeaningOptionState.WrongPick : MeaningOptionState.Other;
+}
+
 function optionsFor(match: MeaningMatch): MeaningOption[] {
   const isAnswered = match.selectedWordId !== null;
-  return match.options.map((word) => ({
-    key: word.id,
-    label: meaningOptionLabel(
-      word.headword,
-      isAnswered,
-      word.id === match.answerWord?.id,
-      word.id === match.selectedWordId,
-    ),
-    onChoose: () => match.answer(word),
-  }));
+  return match.options.map((word) => {
+    const isRight = word.id === match.answerWord?.id;
+    const isPicked = word.id === match.selectedWordId;
+    return {
+      key: word.id,
+      label: meaningOptionLabel(word.headword, isAnswered, isRight, isPicked),
+      state: optionState(isAnswered, isRight, isPicked),
+      onChoose: () => match.answer(word),
+    };
+  });
 }
 
 /** What each stage of the meaning match screen shows, worked out from the match's state. */
 export function useMeaningMatchView(match: MeaningMatch, players: LoadedGamePlayers) {
   const firstName = players.first.name;
   const secondName = players.second.name;
+  const resultPlayers = [players.first, players.second] as const;
   const stepLabel = turnText(match.turn.turnIndex, match.turnCount);
   const pickWords: PickableWord[] = match.pickWords.map(({ pair, word }) => ({
     key: word.id,
@@ -62,11 +72,13 @@ export function useMeaningMatchView(match: MeaningMatch, players: LoadedGamePlay
     pickHint: pickWordHint(match.answerer.name),
     pickWords,
     handoffTitle: passPhoneText(match.answerer.name),
+    handoffIcon: match.answerer.icon,
     questionHeading: `${stepLabel} · ${match.answerer.name}`,
     questionPrompt: MEANING_QUESTION_PROMPT,
     options: optionsFor(match),
     feedback: feedbackFor(match),
     resultTitle: winnerText(match.winner, firstName, secondName),
-    resultLines: [meaningMatchScoreLine(match.scores, firstName, secondName)],
+    resultRows: playerResultRows(resultPlayers, meaningMatchScores(match.scores), match.winner),
+    winners: winningPlayers(resultPlayers, match.winner),
   };
 }
