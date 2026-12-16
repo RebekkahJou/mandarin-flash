@@ -89,8 +89,12 @@ code ship in the app).
 8. **Topic word sets.** Mandarin has 67. For German's first release, start with a smaller group
    (for example Food, Family, School, Clothing, Body/health basics), reviewed the same way, and add
    the rest later.
-9. **German profanity list** for example sentences (English list reused for meanings), reviewed with
-   the user like the Chinese one.
+9. **German profanity list and sentence audit.** The profanity list for example sentences
+   (English list reused for meanings), reviewed with the user like the Chinese one; then a full
+   read-through of every German example sentence before the pack is finished, using the same
+   rules and themes as the Mandarin audit (docs/sentence-cleanup-plan.md). Err on the careful
+   side: removing an example never stops a learner from studying the word. Doubtful sentences go
+   to the German-reading tester (question 8).
 10. **Delivery and listing.** Add German to `storePackCatalog.json` (Play download) and the pack
     file route; About and THIRD_PARTY entries; the spec (docs/spec.md) updated for multiple
     languages where it still says Mandarin.

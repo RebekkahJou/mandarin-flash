@@ -334,6 +334,12 @@ Phase 1 notes for later phases:
   (routes A + B below).
 - **Language order:** German, Japanese, Korean, Scottish Gaelic, Irish, Ukrainian, Russian,
   Finnish, Arabic. Scottish Gaelic moved up because a beta tester can test it.
+- **Every language's example sentences are audited before its pack is finished** (decided
+  2026-12-15), the way the Mandarin sentences were (docs/sentence-cleanup-plan.md). Sentences are
+  only examples of use, so the audit errs on the too-careful side: removing an example never stops
+  a learner from adding, saying or studying the word itself, and the app has no duty to offer every
+  sentence. Anything doubtful is removed or limited to its theme word, and only real questions go
+  to a native-speaker reviewer.
 - **Adjectives and Adverbs are default lists in every language.** Words like "favorite", "good",
   "bad", "hot" and "tired" are needed early in common speech.
 - **Size targets:** base app a standard size; medium sizes (roughly 50–100 MB) with several

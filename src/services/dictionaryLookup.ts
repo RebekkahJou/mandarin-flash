@@ -6,6 +6,8 @@ import type {
 } from '../data/packSchema';
 import type { SqlDatabase } from '../data/sqlDatabase';
 import { chooseExampleSentences } from '../domain/exampleSentences';
+import type { SentenceThemeRules } from '../domain/sentenceThemes';
+import { isSentenceHiddenByTheme } from '../domain/sentenceThemes';
 import { hasOtherProfanity } from './sentenceProfanity';
 import type { LanguageId } from '../domain/language';
 import type { MeaningRemoval } from '../domain/meaningCorrections';
@@ -46,6 +48,8 @@ export interface DictionaryForm {
   formatMeaning?: (meaning: string) => string;
   /** Meanings removed by hand (see meaningCorrections); none if absent. */
   removedMeanings?: readonly MeaningRemoval[];
+  /** Example sentences shown only for their theme's words (see sentenceThemes); none if absent. */
+  sentenceThemes?: SentenceThemeRules;
   /** Puts a word's meanings in the order this language prefers; pack order if absent. */
   orderMeanings?: (candidates: DefinitionCandidate[]) => DefinitionCandidate[];
 }
@@ -297,7 +301,10 @@ export function createDictionaryLookup(
   }
 
   /** Shortest example sentences containing the word, shown in the language's script. */
-  /** Leaves out sentences with profanity, other than the word's own (see sentenceProfanity). */
+  /**
+   * Leaves out sentences with profanity, other than the word's own (see sentenceProfanity), and
+   * themed sentences unless the word is one of their theme's words (see sentenceThemes).
+   */
   async function findExampleSentences(
     word: Pick<Word, 'headword' | 'variant' | 'definitions'>,
   ): Promise<ExampleSentence[]> {
@@ -309,7 +316,12 @@ export function createDictionaryLookup(
       [storedForm, EXAMPLE_SENTENCE_CANDIDATES],
     );
     const checkedWord = { headword: storedForm, definitions: word.definitions };
-    const clean = rows.filter((row) => !hasOtherProfanity(row, checkedWord));
+    const themes = form.sentenceThemes;
+    const clean = rows.filter(
+      (row) =>
+        !hasOtherProfanity(row, checkedWord) &&
+        !(themes && isSentenceHiddenByTheme(row.text, storedForm, themes)),
+    );
     return chooseExampleSentences(clean, storedForm, MAX_EXAMPLE_SENTENCES).map((row) => ({
       text: form.convertSentence(row.text),
       english: row.english,

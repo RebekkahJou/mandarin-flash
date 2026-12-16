@@ -5,6 +5,7 @@ import { createInMemoryDatabase } from '../../data/testing/nodeSqlDatabase';
 import { INSERT_PACK_ENTRY_SQL, writeTestPack } from '../../data/testing/testPack';
 import type { SqlDatabase } from '../../data/sqlDatabase';
 import { PartOfSpeech } from '../../domain/partOfSpeech';
+import { SentenceTheme } from '../../domain/sentenceThemes';
 import type { DictionaryForm } from '../dictionaryLookup';
 import { createDictionaryLookup, mergeSameReadings, partsOfSpeechOf } from '../dictionaryLookup';
 import { taiwanUsageMeaningsLast } from '../taiwanUsageMeanings';
@@ -21,6 +22,19 @@ const SIMPLIFIED_MAINLAND: DictionaryForm = {
 };
 
 const RELIABLE = [PartOfSpeech.Noun, PartOfSpeech.Verb, PartOfSpeech.Adjective];
+
+const NO_THEME_WORDS: Record<SentenceTheme, readonly string[]> = {
+  [SentenceTheme.Alcohol]: [],
+  [SentenceTheme.Death]: [],
+  [SentenceTheme.Drugs]: [],
+  [SentenceTheme.Insult]: [],
+  [SentenceTheme.Menstruation]: [],
+  [SentenceTheme.Religion]: [],
+  [SentenceTheme.Smoking]: [],
+  [SentenceTheme.Swearing]: [],
+  [SentenceTheme.Violence]: [],
+  [SentenceTheme.War]: [],
+};
 
 async function createLookup(form: DictionaryForm) {
   const database = createInMemoryDatabase();
@@ -95,6 +109,24 @@ describe('dictionaryLookup in Traditional with Taiwan readings', () => {
       'We want to walk.',
       'He walks fast every day.',
     ]);
+  });
+
+  it("shows a themed sentence only for its theme's words", async () => {
+    const themed: DictionaryForm = {
+      ...TRADITIONAL_TAIWAN,
+      sentenceThemes: {
+        themesBySentence: new Map([['我們想走路。', [SentenceTheme.Death]]]),
+        wordsByTheme: { ...NO_THEME_WORDS, [SentenceTheme.Death]: ['走路'] },
+      },
+    };
+    const lookup = await createLookup(themed);
+    const forWalk = await lookup.findExampleSentences({ headword: '走', definitions: ['to walk'] });
+    const forWalking = await lookup.findExampleSentences({
+      headword: '走路',
+      definitions: ['to walk'],
+    });
+    expect(forWalk.map((sentence) => sentence.text)).not.toContain('我們想走路。');
+    expect(forWalking.map((sentence) => sentence.text)).toContain('我們想走路。');
   });
 });
 
