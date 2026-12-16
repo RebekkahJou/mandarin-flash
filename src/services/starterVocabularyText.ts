@@ -37,7 +37,7 @@ export function starterVocabularyCardText(
 }
 
 export function describeStarterSetAddition(addition: StarterSetAddition): string {
-  const added = `Added ${formatWordCount(addition.addedWords.length)} to General Vocabulary and their word-type lists.`;
+  const added = `Added ${formatWordCount(addition.addedWords.length)} to "General vocabulary" and their word-type lists.`;
   if (addition.alreadyHadCount === 0) return added;
   const verb = addition.alreadyHadCount === 1 ? 'counts' : 'count';
   const alreadyHad = `${formatWordCount(addition.alreadyHadCount)} you already had ${verb} toward the set.`;

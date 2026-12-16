@@ -11,16 +11,18 @@ export interface DefaultWordListDefinition {
     WordListKind.Components | WordListKind.ScriptStudy | WordListKind.NewWords | WordListKind.Topic;
 }
 
-export const GENERAL_VOCABULARY_LIST_NAME = 'General Vocabulary';
+export const GENERAL_VOCABULARY_LIST_NAME = 'General vocabulary';
+export const FOCUS_VOCABULARY_LIST_NAME = 'Focus vocabulary';
 export const PHRASES_LIST_NAME = 'Phrases';
 export const TIME_WORDS_LIST_NAME = 'Time words';
-export const COMPONENTS_LIST_NAME = 'Components';
+/** Mandarin's components list; radicals is the name learners know them by. */
+export const COMPONENTS_LIST_NAME = 'Radicals';
 
 /** Created for every new profile, in display order, before the language's own extra lists. */
 export const DEFAULT_WORD_LISTS: readonly DefaultWordListDefinition[] = [
   { name: NEW_WORDS_LIST_NAME, kind: WordListKind.NewWords },
   { name: GENERAL_VOCABULARY_LIST_NAME },
-  { name: 'Focus Vocabulary' },
+  { name: FOCUS_VOCABULARY_LIST_NAME },
   { name: 'Nouns', partOfSpeech: PartOfSpeech.Noun },
   { name: 'Verbs', partOfSpeech: PartOfSpeech.Verb },
   { name: 'Adjectives', partOfSpeech: PartOfSpeech.Adjective },

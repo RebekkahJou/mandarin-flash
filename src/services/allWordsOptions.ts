@@ -29,7 +29,7 @@ export function allWordsOptionChoices(context: AllWordsOptionContext): AllWordsO
     choices.push({ value: 'allWordsShowsScriptStudyCards', label });
   }
   if (context.hasComponents) {
-    choices.push({ value: 'allWordsShowsComponents', label: 'Show components' });
+    choices.push({ value: 'allWordsShowsComponents', label: 'Show radicals' });
   }
   choices.push({ value: 'allWordsShowsRetentionWords', label: 'Show Retention words' });
   choices.push({ value: 'allWordsShowsLearningLevel', label: 'Show learning level' });

@@ -22,10 +22,10 @@ const PRACTICE_LEVELS_LABELS: Readonly<Record<PracticeLevels, string>> = {
 };
 
 export const PRACTICE_LEVELS_HINT =
-  'All levels mixes High practice, Reinforcement and Retention words. Reinforcement only practices the words you are still reinforcing. New Words always uses all levels.';
+  '"All levels" mixes "High practice", "Reinforcement" and "Retention" words. "Reinforcement only" practices the words you are still reinforcing. "New words" always uses all levels.';
 
 export const NO_REINFORCEMENT_WORDS_MESSAGE =
-  'This list has no Reinforcement words yet. Choose All levels in Practice settings to practice it.';
+  'This list has no "Reinforcement" words yet. Choose "All levels" in "Practice settings" to practice it.';
 
 export function practiceLevelsChoices(): { value: PracticeLevels; label: string }[] {
   return PRACTICE_LEVELS_IN_ORDER.map((levels) => ({

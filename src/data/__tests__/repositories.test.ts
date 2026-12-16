@@ -59,19 +59,19 @@ describe('user database', () => {
     const { profile, wordListRepository } = await setUp();
     const summaries = await wordListRepository.listSummaries(profile.id);
     expect(summaries.map((summary) => summary.list.name)).toEqual([
-      'New Words',
-      'General Vocabulary',
-      'Focus Vocabulary',
+      'New words',
+      'General vocabulary',
+      'Focus vocabulary',
       'Nouns',
       'Verbs',
       'Adjectives',
       'Adverbs',
       'Phrases',
-      'Components',
+      'Radicals',
     ]);
     const verbs = summaries.find((summary) => summary.list.name === 'Verbs')?.list;
     expect(verbs).toBeInstanceOf(PartOfSpeechWordList);
-    const components = summaries.find((summary) => summary.list.name === 'Components')?.list;
+    const components = summaries.find((summary) => summary.list.name === 'Radicals')?.list;
     expect(components).toBeInstanceOf(ComponentsWordList);
   });
 
@@ -81,14 +81,14 @@ describe('user database', () => {
     const second = await wordRepository.findOrCreateWord({ profileId: profile.id, ...walkWord });
     expect(second.id).toBe(first.id);
     await wordListRepository.addWordToLists(first.id, [
-      { wordListId: listIdByName('General Vocabulary') },
+      { wordListId: listIdByName('General vocabulary') },
       { wordListId: listIdByName('Verbs') },
     ]);
     const summaries = await wordListRepository.listSummaries(profile.id);
     const lengths = Object.fromEntries(
       summaries.map((summary) => [summary.list.name, summary.length]),
     );
-    expect(lengths['General Vocabulary']).toBe(1);
+    expect(lengths['General vocabulary']).toBe(1);
     expect(lengths.Verbs).toBe(1);
   });
 
@@ -112,13 +112,13 @@ describe('user database', () => {
     const { profile, wordRepository, wordListRepository, listIdByName } = await setUp();
     const word = await wordRepository.findOrCreateWord({ profileId: profile.id, ...walkWord });
     await wordListRepository.addWordToLists(word.id, [
-      { wordListId: listIdByName('General Vocabulary') },
+      { wordListId: listIdByName('General vocabulary') },
       { wordListId: listIdByName('Verbs') },
     ]);
 
     await wordRepository.markWordLearned(word.id);
 
-    for (const listName of ['General Vocabulary', 'Verbs']) {
+    for (const listName of ['General vocabulary', 'Verbs']) {
       const list = await wordListRepository.getListWithEntries(listIdByName(listName));
       expect(list?.words[0].word.frequencyTier).toBe(FrequencyTier.MemoryReinforcement);
     }
@@ -126,7 +126,7 @@ describe('user database', () => {
 
   it('allows duplicate entries but practices each word once', async () => {
     const { profile, wordRepository, wordListRepository, listIdByName } = await setUp();
-    const generalListId = listIdByName('General Vocabulary');
+    const generalListId = listIdByName('General vocabulary');
     const word = await wordRepository.findOrCreateWord({ profileId: profile.id, ...walkWord });
     await wordListRepository.addWordToLists(word.id, [{ wordListId: generalListId }]);
     await wordListRepository.addWordToLists(word.id, [{ wordListId: generalListId }]);
@@ -175,7 +175,7 @@ describe('user database', () => {
     await wordListRepository.addWordToLists(walk.id, [
       { wordListId: listIdByName('Verbs') },
       { wordListId: listIdByName('Verbs') },
-      { wordListId: listIdByName('General Vocabulary') },
+      { wordListId: listIdByName('General vocabulary') },
     ]);
 
     const words = await wordRepository.listWordsWithListIds(profile.id);
@@ -183,7 +183,7 @@ describe('user database', () => {
       words.map(({ word, listIds }) => [word.headword, [...listIds].sort()]),
     );
     expect(listIdsByCharacter).toEqual({
-      走: [listIdByName('General Vocabulary'), listIdByName('Verbs')].sort(),
+      走: [listIdByName('General vocabulary'), listIdByName('Verbs')].sort(),
       好: [],
     });
     expect(await wordRepository.countWords(profile.id)).toBe(2);
@@ -201,7 +201,7 @@ describe('user database', () => {
       definitions: ['car', 'vehicle', 'machine'],
     });
     await wordListRepository.addWordToLists(car.id, [
-      { wordListId: listIdByName('General Vocabulary') },
+      { wordListId: listIdByName('General vocabulary') },
       { wordListId: listIdByName('Verbs'), definitionsOverride: ['to shape with a lathe'] },
       { wordListId: listIdByName('Nouns'), definitionsOverride: ['car', 'vehicle'] },
     ]);
@@ -283,7 +283,7 @@ describe('user database', () => {
       });
     const words = [];
     for (let index = 0; index < 12; index++) words.push(await addWord(`字${index}`, index));
-    const newWordsListId = listIdByName('New Words');
+    const newWordsListId = listIdByName('New words');
     const headwordsInNewWords = async () =>
       (await wordListRepository.getListWithEntries(newWordsListId))?.words.map(
         (entry) => entry.word.headword,
@@ -317,7 +317,7 @@ describe('user database', () => {
     await createSettingsRepository(database).saveSetting(profile.id, 'newWordsListSize', 20);
     expect(await headwordsInNewWords()).toHaveLength(11);
     const summaries = await wordListRepository.listSummaries(profile.id);
-    expect(summaries.find(({ list }) => list.name === 'New Words')?.length).toBe(11);
+    expect(summaries.find(({ list }) => list.name === 'New words')?.length).toBe(11);
   });
 
   it('takes words out of New Words, but not High practice, once seen enough times', async () => {
@@ -339,7 +339,7 @@ describe('user database', () => {
       });
     }
     const newWordsLength = async () =>
-      (await wordListRepository.getListWithEntries(listIdByName('New Words')))?.length;
+      (await wordListRepository.getListWithEntries(listIdByName('New words')))?.length;
     expect(await newWordsLength()).toBe(1);
 
     await reviewEvents.recordReviewEvent({
@@ -370,9 +370,9 @@ describe('user database', () => {
       definitions: ['water'],
     });
     await wordListRepository.addWordToLists(component.id, [
-      { wordListId: listIdByName('Components') },
+      { wordListId: listIdByName('Radicals') },
     ]);
-    const newWords = await wordListRepository.getListWithEntries(listIdByName('New Words'));
+    const newWords = await wordListRepository.getListWithEntries(listIdByName('New words'));
     expect(newWords?.length).toBe(0);
   });
 
@@ -463,7 +463,7 @@ describe('user database', () => {
     const word = await wordRepository.findOrCreateWord({ profileId: profile.id, ...walkWord });
     await wordListRepository.addWordToLists(word.id, [
       { wordListId: listIdByName('Verbs') },
-      { wordListId: listIdByName('General Vocabulary') },
+      { wordListId: listIdByName('General vocabulary') },
     ]);
 
     await wordListRepository.deleteList(listIdByName('Verbs'));
@@ -471,7 +471,7 @@ describe('user database', () => {
     const names = (await wordListRepository.listSummaries(profile.id)).map(({ list }) => list.name);
     expect(names).not.toContain('Verbs');
     expect(await wordListRepository.listIdsContainingWord(word.id)).toEqual([
-      listIdByName('General Vocabulary'),
+      listIdByName('General vocabulary'),
     ]);
     expect(await wordRepository.getWord(word.id)).not.toBeNull();
   });
@@ -487,7 +487,7 @@ describe('user database', () => {
 
   it('removes an entry and recalculates length', async () => {
     const { profile, wordRepository, wordListRepository, listIdByName } = await setUp();
-    const generalListId = listIdByName('General Vocabulary');
+    const generalListId = listIdByName('General vocabulary');
     const word = await wordRepository.findOrCreateWord({ profileId: profile.id, ...walkWord });
     await wordListRepository.addWordToLists(word.id, [{ wordListId: generalListId }]);
     const list = await wordListRepository.getListWithEntries(generalListId);
@@ -570,7 +570,7 @@ describe('profiles', () => {
       LanguageId.MandarinTraditional,
     );
     const summaries = await wordListRepository.listSummaries(kid.id);
-    expect(summaries.map((summary) => summary.list.name)).toContain('General Vocabulary');
+    expect(summaries.map((summary) => summary.list.name)).toContain('General vocabulary');
     expect(summaries.every((summary) => summary.list.profileId === kid.id)).toBe(true);
   });
 });
@@ -797,16 +797,16 @@ describe('hidden lists and learning levels', () => {
 
   it('lists hidden lists with their kind and finds them by name', async () => {
     const { profile, wordListRepository, listIdByName } = await setUp();
-    const componentsId = listIdByName('Components');
+    const componentsId = listIdByName('Radicals');
     await wordListRepository.setListHidden(componentsId, true);
     const infos = await wordListRepository.listInfos(profile.id);
     expect(infos.find((info) => info.id === componentsId)).toEqual({
       id: componentsId,
-      name: 'Components',
+      name: 'Radicals',
       kind: 'components',
       isHidden: true,
     });
-    expect(await wordListRepository.findHiddenListIdByName(profile.id, 'components')).toBe(
+    expect(await wordListRepository.findHiddenListIdByName(profile.id, 'radicals')).toBe(
       componentsId,
     );
     expect(await wordListRepository.findHiddenListIdByName(profile.id, 'Nouns')).toBeNull();
@@ -874,7 +874,7 @@ describe('added word sets', () => {
       definitions: ['b'],
     });
     await wordListRepository.addWordToLists(walk.id, [{ wordListId: listIdByName('Verbs') }]);
-    await wordListRepository.addWordToLists(water.id, [{ wordListId: listIdByName('Components') }]);
+    await wordListRepository.addWordToLists(water.id, [{ wordListId: listIdByName('Radicals') }]);
     await wordListRepository.addWordToLists(symbol.id, [{ wordListId: zhuyinListId }]);
     const gameWords = await wordRepository.listGameWords(profile.id);
     expect(gameWords.map((word) => word.headword)).toEqual(['走']);

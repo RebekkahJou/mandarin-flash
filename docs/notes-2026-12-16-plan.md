@@ -90,3 +90,33 @@ Follow-up, same day:
 - Phone check of the modal's new layout passed (seen on the owner's profile, nothing changed);
   the info popups themselves and a per-set list on the phone are still to check.
 
+
+## Part B (notes added later on 2026-12-16)
+
+Decisions (asked 2026-12-16): the Components list is called Radicals (the Word basics section
+keeps its name); default list names go sentence case in existing profiles too; Settings gets a
+Profile page first, Accessibility keeps its own page, and its old Add words button is dropped
+(Word lists has one); the About & licenses page shows "Mandarin Flash" and "A note about
+language", with an "About & licenses" button to the licenses page, which now starts at
+"Language data".
+
+Built (`npm run check` passes, 897 tests; not yet phone-checked, the phone was disconnected):
+
+- Side menu labels centered; the side menu component is generic (SectionNav items).
+- A rule under Practice settings on the Practice tab.
+- The card's shadow is drawn (CardShadow) with the same folded corner, so it ends along the
+  fold's diagonal; Android's elevation shadow always followed the full rectangle.
+- Word lists: Reorder sits above the section name. "+" suggests only the section's own ready-made
+  lists (Numbers and Question words under Topic words, not Parts of speech); Parts of speech
+  offers no name box; a list named in Topic words is a topic list; Word basics has no "+"; Topic
+  words' "+" also offers "Add topic word sets".
+- Settings side menu (src/domain/settingsPages.ts): Profile, Card display (pronunciation,
+  Simplified/Traditional form), Accessibility, Practice defaults, New words, Add-on lists
+  (Radicals, Learn zhuyin; Mandarin only), Add-ons (Challenges, Read text in photos, Languages),
+  Other profiles (owner only), Privacy, About & licenses. Each page is a component in
+  src/ui/components/settings/.
+- Edit profile: "Language" heading above the language; Save below "Badge icon", larger; Delete
+  is a square-cornered button with a drawn trash icon, set further apart.
+- Sentence case: General vocabulary, Focus vocabulary, New words, Word basics, Radicals (a
+  migration renames lists still carrying the app's old names). Hints and messages put UI names
+  in quotes ("All words", "Settings", "Learned"…).

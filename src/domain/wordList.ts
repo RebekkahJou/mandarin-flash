@@ -123,7 +123,7 @@ export function definitionsOverrideFor(
   return [...listMeanings];
 }
 
-export const WORD_BASICS_TITLE = 'Word Basics';
+export const WORD_BASICS_TITLE = 'Word basics';
 
 const WORD_BASICS_KINDS: ReadonlySet<WordListKind> = new Set([
   WordListKind.Components,

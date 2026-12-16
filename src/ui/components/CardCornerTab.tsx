@@ -4,7 +4,8 @@ import { MINIMUM_TOUCH_SIZE, colors } from '../theme';
 import { useSwipeHandle } from './SwipeableCard';
 
 /** How far the folded corner reaches along each edge of the card. */
-const FOLD_SIZE = 32;
+export const CARD_FOLD_SIZE = 32;
+const FOLD_SIZE = CARD_FOLD_SIZE;
 /** A little larger than the fold, and kept clear of the card's Skip button. */
 const TOUCH_SIZE = MINIMUM_TOUCH_SIZE;
 /** Covers the card's own border line where the corner is folded away. */

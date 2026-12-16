@@ -30,9 +30,9 @@ import { colors, fontSizes, spacing } from '../../ui/theme';
 const entryKey = (entry: WordListEntry) => String(entry.entryId);
 
 const NEW_WORDS_NOTE =
-  'Your newest High practice words that you haven’t marked Learned yet. Marking one Learned brings in the next newest. Change how many it holds in Settings.';
+  'Your newest "High practice" words that you haven’t marked "Learned" yet. Marking one "Learned" brings in the next newest. Change how many it holds in "Settings", under "New words".';
 
-const SORT_HINT = 'Every word list uses this order. All words keeps its own.';
+const SORT_HINT = 'Every word list uses this order. "All words" keeps its own.';
 
 const SELECT_WORD_HINT = 'Selects this word to change its level or remove it from the list';
 

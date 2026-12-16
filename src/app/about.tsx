@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { PackLicense } from '../domain/packMetadata';
 import { distinctLicensesOf } from '../domain/packMetadata';
@@ -8,8 +8,6 @@ import { PrimaryButton } from '../ui/components/PrimaryButton';
 import { ScreenContainer } from '../ui/components/ScreenContainer';
 import { SectionTitle } from '../ui/components/SectionTitle';
 import { useLanguagePacks } from '../ui/LanguagePacksContext';
-import { PROFANITY_NOTICE, PROFANITY_NOTICE_TITLE } from '../services/profanityNoticeText';
-import { colors, fontSizes } from '../ui/theme';
 
 /**
  * Fonts and code inside the app itself. Each language pack lists its own data sources, shown
@@ -77,13 +75,6 @@ export default function AboutScreen() {
   const languageDataLicenses = distinctLicensesOf(packs.map((pack) => pack.metadata));
   return (
     <ScreenContainer isScrollable>
-      <SectionTitle title="Mandarin Flash" />
-      <Text style={styles.body}>
-        Flashcards for learning Mandarin in Traditional or Simplified characters. All data stays on
-        this device.
-      </Text>
-      <SectionTitle title={PROFANITY_NOTICE_TITLE} />
-      <Text style={styles.body}>{PROFANITY_NOTICE}</Text>
       <SectionTitle title="Language data" />
       <LicenseNotices licenses={languageDataLicenses} />
       <SectionTitle title="Fonts and code" />
@@ -107,10 +98,6 @@ export default function AboutScreen() {
 }
 
 const styles = StyleSheet.create({
-  body: {
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
-  },
   buttonRow: {
     flexDirection: 'row',
   },

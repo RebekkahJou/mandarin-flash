@@ -76,7 +76,7 @@ describe('describeStarterSetAddition', () => {
     };
     expect(
       describeStarterSetAddition({ addedWords: [word], addedNouns: [], alreadyHadCount: 0 }),
-    ).toBe('Added 1 word to General Vocabulary and their word-type lists.');
+    ).toBe('Added 1 word to \"General vocabulary\" and their word-type lists.');
     expect(
       describeStarterSetAddition({ addedWords: [], addedNouns: [], alreadyHadCount: 2 }),
     ).toContain('2 words you already had count toward the set.');

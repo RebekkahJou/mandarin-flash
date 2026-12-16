@@ -18,10 +18,10 @@ const SET_SIZE_CHOICES: Choice<PracticeSetSize>[] = PRACTICE_SET_SIZES.map((size
 
 const SET_SIZE_TITLE = 'Cards per set';
 const SET_SIZE_HINT =
-  'How many cards a new practice set has. Each choice here starts from your defaults in Settings and changes the next sets only.';
+  'How many cards a new practice set has. Each choice here starts from your defaults in "Settings" and changes the next sets only.';
 const CARD_FRONT_TITLE = 'Language shown first';
 const CARD_FRONT_HINT =
-  'Showing English meanings first asks you to recall the word; tap the card to see it and its pronunciation. Components and Zhuyin cards always show their symbol first.';
+  'Showing English meanings first asks you to recall the word; tap the card to see it and its pronunciation. "Radicals" and "Zhuyin" cards always show their symbol first.';
 const LEVELS_TITLE = 'Words to practice';
 
 interface PracticeSettingsModalProps {

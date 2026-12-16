@@ -48,7 +48,7 @@ describe('migration adding New Words', () => {
       'SELECT name, kind FROM word_lists WHERE profile_id = 1 ORDER BY sort_order',
     );
     expect(lists).toEqual([
-      { name: 'New Words', kind: 'new_words' },
+      { name: 'New words', kind: 'new_words' },
       { name: 'Verbs', kind: 'part_of_speech' },
     ]);
   });

@@ -8,7 +8,7 @@ import { useAppServices } from '../AppServicesContext';
 import { confirm } from '../confirm';
 
 /** What the Components list's cards are called in the Retention question. */
-const COMPONENT_CARDS_NAME = 'components';
+const COMPONENT_CARDS_NAME = 'radicals';
 
 /**
  * The "Components list" setting. It is on while the profile's Components list is shown, so hiding

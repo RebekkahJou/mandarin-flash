@@ -58,7 +58,8 @@ export const colors = {
   cardFold: palette.deepCream,
   /** The thin rule across the top of a flashcard, like an index card's. */
   cardRule: palette.darkOrange,
-  shadow: palette.nearBlack,
+  /** A flashcard's shadow, drawn as a layer so it can follow the folded corner. */
+  cardShadow: 'rgba(28, 28, 28, 0.12)',
 } as const;
 
 /**

@@ -2,6 +2,8 @@
  * Groups a profile's word lists into the sections the Word lists and Practice tabs show, each
  * picked from a side menu: the user's own lists, word types, script basics and topics.
  */
+import type { DefaultWordListDefinition } from './defaultWordLists';
+import { listKindFor } from './defaultWordLists';
 import { PartOfSpeech } from './partOfSpeech';
 import { PartOfSpeechWordList } from './partOfSpeechWordList';
 import type { WordList } from './wordList';
@@ -47,11 +49,40 @@ const SECTIONS_BY_KIND: Readonly<Record<WordListKind, ListSection>> = {
   [WordListKind.Topic]: ListSection.TopicWords,
 };
 
-export function sectionOf(list: WordList): ListSection {
-  if (list instanceof PartOfSpeechWordList && TOPIC_PARTS_OF_SPEECH.has(list.partOfSpeech)) {
+/** The section for a list of this kind, and part of speech if it has one. */
+export function sectionFor(kind: WordListKind, partOfSpeech?: PartOfSpeech): ListSection {
+  if (partOfSpeech !== undefined && TOPIC_PARTS_OF_SPEECH.has(partOfSpeech)) {
     return ListSection.TopicWords;
   }
-  return SECTIONS_BY_KIND[list.kind];
+  return SECTIONS_BY_KIND[kind];
+}
+
+export function sectionOf(list: WordList): ListSection {
+  const partOfSpeech = list instanceof PartOfSpeechWordList ? list.partOfSpeech : undefined;
+  return sectionFor(list.kind, partOfSpeech);
+}
+
+/** A ready-made list's section, so the "+" in a section only suggests lists that belong there. */
+export function sectionOfDefinition(definition: DefaultWordListDefinition): ListSection {
+  return sectionFor(listKindFor(definition), definition.partOfSpeech);
+}
+
+/**
+ * The kind a list the user names in this section gets: a topic list in Topic words, else a
+ * general list. Parts of speech and Word Basics only offer ready-made lists.
+ */
+export function kindForNamedList(section: ListSection): WordListKind {
+  return section === ListSection.TopicWords ? WordListKind.Topic : WordListKind.General;
+}
+
+/** Sections where the user may type a name for a new list. */
+export function allowsNamedLists(section: ListSection): boolean {
+  return section === ListSection.YourLists || section === ListSection.TopicWords;
+}
+
+/** Word Basics lists are turned on in Settings, so that section has no "+". */
+export function canAddListsIn(section: ListSection): boolean {
+  return section !== ListSection.WordBasics;
 }
 
 /** The sections that have at least one of the lists, in display order. */

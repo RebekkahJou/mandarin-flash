@@ -85,13 +85,13 @@ describe('starter vocabulary', () => {
     });
   });
 
-  it('adds each word to General Vocabulary and its word type list, creating missing lists', async () => {
+  it('adds each word to \"General vocabulary\" and its word type list, creating missing lists', async () => {
     const services = await setUp();
     const addition = await addStarterSet(services, 1);
     expect(addition.addedWords.map((word) => word.headword)).toEqual(['我', '走', '你好']);
     expect(await headwordsByList(services)).toEqual({
-      'New Words': ['你好', '我', '走'],
-      'General Vocabulary': ['你好', '我', '走'],
+      'New words': ['你好', '我', '走'],
+      'General vocabulary': ['你好', '我', '走'],
       Phrases: ['你好'],
       Verbs: ['走'],
     });
@@ -172,13 +172,13 @@ describe('starter vocabulary', () => {
     expect(status.addedSets).toEqual([{ setNumber: 1, setSize: 3, learnedCount: 1 }]);
   });
 
-  it('leaves time words in General Vocabulary and has nothing left after the last set', async () => {
+  it('leaves time words in General vocabulary and has nothing left after the last set', async () => {
     const services = await setUp();
     await addStarterSet(services, 1);
     await addStarterSet(services, 2);
     const lists = await headwordsByList(services);
     expect(lists['Time words']).toBeUndefined();
-    expect(lists['General Vocabulary']).toContain('今天');
+    expect(lists['General vocabulary']).toContain('今天');
     expect(lists.Adjectives).toEqual(['大']);
     expect((await loadStarterVocabularyStatus(services)).next).toBeNull();
   });

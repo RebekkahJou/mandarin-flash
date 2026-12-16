@@ -6,7 +6,7 @@
 import type { WordList } from './wordList';
 import { WordListKind } from './wordList';
 
-export const NEW_WORDS_LIST_NAME = 'New Words';
+export const NEW_WORDS_LIST_NAME = 'New words';
 
 export const NEW_WORDS_LIST_SIZES = [10, 20, 30, 40] as const;
 export type NewWordsListSize = (typeof NEW_WORDS_LIST_SIZES)[number];

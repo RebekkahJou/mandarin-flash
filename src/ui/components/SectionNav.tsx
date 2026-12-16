@@ -1,26 +1,33 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { ListSection } from '../../domain/listSections';
-import { LIST_SECTION_TITLES } from '../../domain/listSections';
 import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, spacing } from '../theme';
 
 /** Wide enough for "Parts of speech" on two lines; longer names wrap further at large text. */
 const NAV_WIDTH = 112;
 
-interface SectionNavProps {
-  sections: readonly ListSection[];
-  selectedSection: ListSection;
-  onSelect: (section: ListSection) => void;
+/** One entry in the side menu: its value and the name shown for it. */
+export interface SectionNavItem<Section extends string> {
+  section: Section;
+  title: string;
 }
 
-/** A side menu of word list sections; the chosen one is filled in. */
-export function SectionNav({ sections, selectedSection, onSelect }: SectionNavProps) {
-  const items = sections.map((section) => {
+interface SectionNavProps<Section extends string> {
+  items: readonly SectionNavItem<Section>[];
+  selectedSection: Section;
+  onSelect: (section: Section) => void;
+}
+
+/** A side menu of sections (word lists, Settings pages); the chosen one is filled in. */
+export function SectionNav<Section extends string>({
+  items,
+  selectedSection,
+  onSelect,
+}: SectionNavProps<Section>) {
+  const entries = items.map(({ section, title }) => {
     const isSelected = section === selectedSection;
     const itemStyle = isSelected ? [styles.item, styles.selectedItem] : styles.item;
     const labelStyle = isSelected ? [styles.label, styles.selectedLabel] : styles.label;
     const accessibilityState = { selected: isSelected };
-    const title = LIST_SECTION_TITLES[section];
     return (
       <Pressable
         key={section}
@@ -35,7 +42,7 @@ export function SectionNav({ sections, selectedSection, onSelect }: SectionNavPr
   });
   return (
     <View style={styles.nav} accessibilityRole="tablist">
-      {items}
+      {entries}
     </View>
   );
 }
@@ -48,6 +55,7 @@ const styles = StyleSheet.create({
   item: {
     minHeight: MINIMUM_TOUCH_SIZE,
     justifyContent: 'center',
+    alignItems: 'center',
     borderRadius: radii.medium,
     borderWidth: 1,
     borderColor: colors.primary,
@@ -59,6 +67,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   label: {
+    textAlign: 'center',
     fontSize: fontSizes.body,
     fontWeight: '600',
     color: colors.primary,

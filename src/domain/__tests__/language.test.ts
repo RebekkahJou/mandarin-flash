@@ -23,7 +23,7 @@ describe('LANGUAGE_DEFINITIONS', () => {
     expect(mandarin.splitsCompoundsIntoCharacters).toBe(true);
     expect(mandarin.scriptStudySets.map((set) => set.id)).toEqual([ScriptStudySetId.Zhuyin]);
     expect(mandarin.extraDefaultWordLists).toEqual([
-      { name: 'Components', kind: WordListKind.Components },
+      { name: 'Radicals', kind: WordListKind.Components },
     ]);
     expect(mandarin.extraSuggestedWordLists).toEqual([
       { name: 'Measure words', partOfSpeech: PartOfSpeech.MeasureWord },

@@ -41,7 +41,7 @@ export function useWordListRenameDelete(list: WordList | null, onRenamed: () => 
 
   const deleteList = async (): Promise<ListDeletionResult> => {
     if (!list) return ListDeletionResult.NotDeleted;
-    const message = `Remove ${list.name} from Word lists and Practice? Its words stay in All words and in any other lists they are in.`;
+    const message = `Remove "${list.name}" from "Word lists" and "Practice"? Its words stay in "All words" and in any other lists they are in.`;
     if (!(await confirm('Remove list?', message, 'Remove'))) return ListDeletionResult.NotDeleted;
     await wordListRepository.deleteList(list.id);
     return ListDeletionResult.Deleted;

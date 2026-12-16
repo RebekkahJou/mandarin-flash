@@ -210,6 +210,16 @@ export const USER_DATABASE_MIGRATIONS: readonly string[] = [
     'Travel words', 'Food and dining words', 'Errand words', 'School words', 'Work words'
   );
   `,
+  // The app's own list names go sentence case, and the Components list is called Radicals, the
+  // name learners know. Only lists still carrying the app's name are renamed.
+  `
+  UPDATE word_lists SET name = 'General vocabulary'
+    WHERE kind = 'general' AND name = 'General Vocabulary';
+  UPDATE word_lists SET name = 'Focus vocabulary'
+    WHERE kind = 'general' AND name = 'Focus Vocabulary';
+  UPDATE word_lists SET name = 'New words' WHERE kind = 'new_words' AND name = 'New Words';
+  UPDATE word_lists SET name = 'Radicals' WHERE kind = 'components' AND name = 'Components';
+  `,
 ];
 
 export async function migrateUserDatabase(database: SqlDatabase): Promise<void> {

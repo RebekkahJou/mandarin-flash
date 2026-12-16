@@ -14,7 +14,7 @@ describe('All words options', () => {
       );
     expect(labels(true, true)).toEqual([
       'Show zhuyin cards',
-      'Show components',
+      'Show radicals',
       'Show Retention words',
       'Show learning level',
     ]);

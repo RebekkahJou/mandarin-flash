@@ -12,6 +12,7 @@ import { useCardTextFit } from '../hooks/useCardTextFit';
 import { ENGLISH_FONT_FAMILY, colors, fontSizes, radii, spacing } from '../theme';
 import { ChineseText } from './ChineseText';
 import { CardCornerTab } from './CardCornerTab';
+import { CardShadow } from './CardShadow';
 import { CompactButton } from './CompactButton';
 import { InfoModal } from './InfoModal';
 import { PhoneticText } from './PhoneticText';
@@ -51,11 +52,6 @@ interface FlashcardProps {
 const SINGLE_CHARACTER_LENGTH = 1;
 /** Room above the character for the level badge and the variant form in the top corners. */
 const CARD_TOP_SPACE_FOR_BADGES = 56;
-/** The paper card is raised a little off the screen, with a soft shadow below. */
-const CARD_ELEVATION = 3;
-const CARD_SHADOW_OPACITY = 0.15;
-const CARD_SHADOW_RADIUS = 4;
-const CARD_SHADOW_OFFSET = { width: 0, height: 2 };
 const CARD_RULE_WIDTH = 1.5;
 /** How often the card reports its scroll position, for the "More" hint. */
 const SCROLL_EVENT_INTERVAL_MS = 32;
@@ -201,57 +197,63 @@ export function Flashcard({
   ) : null;
 
   return (
-    <View style={styles.card}>
-      <View style={styles.topRule} />
-      <View style={styles.scrollArea}>
-        <ScrollView
-          key={textFit.fitKey}
-          style={styles.scroll}
-          contentContainerStyle={styles.scrollContent}
-          scrollEnabled={textFit.isScrollEnabled}
-          persistentScrollbar
-          onLayout={textFit.onScrollLayout}
-          onContentSizeChange={textFit.onContentSizeChange}
-          onScroll={textFit.onScroll}
-          scrollEventThrottle={SCROLL_EVENT_INTERVAL_MS}
-        >
-          <Pressable
-            style={styles.content}
-            onPress={onReveal}
-            accessibilityRole="button"
-            accessibilityHint={revealHint}
+    <View style={styles.paper}>
+      <CardShadow />
+      <View style={styles.card}>
+        <View style={styles.topRule} />
+        <View style={styles.scrollArea}>
+          <ScrollView
+            key={textFit.fitKey}
+            style={styles.scroll}
+            contentContainerStyle={styles.scrollContent}
+            scrollEnabled={textFit.isScrollEnabled}
+            persistentScrollbar
+            onLayout={textFit.onScrollLayout}
+            onContentSizeChange={textFit.onContentSizeChange}
+            onScroll={textFit.onScroll}
+            scrollEventThrottle={SCROLL_EVENT_INTERVAL_MS}
           >
-            {cardFront}
-            <View style={styles.answer}>{answer}</View>
-          </Pressable>
-        </ScrollView>
-        {moreBelowHint}
-      </View>
-      {levelBadge}
-      {variantForm}
-      {/* Greyed out rather than hidden, so In a sentence never moves. Wraps at large text. */}
-      <View style={styles.cardActions}>
-        <CompactButton
-          label="Previous card"
-          onPress={onPreviousCard}
-          isDisabled={!canGoToPreviousCard}
-          isOutlined
-          isSmall
-        />
-        {sentencesButton}
-        <CompactButton label="Skip" onPress={onSkip} isDisabled={!canSkip} isOutlined isSmall />
-      </View>
+            <Pressable
+              style={styles.content}
+              onPress={onReveal}
+              accessibilityRole="button"
+              accessibilityHint={revealHint}
+            >
+              {cardFront}
+              <View style={styles.answer}>{answer}</View>
+            </Pressable>
+          </ScrollView>
+          {moreBelowHint}
+        </View>
+        {levelBadge}
+        {variantForm}
+        {/* Greyed out rather than hidden, so In a sentence never moves. Wraps at large text. */}
+        <View style={styles.cardActions}>
+          <CompactButton
+            label="Previous card"
+            onPress={onPreviousCard}
+            isDisabled={!canGoToPreviousCard}
+            isOutlined
+            isSmall
+          />
+          {sentencesButton}
+          <CompactButton label="Skip" onPress={onSkip} isDisabled={!canSkip} isOutlined isSmall />
+        </View>
 
-      <CardCornerTab />
+        <CardCornerTab />
 
-      <InfoModal isVisible={isVariantModalVisible} onClose={() => setIsVariantModalVisible(false)}>
-        <Text style={styles.modalLabel}>{variantLabels.name}</Text>
-        <ChineseText
-          text={variantText}
-          style={styles.modalCharacter}
-          spokenReading={word.reading}
-        />
-      </InfoModal>
+        <InfoModal
+          isVisible={isVariantModalVisible}
+          onClose={() => setIsVariantModalVisible(false)}
+        >
+          <Text style={styles.modalLabel}>{variantLabels.name}</Text>
+          <ChineseText
+            text={variantText}
+            style={styles.modalCharacter}
+            spokenReading={word.reading}
+          />
+        </InfoModal>
+      </View>
     </View>
   );
 }
@@ -303,7 +305,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false,
   },
-  // A sheet of index-card paper: raised a little, with a small shadow.
+  // A sheet of index-card paper, raised a little by CardShadow behind it.
+  paper: {
+    flex: 1,
+  },
   card: {
     flex: 1,
     backgroundColor: colors.surface,
@@ -314,11 +319,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.large,
     paddingTop: CARD_TOP_SPACE_FOR_BADGES,
     paddingBottom: spacing.medium,
-    elevation: CARD_ELEVATION,
-    shadowColor: colors.shadow,
-    shadowOpacity: CARD_SHADOW_OPACITY,
-    shadowRadius: CARD_SHADOW_RADIUS,
-    shadowOffset: CARD_SHADOW_OFFSET,
   },
   topRule: {
     position: 'absolute',

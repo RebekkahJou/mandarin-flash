@@ -148,5 +148,5 @@ export function bulkCharacterPartsQuestion(newCharacterCount: number): string {
     newCharacterCount === 1
       ? '1 individual character'
       : `${newCharacterCount} individual characters`;
-  return `Also add ${characters} from the new nouns to General Vocabulary, to study on their own?`;
+  return `Also add ${characters} from the new nouns to "General vocabulary", to study on their own?`;
 }

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { WordListSummary } from '../../data/repositories/wordListRepository';
 import { hasNoAddedWords } from '../../domain/starterVocabulary';
-import { LIST_SECTION_TITLES } from '../../domain/listSections';
+import { LIST_SECTION_TITLES, ListSection, canAddListsIn } from '../../domain/listSections';
 import { CompactButton } from '../../ui/components/CompactButton';
 import { DraggableReorderList } from '../../ui/components/DraggableReorderList';
 import { ListNameModal } from '../../ui/components/ListNameModal';
@@ -13,10 +13,12 @@ import { SectionNav } from '../../ui/components/SectionNav';
 import { SectionTitle } from '../../ui/components/SectionTitle';
 import { StarterVocabularyCard } from '../../ui/components/StarterVocabularyCard';
 import { WordListRow } from '../../ui/components/WordListRow';
+import { WordSetsModal } from '../../ui/components/WordSetsModal';
 import { useListSections } from '../../ui/hooks/useListSections';
 import { useStarterVocabulary } from '../../ui/hooks/useStarterVocabulary';
 import { useWordListManagement } from '../../ui/hooks/useWordListManagement';
 import { useWordListSummaries } from '../../ui/hooks/useWordListSummaries';
+import { useWordSets } from '../../ui/hooks/useWordSets';
 import { spacing } from '../../ui/theme';
 
 function openList(wordListId: number) {
@@ -30,7 +32,17 @@ export default function WordListsScreen() {
   const management = useWordListManagement(
     summaries.map((summary) => summary.list),
     refresh,
+    sections.section,
   );
+  const wordSets = useWordSets(() => void refresh());
+  const openWordSets = () => {
+    management.closeCreator();
+    wordSets.open();
+  };
+  const isTopicSection = sections.section === ListSection.TopicWords;
+  const wordSetsAction = isTopicSection
+    ? { label: 'Add topic word sets', onPress: openWordSets }
+    : undefined;
   const starterVocabulary = useStarterVocabulary(() => void refresh());
   // Summaries are empty until they load; a profile always has lists, so that isn't "no words".
   const isProfileEmpty = summaries.length > 0 && hasNoAddedWords(summaries);
@@ -65,9 +77,17 @@ export default function WordListsScreen() {
   const sectionNav =
     sections.hasSeveralSections && sections.section ? (
       <SectionNav
-        sections={sections.sections}
+        items={sections.navItems}
         selectedSection={sections.section}
         onSelect={sections.selectSection}
+      />
+    ) : null;
+  const newListButton =
+    sections.section && canAddListsIn(sections.section) ? (
+      <CompactButton
+        label="+"
+        accessibilityLabel="New word list"
+        onPress={management.openCreator}
       />
     ) : null;
   const isScrollEnabled = !management.isDragging;
@@ -87,18 +107,14 @@ export default function WordListsScreen() {
       <View style={styles.sectionArea}>
         {sectionNav}
         <View style={styles.sectionLists}>
+          <View style={styles.reorderRow}>
+            <CompactButton label={reorderLabel} onPress={management.toggleReordering} isOutlined />
+          </View>
           <View style={styles.listsHeader}>
             <View style={styles.listsTitle}>
               <SectionTitle title={sectionTitle} />
             </View>
-            <CompactButton
-              label="+"
-              accessibilityLabel="New word list"
-              onPress={management.openCreator}
-            />
-          </View>
-          <View style={styles.reorderRow}>
-            <CompactButton label={reorderLabel} onPress={management.toggleReordering} isOutlined />
+            {newListButton}
           </View>
           {listRows}
         </View>
@@ -114,7 +130,10 @@ export default function WordListsScreen() {
         onCancel={management.closeCreator}
         suggestedNames={management.suggestedListNames}
         onPickSuggestion={(name) => void management.createSuggestedList(name)}
+        isNameEntryShown={management.canNameLists}
+        extraAction={wordSetsAction}
       />
+      <WordSetsModal {...wordSets.modal} />
     </ScreenContainer>
   );
 }

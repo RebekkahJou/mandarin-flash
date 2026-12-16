@@ -9,10 +9,10 @@ import { FrequencyTier } from '../frequencyTier';
 import { WordListKind } from '../wordList';
 
 const LISTS: ListForAllWords[] = [
-  { id: 1, name: 'General Vocabulary', kind: WordListKind.General, isHidden: false },
+  { id: 1, name: 'General vocabulary', kind: WordListKind.General, isHidden: false },
   { id: 2, name: 'Nouns', kind: WordListKind.PartOfSpeech, isHidden: false },
   { id: 3, name: 'Zhuyin', kind: WordListKind.ScriptStudy, isHidden: true },
-  { id: 4, name: 'Components', kind: WordListKind.Components, isHidden: true },
+  { id: 4, name: 'Radicals', kind: WordListKind.Components, isHidden: true },
 ];
 
 const SHOW_ALL: AllWordsViewOptions = {
@@ -25,13 +25,13 @@ const newWord = { frequencyTier: FrequencyTier.HighIncidence };
 
 describe('describeWordLists', () => {
   it('names shown lists in order', () => {
-    expect(describeWordLists([2, 1], LISTS)).toBe('General Vocabulary, Nouns');
+    expect(describeWordLists([2, 1], LISTS)).toBe('General vocabulary, Nouns');
   });
 
   it('names hidden lists when the word is in no shown list', () => {
     expect(describeWordLists([3], LISTS)).toBe('In hidden list: Zhuyin');
-    expect(describeWordLists([3, 4], LISTS)).toBe('In hidden lists: Zhuyin, Components');
-    expect(describeWordLists([1, 3], LISTS)).toBe('General Vocabulary');
+    expect(describeWordLists([3, 4], LISTS)).toBe('In hidden lists: Zhuyin, Radicals');
+    expect(describeWordLists([1, 3], LISTS)).toBe('General vocabulary');
   });
 
   it('says when a word is in no list', () => {

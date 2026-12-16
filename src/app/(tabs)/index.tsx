@@ -123,7 +123,7 @@ export default function PracticeSetupScreen() {
   const sectionNav =
     sections.hasSeveralSections && sections.section ? (
       <SectionNav
-        sections={sections.sections}
+        items={sections.navItems}
         selectedSection={sections.section}
         onSelect={sections.selectSection}
       />
@@ -165,6 +165,7 @@ export default function PracticeSetupScreen() {
           />
           <Text style={styles.practiceSettingsSummary}>{settingsSummary}</Text>
         </View>
+        <View style={styles.rule} />
         {listsArea}
         {savedTimesSection}
       </ScrollView>
@@ -214,6 +215,11 @@ const styles = StyleSheet.create({
   },
   lists: {
     gap: spacing.small,
+  },
+  // Sets Practice settings apart from the lists below, like the footer's top border.
+  rule: {
+    height: 1,
+    backgroundColor: colors.border,
   },
   sectionArea: {
     flexDirection: 'row',

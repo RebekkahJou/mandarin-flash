@@ -141,7 +141,7 @@ describe('updateSavedReadings', () => {
       await setUp();
     const mainland = await saveWord('xiu1 xi5', 'Verbs', ['to rest']);
     await wordListRepository.addWordToLists(mainland.id, [
-      { wordListId: listId('Focus Vocabulary') },
+      { wordListId: listId('Focus vocabulary') },
     ]);
     await wordRepository.assignStarterSet(mainland.id, 2);
     await createReviewEventRepository(database).recordReviewEvent({
@@ -159,7 +159,7 @@ describe('updateSavedReadings', () => {
     expect(kept).toMatchObject({ definitions: ['rest'], frequencyTier: FrequencyTier.Retention });
     const verbs = await wordListRepository.getListWithEntries(listId('Verbs'));
     expect(verbs?.length).toBe(1);
-    const focus = await wordListRepository.getListWithEntries(listId('Focus Vocabulary'));
+    const focus = await wordListRepository.getListWithEntries(listId('Focus vocabulary'));
     expect(focus?.words.map((entry) => entry.word.id)).toEqual([taiwan.id]);
     const events = await database.getAll<{ word_id: number }>('SELECT word_id FROM review_events');
     expect(events).toEqual([{ word_id: taiwan.id }]);

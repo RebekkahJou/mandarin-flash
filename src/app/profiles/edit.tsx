@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { PROFILE_ICONS } from '../../domain/profileIcons';
 import { MAX_PROFILE_NAME_LENGTH } from '../../domain/profileName';
 import { ChoiceChips } from '../../ui/components/ChoiceChips';
+import { DeleteButton } from '../../ui/components/DeleteButton';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
 import { SectionTitle } from '../../ui/components/SectionTitle';
@@ -24,9 +25,7 @@ const ORIGINAL_PROFILE_NOTE =
 export default function EditProfileScreen() {
   const profile = useEditProfile();
   const deleteSection = profile.canDelete ? (
-    <View style={styles.buttonRow}>
-      <PrimaryButton label="Delete this profile" onPress={profile.remove} isOutlined />
-    </View>
+    <DeleteButton label="Delete this profile" onPress={profile.remove} />
   ) : (
     <Text style={styles.hint}>{ORIGINAL_PROFILE_NOTE}</Text>
   );
@@ -43,14 +42,14 @@ export default function EditProfileScreen() {
         style={styles.input}
         returnKeyType="done"
       />
-      <Text style={styles.hint}>{profile.languageName}</Text>
-      <View style={styles.buttonRow}>
-        <PrimaryButton label="Save" onPress={profile.save} />
-      </View>
+      <SectionTitle title="Language" />
+      <Text style={styles.body}>{profile.languageName}</Text>
       <SectionTitle title="Badge icon" />
       <Text style={styles.hint}>{ICON_HINT}</Text>
       <ChoiceChips choices={ICON_CHOICES} selectedValue={selectedIcon} onSelect={chooseIcon} />
-      {deleteSection}
+      <PrimaryButton label="Save" onPress={profile.save} isProminent />
+      {/* Kept well apart from Save, so the profile isn't deleted by a slip of the finger. */}
+      <View style={styles.deleteArea}>{deleteSection}</View>
     </ScreenContainer>
   );
 }
@@ -70,7 +69,11 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.textSecondary,
   },
-  buttonRow: {
-    flexDirection: 'row',
+  body: {
+    fontSize: fontSizes.body,
+    color: colors.textPrimary,
+  },
+  deleteArea: {
+    marginTop: spacing.extraLarge,
   },
 });
