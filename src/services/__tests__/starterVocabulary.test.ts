@@ -85,7 +85,7 @@ describe('starter vocabulary', () => {
     });
   });
 
-  it('adds each word to \"General vocabulary\" and its word type list, creating missing lists', async () => {
+  it('adds each word to "General vocabulary" and its word type list, creating missing lists', async () => {
     const services = await setUp();
     const addition = await addStarterSet(services, 1);
     expect(addition.addedWords.map((word) => word.headword)).toEqual(['我', '走', '你好']);

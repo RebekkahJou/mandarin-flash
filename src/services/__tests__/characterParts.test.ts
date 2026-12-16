@@ -88,7 +88,7 @@ describe('characterParts', () => {
     expect(partsToAdd(parts).map((part) => part.character)).toEqual(['雜', '貨']);
   });
 
-  it('adds only the chosen characters to \"General vocabulary\" and links all known parts', async () => {
+  it('adds only the chosen characters to "General vocabulary" and links all known parts', async () => {
     const { services, addWord } = await setUp();
     const existingShop = await addWord('店', 'dian4');
     const compound = await addWord('雜貨店', 'za2 huo4 dian4');
