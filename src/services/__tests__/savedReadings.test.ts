@@ -17,7 +17,7 @@ import type { DictionaryForm } from '../dictionaryLookup';
 import { createDictionaryLookup } from '../dictionaryLookup';
 import { formatCrossReferences } from '../meaningCrossReferences';
 import type { SavedReadingServices } from '../savedReadings';
-import { updateSavedReadings } from '../savedReadings';
+import { savedDataUpdateKey, updateSavedReadings } from '../savedReadings';
 
 const TRADITIONAL: DictionaryForm = {
   readsVariants: false,
@@ -84,6 +84,20 @@ describe('updateSavedReadings', () => {
     ]);
     const [entry] = await wordListRepository.listEntryMeanings(services.profileId);
     expect(entry.meanings).toEqual(['one tenth of a tael 兩 (liǎng)']);
+  });
+
+  it('quotes the current reading in saved meanings and list meanings', async () => {
+    const { services, wordRepository, wordListRepository, listId, saveWord } = await setUp();
+    const word = await saveWord('xiu1 xi2', 'Verbs', ['to take 休息 (xiū xi)']);
+    await wordListRepository.addWordToLists(word.id, [
+      { wordListId: listId('Phrases'), definitionsOverride: ['a break, 休息 (xiū xi)'] },
+    ]);
+
+    await updateSavedReadings(services);
+
+    expect((await wordRepository.getWord(word.id))?.definitions).toEqual(['to take 休息 (xiū xí)']);
+    const [entry] = await wordListRepository.listEntryMeanings(services.profileId);
+    expect(entry.meanings).toEqual(['a break, 休息 (xiū xí)']);
   });
 
   it('removes corrected meanings and writes out abbreviations in saved words and lists', async () => {
@@ -160,5 +174,12 @@ describe('updateSavedReadings', () => {
     const rest = await saveWord('xiu1 xi5', 'Verbs');
     expect(await updateSavedReadings(services)).toBe(0);
     expect((await wordRepository.getWord(rest.id))?.reading).toBe('xiu1 xi5');
+  });
+});
+
+describe('savedDataUpdateKey', () => {
+  it('names the pack, its version and the correction rules', () => {
+    expect(savedDataUpdateKey('mandarin', 19)).toMatch(/^mandarin:19:\d+$/);
+    expect(savedDataUpdateKey('mandarin', 19)).not.toBe(savedDataUpdateKey('mandarin', 20));
   });
 });

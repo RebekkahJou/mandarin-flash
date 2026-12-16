@@ -4,10 +4,12 @@ import type { WordRepository } from '../data/repositories/wordRepository';
 import { planMeaningUpdates } from '../domain/savedMeaningUpdates';
 import { planReadingUpdates } from '../domain/savedReadingUpdates';
 import type { DictionaryLookup } from './dictionaryLookup';
+import type { QuotedReadings } from './meaningCrossReferences';
+import { quotedReadingsFrom, withCurrentQuotedReadings } from './meaningCrossReferences';
 
 export interface SavedReadingServices {
   profileId: number;
-  /** Identifies the pack's data, e.g. "mandarin:3"; the update runs once per value. */
+  /** The pack and correction rules (see savedDataUpdateKey); the update runs once per value. */
   packVersionKey: string;
   dictionaryLookup: Pick<DictionaryLookup, 'replacedReadings' | 'correctSavedMeanings'>;
   wordRepository: WordRepository;
@@ -16,6 +18,16 @@ export interface SavedReadingServices {
 }
 
 const UPDATED_FOR_PACK_KEY = 'savedReadingsUpdatedForPack';
+
+/**
+ * Bumped when the app changes how saved meanings are corrected (e.g. more shorthand written out),
+ * so installed packs, which aren't rebuilt, still get the update once more.
+ */
+const SAVED_MEANING_RULES_VERSION = 2;
+
+export function savedDataUpdateKey(packId: string, packVersion: number): string {
+  return `${packId}:${packVersion}:${SAVED_MEANING_RULES_VERSION}`;
+}
 
 /** Updates in progress, by profile, so two screens loading at once don't update twice. */
 const updatesInProgress = new Map<number, Promise<number>>();
@@ -34,15 +46,21 @@ export function updateSavedReadings(services: SavedReadingServices): Promise<num
   return update;
 }
 
-async function updateSavedMeanings(services: SavedReadingServices): Promise<void> {
+async function updateSavedMeanings(
+  services: SavedReadingServices,
+  quotedReadings: QuotedReadings,
+): Promise<void> {
   const { profileId, wordRepository, wordListRepository } = services;
-  const { correctSavedMeanings } = services.dictionaryLookup;
+  const correct = (meanings: readonly string[], wordForms: readonly string[]) =>
+    services.dictionaryLookup
+      .correctSavedMeanings(meanings, wordForms)
+      .map((meaning) => withCurrentQuotedReadings(meaning, quotedReadings));
   const wordMeanings = await wordRepository.listWordMeanings(profileId);
-  for (const { id, meanings } of planMeaningUpdates(wordMeanings, correctSavedMeanings)) {
+  for (const { id, meanings } of planMeaningUpdates(wordMeanings, correct)) {
     await wordRepository.setWordMeanings(id, meanings);
   }
   const entryMeanings = await wordListRepository.listEntryMeanings(profileId);
-  for (const { id, meanings } of planMeaningUpdates(entryMeanings, correctSavedMeanings)) {
+  for (const { id, meanings } of planMeaningUpdates(entryMeanings, correct)) {
     await wordListRepository.setEntryDefinitions(id, meanings);
   }
 }
@@ -59,7 +77,7 @@ async function runUpdate(services: SavedReadingServices): Promise<number> {
   for (const { wordId, newReading } of updates) {
     await wordRepository.changeWordReading(wordId, newReading);
   }
-  await updateSavedMeanings(services);
+  await updateSavedMeanings(services, quotedReadingsFrom(packReadings));
   await settingsRepository.saveInternalValue(profileId, UPDATED_FOR_PACK_KEY, packVersionKey);
   return updates.length;
 }

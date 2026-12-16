@@ -186,5 +186,9 @@ Final totals: 262 removed, 735 kept for their theme only, 14 kept.
 - **Later:** for downloaded packs (German onward), themes belong in the pack itself (a column on
   sentences, pack schema 6) rather than in app code.
 
-Still to do: a phone check with a temporary profile (a word whose sentences were removed or
-themed, e.g. 企, 死, 酒, 天); later, a fresh Tatoeba download to refill gaps, audited the same way.
+Phone check (debug build, 2026-12-16, temporary profile, deleted after): passed. 企 shows no
+suicide sentence (the pack has none left); 死 shows its death sentence ("He didn't fear death.")
+and 酒 its alcohol ones; 天 shows no "Oh my God" (those are themed Religion, still in the pack);
+祖父 and 走 show only everyday sentences.
+
+Still to do: a fresh Tatoeba download to refill gaps, audited the same way.

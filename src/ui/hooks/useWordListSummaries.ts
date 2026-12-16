@@ -7,7 +7,7 @@ import type { ListForAllWords } from '../../domain/allWordsView';
 import { countAllWords } from '../../domain/allWordsView';
 import { allWordsViewOptions } from '../../services/allWordsOptions';
 import { fillPendingComponentLists } from '../../services/componentsList';
-import { updateSavedReadings } from '../../services/savedReadings';
+import { savedDataUpdateKey, updateSavedReadings } from '../../services/savedReadings';
 import { useAppServices, useSettings } from '../AppServicesContext';
 
 interface WordsForCount {
@@ -38,7 +38,7 @@ export function useWordListSummaries() {
   const refresh = useCallback(async () => {
     await updateSavedReadings({
       profileId,
-      packVersionKey: `${packId}:${packVersion}`,
+      packVersionKey: savedDataUpdateKey(packId, packVersion),
       dictionaryLookup,
       wordRepository,
       wordListRepository,

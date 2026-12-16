@@ -13,6 +13,33 @@ describe('expandAbbreviations', () => {
   it('leaves words that only contain the letters alone', () => {
     expect(expandAbbreviations('asthma; Lisbon; sbe; Sb')).toBe('asthma; Lisbon; sbe; Sb');
   });
+
+  it('writes out dotted shorthand wherever it ends', () => {
+    expect(expandAbbreviations('lit. to breathe; fig. to agree (usu. derog.)')).toBe(
+      'literally to breathe; figuratively to agree (usually derogatory)',
+    );
+    expect(expandAbbreviations('(coll.) top; abbr. for 企業 (qǐ yè), esp. large ones')).toBe(
+      '(colloquial) top; abbreviation for 企業 (qǐ yè), especially large ones',
+    );
+    expect(expandAbbreviations('also pr. pōu (e.g. in 剖析); cf. 析, i.e. to split')).toBe(
+      'also pronounced pōu (for example in 剖析); compare 析, that is to split',
+    );
+    expect(expandAbbreviations('Gen Z, a.k.a. zoomers; (math.) map; colon (punct.)')).toBe(
+      'Gen Z, also known as zoomers; (mathematics) map; colon (punctuation)',
+    );
+  });
+
+  it('reads "c." as century after an ordinal and as circa before a year', () => {
+    expect(expandAbbreviations('Ahab (9th c. BC); (term coined c. 1920s)')).toBe(
+      'Ahab (9th century BC); (term coined around 1920s)',
+    );
+  });
+
+  it('leaves look-alike words, capitals and unlisted shorthand alone', () => {
+    expect(expandAbbreviations('split; literal; Lit. Fig. 1; p.l.c.; Citrus medica var. x')).toBe(
+      'split; literal; Lit. Fig. 1; p.l.c.; Citrus medica var. x',
+    );
+  });
 });
 
 describe('isRemovedMeaning', () => {

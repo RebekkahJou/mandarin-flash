@@ -1,4 +1,8 @@
-import { formatCrossReferences } from '../meaningCrossReferences';
+import {
+  formatCrossReferences,
+  quotedReadingsFrom,
+  withCurrentQuotedReadings,
+} from '../meaningCrossReferences';
 
 describe('formatCrossReferences', () => {
   it('shows the profile script and tone-marked pinyin', () => {
@@ -37,5 +41,38 @@ describe('formatCrossReferences', () => {
   it('leaves plain characters and meanings without references alone', () => {
     expect(formatCrossReferences('benevolence 仁', false)).toBe('benevolence 仁');
     expect(formatCrossReferences('money', false)).toBe('money');
+  });
+});
+
+describe('withCurrentQuotedReadings', () => {
+  const QUOTED_READINGS = quotedReadingsFrom(
+    new Map([
+      ['企業', [{ reading: 'qi4 ye4', replacedReading: 'qi3 ye4' }]],
+      [
+        '和',
+        [
+          { reading: 'he2', replacedReading: '' },
+          { reading: 'han4', replacedReading: 'he2' },
+        ],
+      ],
+      ['蒙', [{ reading: 'Meng2', replacedReading: 'Meng3' }]],
+    ]),
+  );
+
+  it('swaps a quoted reading the pack replaced for the current one', () => {
+    expect(withCurrentQuotedReadings('company (abbr. for 企業 (qǐ yè))', QUOTED_READINGS)).toBe(
+      'company (abbr. for 企業 (qì yè))',
+    );
+    expect(withCurrentQuotedReadings('Mongol 蒙 (Měng)', QUOTED_READINGS)).toBe('Mongol 蒙 (Méng)');
+  });
+
+  it('keeps readings that are still current, other words and plain brackets', () => {
+    const meaning = 'and 和 (hé); 走 (zǒu); company (big)';
+    expect(withCurrentQuotedReadings(meaning, QUOTED_READINGS)).toBe(meaning);
+  });
+
+  it('changes nothing without replaced readings', () => {
+    const meaning = 'abbr. for 企業 (qǐ yè)';
+    expect(withCurrentQuotedReadings(meaning, new Map())).toBe(meaning);
   });
 });

@@ -12,6 +12,8 @@ import { hasOtherProfanity } from './sentenceProfanity';
 import type { LanguageId } from '../domain/language';
 import type { MeaningRemoval } from '../domain/meaningCorrections';
 import { correctMeanings } from '../domain/meaningCorrections';
+import type { QuotedReadings } from './meaningCrossReferences';
+import { quotedReadingsFrom, withCurrentQuotedReadings } from './meaningCrossReferences';
 import type { PartOfSpeech } from '../domain/partOfSpeech';
 import { PartOfSpeech as PartsOfSpeech, hasPartOfSpeech } from '../domain/partOfSpeech';
 import type { StarterWordType } from '../domain/starterVocabulary';
@@ -139,12 +141,13 @@ function definitionCandidatesFrom(
 }
 
 /** The variant columns are empty when they match the headword's. */
-function toDictionaryEntry(row: PackEntryRow, form: DictionaryForm): DictionaryEntry {
+function toDictionaryEntry(
+  row: PackEntryRow,
+  form: DictionaryForm,
+  formatMeaning: (meaning: string) => string = form.formatMeaning ?? unchangedMeaning,
+): DictionaryEntry {
   const hasVariant = row.variant !== '';
-  const packCandidates = definitionCandidatesFrom(
-    row.glosses,
-    form.formatMeaning ?? unchangedMeaning,
-  );
+  const packCandidates = definitionCandidatesFrom(row.glosses, formatMeaning);
   const definitionCandidates = form.orderMeanings?.(packCandidates) ?? packCandidates;
   if (!form.readsVariants) {
     return {
@@ -264,10 +267,25 @@ export function createDictionaryLookup(
     );
   }
 
+  let quotedReadingsLoad: Promise<QuotedReadings> | null = null;
+
+  /** Read once and kept, since every word's meanings may quote a replaced reading. */
+  function quotedReadings(): Promise<QuotedReadings> {
+    quotedReadingsLoad ??= replacedReadings().then(quotedReadingsFrom);
+    return quotedReadingsLoad;
+  }
+
+  /** Formats pack meanings for this language, with the pack's current readings quoted. */
+  async function meaningFormatter(): Promise<(meaning: string) => string> {
+    const formatMeaning = form.formatMeaning ?? unchangedMeaning;
+    const readings = await quotedReadings();
+    return (meaning) => withCurrentQuotedReadings(formatMeaning(meaning), readings);
+  }
+
   /** All readings of the word, most common first. */
   async function lookUp(headword: string): Promise<DictionaryEntry[]> {
-    const rows = await findRows(headword);
-    return mergeSameReadings(rows.map((row) => toDictionaryEntry(row, form)));
+    const [rows, formatMeaning] = await Promise.all([findRows(headword), meaningFormatter()]);
+    return mergeSameReadings(rows.map((row) => toDictionaryEntry(row, form, formatMeaning)));
   }
 
   async function findKnownWordsInBatch(batch: readonly string[]): Promise<string[]> {
@@ -351,10 +369,11 @@ export function createDictionaryLookup(
        ORDER BY starter_words.position, entries.rank`,
       [setNumber],
     );
+    const formatMeaning = await meaningFormatter();
     const wordsByPosition = new Map<number, StarterWord>();
     for (const row of rows) {
       if (!isStarterWordType(row.part_of_speech)) continue;
-      const entry = toDictionaryEntry(row, form);
+      const entry = toDictionaryEntry(row, form, formatMeaning);
       const existing = wordsByPosition.get(row.position);
       const merged = existing ? mergeSameReadings([existing.entry, entry])[0] : entry;
       wordsByPosition.set(row.position, {
