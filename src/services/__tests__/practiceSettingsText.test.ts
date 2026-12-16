@@ -1,0 +1,21 @@
+import { CardFront } from '../../domain/cardFront';
+import { cardFrontChoices, practiceSettingsSummary } from '../practiceSettingsText';
+
+describe('practice settings text', () => {
+  it('names the word side after the language', () => {
+    expect(cardFrontChoices('character')).toEqual([
+      { value: CardFront.Word, label: 'Show character first' },
+      { value: CardFront.Meanings, label: 'Show English meanings first' },
+    ]);
+    expect(cardFrontChoices('German word')[0].label).toBe('Show German word first');
+  });
+
+  it('sums up the set size and card front', () => {
+    expect(practiceSettingsSummary(20, CardFront.Word, 'character')).toBe(
+      '20 cards, character first',
+    );
+    expect(practiceSettingsSummary(40, CardFront.Meanings, 'character')).toBe(
+      '40 cards, English meanings first',
+    );
+  });
+});

@@ -3,12 +3,14 @@ import {
   MEANING_MATCH_OPTION_COUNT,
   MEANING_MATCH_PICK_LIST_SIZE,
   addMeaningMatchAnswer,
+  meaningMatchClue,
   meaningMatchOptions,
   meaningMatchPickList,
   meaningMatchTurn,
   meaningMatchWinner,
   parseMeaningMatchRoundCount,
 } from '../meaningMatch';
+import { HIDDEN_CHARACTER } from '../hiddenWordMeanings';
 import type { SharedWordPair } from '../sharedWords';
 import { makeWord, seededRandom } from './testWords';
 
@@ -32,12 +34,38 @@ describe('meaningMatchTurn', () => {
   });
 });
 
+describe('meaningMatchClue', () => {
+  it("shows the picker's meanings with both players' forms of the word hidden", () => {
+    const pair: SharedWordPair = {
+      first: makeWord(1, { headword: '們', definitions: ['plural marker (as in 我們 (wǒ men))'] }),
+      second: makeWord(2, { headword: '们', definitions: ['plural marker (as in 我们 (wǒ men))'] }),
+    };
+
+    expect(meaningMatchClue(pair, GamePlayer.Second)).toEqual([
+      `plural marker (as in 我${HIDDEN_CHARACTER} (wǒ ${HIDDEN_CHARACTER}))`,
+    ]);
+  });
+});
+
 describe('meaningMatchPickList', () => {
   it('offers up to 20 shared words', () => {
     expect(meaningMatchPickList(makePairs(30), seededRandom(1))).toHaveLength(
       MEANING_MATCH_PICK_LIST_SIZE,
     );
     expect(meaningMatchPickList(makePairs(6), seededRandom(1))).toHaveLength(6);
+  });
+
+  it('leaves out words the picker already chose', () => {
+    const pairs = makePairs(6);
+    const pickList = meaningMatchPickList(pairs, seededRandom(1), [pairs[0], pairs[4]]);
+    expect(pickList).toHaveLength(4);
+    expect(pickList.map((pair) => pair.first.id)).not.toContain(1);
+    expect(pickList.map((pair) => pair.first.id)).not.toContain(5);
+  });
+
+  it('offers every word again once all have been chosen', () => {
+    const pairs = makePairs(2);
+    expect(meaningMatchPickList(pairs, seededRandom(1), pairs)).toHaveLength(2);
   });
 });
 

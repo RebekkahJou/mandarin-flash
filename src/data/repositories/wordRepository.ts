@@ -4,10 +4,11 @@ import type { SavedMeanings } from '../../domain/savedMeaningUpdates';
 import type { Word } from '../../domain/word';
 import { WordListKind, allMeaningsOf } from '../../domain/wordList';
 import type { SqlDatabase } from '../sqlDatabase';
-import type { WordRow } from './rowMappers';
+import type { WordMeaningsRow, WordRow } from './rowMappers';
 import {
   WORD_COLUMNS,
   parseDefinitions,
+  savedMeaningsFrom,
   serializeDefinitions,
   toFrequencyTier,
   toWord,
@@ -177,11 +178,11 @@ export function createWordRepository(database: SqlDatabase) {
 
   /** Each word's own meanings, for updating saved copies when the pack's meanings change. */
   async function listWordMeanings(profileId: number): Promise<SavedMeanings[]> {
-    const rows = await database.getAll<{ id: number; definitions: string }>(
-      'SELECT id, definitions FROM words WHERE profile_id = ?',
+    const rows = await database.getAll<WordMeaningsRow & { definitions: string }>(
+      'SELECT id, headword, variant, definitions FROM words WHERE profile_id = ?',
       [profileId],
     );
-    return rows.map((row) => ({ id: row.id, meanings: parseDefinitions(row.definitions) }));
+    return rows.map((row) => savedMeaningsFrom(row, row.definitions));
   }
 
   async function setWordMeanings(wordId: number, meanings: readonly string[]): Promise<void> {

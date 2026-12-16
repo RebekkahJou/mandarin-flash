@@ -27,6 +27,11 @@ export function downgradeTier(currentTier: FrequencyTier): FrequencyTier {
   return FREQUENCY_TIERS_IN_ORDER[Math.min(currentIndex + 1, lowestIndex)];
 }
 
+/** Retention words can't move further down, so Learned does nothing for them. */
+export function canMarkLearned(currentTier: FrequencyTier): boolean {
+  return downgradeTier(currentTier) !== currentTier;
+}
+
 export function isFrequencyTier(value: string): value is FrequencyTier {
   return (FREQUENCY_TIERS_IN_ORDER as readonly string[]).includes(value);
 }

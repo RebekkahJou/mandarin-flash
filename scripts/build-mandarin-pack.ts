@@ -40,6 +40,8 @@ import {
   writeStarterWords,
 } from './lib/starterWordsFile';
 import { applyTaiwanReadings, readTaiwanReadingFiles } from './lib/taiwanReadingsFile';
+import { MANDARIN_MEANING_REMOVALS } from '../src/services/languages/mandarinMeaningRemovals';
+import { applyMeaningCorrections } from './lib/packMeaningCorrections';
 import { parseWordSetEntriesFile, parseWordSetsFile, writeWordSets } from './lib/wordSetsFile';
 
 /** Short sentences are easiest for learners and keep the bundle small. */
@@ -139,6 +141,8 @@ function main(): void {
     MANDARIN_TAIWAN_READING_CORRECTIONS_PATH,
   );
   applyTaiwanReadings(database, taiwanReadings);
+  for (const problem of applyMeaningCorrections(database, MANDARIN_MEANING_REMOVALS))
+    console.error(problem);
   const starterWords = parseStarterWordsFile(readFileSync(MANDARIN_STARTER_WORDS_PATH, 'utf8'));
   // A dictionary update can drop a reading; report it so the word list gets fixed.
   for (const problem of findStarterWordProblems(database, starterWords)) console.error(problem);

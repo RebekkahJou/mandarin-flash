@@ -1,8 +1,9 @@
 # German plan (Phase 8, first new language)
 
-Status: **draft for the user's decision** (2026-12-06). The user is choosing between this and the
-iOS port (docs/ios-port-plan.md). Background decisions live in docs/multi-language-plan.md
-("Target languages", "Word-type lists", "Pack format").
+Status: **chosen 2026-12-11: German comes before the iOS port** (docs/ios-port-plan.md follows
+it). Work starts once the questions under "Decisions for the user" are answered. Background
+decisions live in docs/multi-language-plan.md ("Target languages", "Word-type lists", "Pack
+format").
 
 ## Why German first
 
@@ -20,6 +21,30 @@ reading) is reused by the languages after it.
   (Play Asset Delivery), `storePackCatalog.json`, pack install rules, About-screen licenses.
 - Profiles per language, the language tabs on "Who's practicing?", copying profiles to a new
   language, games matching words across languages by English meaning.
+
+## What the Mandarin code assumes (found 2026-12-11)
+
+Places step 1 to 3 must make language-neutral, so German doesn't inherit Mandarin behaviour:
+
+- **Readings are required.** `reading` is `NOT NULL` in the pack schema (src/data/packSchema.ts)
+  and on saved words. German stores an empty reading, and every place that shows one hides it:
+  `PhoneticText` is used in 8 files (Flashcard, WordRow, CheckableWordRows, GameCard,
+  StudyCardAnswer, word details, Enter a word), and `reading` appears in 17 screen and component
+  files.
+- **CC-CEDICT-only meaning handling.** `formatCrossReferences` (src/services/meaningCrossReferences.ts)
+  and the "sb"/"sth" expansion (src/domain/meaningCorrections.ts) are written for CC-CEDICT. They
+  already run through the language bundle's `formatMeaning`, so German supplies its own (likely
+  none at first; Wiktionary writes "someone" and "something" in full). Meaning removals work the
+  same way: a `germanMeaningRemovals.ts` list when needed.
+- **Hiding the word in its own meanings** (src/domain/hiddenWordMeanings.ts, added for
+  meanings-first cards and meaning match) matches Han characters only. German meanings also quote
+  the word ("see Hund", "plural of Haus"), so German needs a whole-word, case-insensitive version
+  that also hides inflected forms. Move the choice behind the language adapter.
+- **Han script checks** in chineseConverter.ts, meaningCrossReferences.ts and packValidation.ts
+  are Mandarin-only paths; check each is reached only through the Mandarin adapter or pack.
+- **Already language-neutral:** the card front setting reads "Show German word first" from the
+  definition's `headwordName`; "Also:" same-meaning words compare English meanings; games pair
+  words across languages by English meaning.
 
 ## Data sources (all open-licensed; record each in docs/THIRD_PARTY.md and on About)
 
@@ -89,6 +114,25 @@ OCR pack), compound splitting, audio (none planned; the app has no speech).
 6. **Fonts:** the bundled fonts are Chinese subsets. Use the phone's own font for German, or bundle
    one small open-licensed Latin font (well under 1 MB) so cards look the same on every phone?
 7. **First release's topic sets:** which 5 or so topics to curate first.
+
+Questions 8 to 13, answered 2026-12-15:
+
+8. **Who checks the German content:** the user doesn't read German, so the starter sets, topic
+   sets, profanity list and any meaning removals wait for a German-reading tester from the beta
+   testers. A friend of the user who is learning German will be a beta user. _Open: find a tester
+   who can review the curated content before step 7; a learner can test the app but may not
+   catch wrong meanings._
+9. **Nouns are stored with their gender:** the headword is the bare noun (_Hund_), with gender
+   (and plural, see question 2) in their own fields, so search, sorting and Find words in text
+   match "Hund". How the card shows it is question 1.
+10. **Separable verbs in Find words in text** (_ich rufe dich an_ → _anrufen_): **to discuss
+    more later.** Until then, each word is looked up on its own (_rufe_ → _rufen_).
+11. **Old spellings** (_daß_, _Photographie_): **the user is researching this.** Don't build
+    anything for them until then.
+12. **A der/die/das practice mode** (shown a noun, choose its article): **post-MVP, a nice to
+    have.** Store gender as a fixed set of values (not free text) so the mode can use it later.
+13. **Testing route: yes.** Test the German pack by installing it from a file signed with the
+    development key; add the Play download only for release.
 
 ## Before releasing the German pack
 

@@ -9,6 +9,7 @@ import {
 } from '../../domain/newWordsList';
 import { PRACTICE_SET_SIZES } from '../../domain/practiceSetBuilder';
 import { WORD_BASICS_TITLE } from '../../domain/wordList';
+import { cardFrontChoices } from '../../services/practiceSettingsText';
 import { useAppServices, useSettings } from '../../ui/AppServicesContext';
 import { AccessibilitySettings } from '../../ui/components/AccessibilitySettings';
 import { Checkboxes } from '../../ui/components/Checkboxes';
@@ -103,7 +104,7 @@ const NEW_WORDS_HINT =
 
 export default function SettingsScreen() {
   const { settings, updateSetting } = useSettings();
-  const { variantName } = useAppServices().languageBundle.definition;
+  const { variantName, headwordName } = useAppServices().languageBundle.definition;
   const profileSwitcher = useProfileSwitcher();
   const zhuyinStudy = useZhuyinStudy();
   const learnZhuyinSelection = new Set(zhuyinStudy.isOn ? [LEARN_ZHUYIN_OPTION] : []);
@@ -179,6 +180,7 @@ export default function SettingsScreen() {
     </>
   ) : null;
   const variantSectionTitle = `${variantName} characters`;
+  const frontChoices = cardFrontChoices(headwordName);
   const variantHint = `How to show the ${variantName.toLowerCase()} form on flashcards, when one exists.`;
   return (
     <ScreenContainer isScrollable>
@@ -239,6 +241,13 @@ export default function SettingsScreen() {
         choices={SET_SIZE_CHOICES}
         selectedValue={settings.defaultPracticeSetSize}
         onSelect={(value) => updateSetting('defaultPracticeSetSize', value)}
+      />
+
+      <SectionTitle title="Default card front" />
+      <ChoiceChips
+        choices={frontChoices}
+        selectedValue={settings.defaultCardFront}
+        onSelect={(value) => updateSetting('defaultCardFront', value)}
       />
 
       <SectionTitle title="New Words list size" />

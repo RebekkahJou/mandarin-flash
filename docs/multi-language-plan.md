@@ -1310,6 +1310,50 @@ Phone checks and practice additions, 2026-12-10:
   undone). Nothing is saved, and the card comes back after 8 to 12 other cards, like Partly
   correct; it isn't done until it's answered. Which cards have come up is kept through a pause.
 
+Fourth round of notes, 2026-12-11 (branch `manual-testing-round-4`):
+
+- **Meaning fixes:** src/services/languages/mandarinMeaningRemovals.ts lists meanings a native
+  speaker found wrong (家 "(polite) my (sister, uncle etc)", 小 "few"). Both pack scripts drop them
+  from the pack and write out CC-CEDICT's "sb" and "sth" as "somebody" and "something" (whole
+  words only, so "asthma" and "Sb" stay as they are). Pack v17, built-in copy 23. Saved words get
+  the same fixes through the once-per-pack-version saved-meanings update (the user's choice), in
+  their own meanings and in list-specific ones; a word whose every meaning was removed keeps them.
+- **Learned is greyed out for Retention words**, since they can't move further down; swiping down
+  on one springs back.
+- **Meaning match:** words a player has already chosen don't come up in that player's pick list
+  again (until every shared word has been chosen), so the other player isn't asked the same word
+  twice.
+- **Practice settings:** a button on the Practice tab (with a summary such as "20 cards, character
+  first") opens a modal with Cards per set and Card front. Both start from Settings (Default cards
+  per set, Default card front) and change for the next sets only.
+- **Meanings first:** with "Show English meanings first", a card shows the meanings and a tap
+  reveals the character and its pinyin/zhuyin (following the profile's Pronunciation setting).
+  The Simplified form in the corner stays hidden until the card is revealed. Components and Zhuyin
+  cards always show their symbol first. The language definition's `headwordName` ("character")
+  names the word side, so other languages read "Show German word first".
+- **Same meanings:** when revealed, a meanings-first card lists under "Also:" the other words in
+  the list being practised whose meanings all match (compared loosely, "to rest" = "rest"). Only a
+  full match counts, the user's choice: when some meanings differ, they tell the words apart.
+- **In a sentence** is invisible and disabled on a meanings-first card until it is revealed (the
+  sentences show the word); it keeps its space so the bottom row doesn't move.
+- **The word hidden in its own meanings:** some meanings quote the word itself (他: "other (as in
+  他日 (tā rì) and 他人 (tā rén))"), which answered a meanings-first card before the tap. Until the
+  reveal, each character of the word (either form) and its syllable in a quoted reading show as
+  ＿: "＿日 (＿ rì)". Meaning match clues hide both players' forms the same way.
+
+Phone check of round 4 (release build, 2026-12-11, temporary profile, deleted after):
+
+- Passed: the Practice settings modal and its summary; the Default card front setting; a
+  meanings-first card hides the Simplified form and In a sentence (the bottom row stays put) and
+  reveals the character and reading; Learned is greyed out for Retention cards, and both the
+  button and a downward swipe do nothing; the pack (v17) drops 家 "(polite) my…" and 小 "few"; an
+  existing profile's saved words were updated on first open (somebody/something written out, no
+  sb/sth left, 家 and 小 corrected).
+- Found and fixed: the word quoted in its own meanings (above).
+- Still to check on the next debug build: the hidden word on a meanings-first card (他) and in a
+  meaning match clue; meaning match not repeating a player's picks; "Also:" on a list with two
+  words whose meanings all match; list-specific meanings corrected by the update.
+
 ## Phases
 
 Each phase ships on its own with tests and `npm run check` passing.
@@ -1348,7 +1392,8 @@ Each phase ships on its own with tests and `npm run check` passing.
 7b. **All words sorting and profile badge icons** (built 2026-11-24). Per-language sorts from the language
    definition, English and learning level sorts, and radical data in the Mandarin pack. Before the
    new languages, since each brings its own sorts.
-7d. **iOS port** (proposed 2026-12-06, before or after German). See docs/ios-port-plan.md.
+7d. **iOS port** (proposed 2026-12-06; the user chose on 2026-12-11 to do German first, then
+   iOS). See docs/ios-port-plan.md.
 8. **New languages,** in this order (German's steps: docs/german-plan.md): German (simplest, proves the pipeline), Japanese (best open
    data; reuses the Chinese groundwork), Korean, Scottish Gaelic (beta tester available), Irish
    (shares the mutation handling), Ukrainian, Russian (shares the Cyrillic work), Finnish,

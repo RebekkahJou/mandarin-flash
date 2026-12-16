@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { WordLevelState } from '../../data/repositories/wordRepository';
 import type { PracticeCard } from '../../domain/practiceCard';
+import { canMarkLearned } from '../../domain/frequencyTier';
 import { ReviewAnswer } from '../../domain/reviewEvent';
+import { sameMeaningCards } from '../../domain/sameMeaningCards';
 import { markLearnedMessage } from '../../services/learningLevelText';
 import type { CardAnswerResult, PracticeSession } from '../../domain/practiceSession';
 import type { SessionTimes } from '../../domain/sessionTimer';
@@ -52,6 +54,8 @@ export function usePracticeSession(wordListId: number, setSize: number, start: P
   } = useAppServices();
   const loadedRef = useRef<LoadedPracticeSet | null>(null);
   const [currentCard, setCurrentCard] = useState<PracticeCard | null>(null);
+  /** Every card in the list, not just this set, for finding words with the same meanings. */
+  const [listCards, setListCards] = useState<PracticeCard[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRevealed, setIsRevealed] = useState(false);
   const [font, setFont] = useState<CardFontFamily>(() => pickNextCardFont(cardFonts, undefined));
@@ -75,6 +79,7 @@ export function usePracticeSession(wordListId: number, setSize: number, start: P
       const loaded = await loadPracticeSet(sources, wordListId, setSize, start);
       if (isCancelled) return;
       loadedRef.current = loaded;
+      setListCards([...loaded.cardsByWordId.values()]);
       setIsSavedSet(loaded.isSavedSet);
       setCurrentCard(loaded.cardsByWordId.get(loaded.session.currentWordId ?? -1) ?? null);
       setElapsedMs(loaded.timer.elapsedMs());
@@ -236,7 +241,7 @@ export function usePracticeSession(wordListId: number, setSize: number, start: P
     const wordId = loaded?.session.currentWordId;
     if (!loaded || wordId === undefined) return;
     const card = loaded.cardsByWordId.get(wordId);
-    if (!card) return;
+    if (!card || !canMarkLearned(card.word.frequencyTier)) return;
     const message = markLearnedMessage(card.word.frequencyTier);
     const isConfirmed = await confirm('Mark as learned?', message, 'Mark learned');
     if (!isConfirmed) return;
@@ -261,9 +266,16 @@ export function usePracticeSession(wordListId: number, setSize: number, start: P
     if (undo.levelBefore) await wordRepository.restoreLevelState(undo.wordId, undo.levelBefore);
   }, [reviewEventRepository, wordRepository]);
 
+  const currentSameMeaningCards = useMemo(
+    () => (currentCard ? sameMeaningCards(currentCard, listCards) : []),
+    [currentCard, listCards],
+  );
+
   return {
     isLoading,
     currentCard,
+    /** Other words in the list whose meanings all match the current card's. */
+    sameMeaningCards: currentSameMeaningCards,
     isRevealed,
     reveal: () => setIsRevealed(true),
     font,

@@ -11,6 +11,7 @@ import { createInMemoryDatabase } from '../../data/testing/nodeSqlDatabase';
 import { INSERT_PACK_ENTRY_SQL, writeTestPack } from '../../data/testing/testPack';
 import { FrequencyTier } from '../../domain/frequencyTier';
 import { LanguageId } from '../../domain/language';
+import { expandAbbreviations } from '../../domain/meaningCorrections';
 import { ReviewAnswer } from '../../domain/reviewEvent';
 import type { DictionaryForm } from '../dictionaryLookup';
 import { createDictionaryLookup } from '../dictionaryLookup';
@@ -22,6 +23,11 @@ const TRADITIONAL: DictionaryForm = {
   readsVariants: false,
   convertSentence: (text) => text,
   formatMeaning: (meaning) => formatCrossReferences(meaning, false),
+};
+const CORRECTED: DictionaryForm = {
+  ...TRADITIONAL,
+  formatMeaning: expandAbbreviations,
+  removedMeanings: [{ headword: '休息', meaning: 'day off' }],
 };
 const SIMPLIFIED: DictionaryForm = { readsVariants: true, convertSentence: (text) => text };
 
@@ -78,6 +84,24 @@ describe('updateSavedReadings', () => {
     ]);
     const [entry] = await wordListRepository.listEntryMeanings(services.profileId);
     expect(entry.meanings).toEqual(['one tenth of a tael 兩 (liǎng)']);
+  });
+
+  it('removes corrected meanings and writes out abbreviations in saved words and lists', async () => {
+    const { services, wordRepository, wordListRepository, listId, saveWord } =
+      await setUp(CORRECTED);
+    const word = await saveWord('xiu1 xi2', 'Verbs', ['to rest', 'day off', 'to let sb rest']);
+    await wordListRepository.addWordToLists(word.id, [
+      { wordListId: listId('Phrases'), definitionsOverride: ['day off', 'rest'] },
+    ]);
+
+    await updateSavedReadings(services);
+
+    expect((await wordRepository.getWord(word.id))?.definitions).toEqual([
+      'to rest',
+      'to let somebody rest',
+    ]);
+    const [entry] = await wordListRepository.listEntryMeanings(services.profileId);
+    expect(entry.meanings).toEqual(['rest']);
   });
 
   it('gives saved words the Taiwan reading, keeping their lists', async () => {

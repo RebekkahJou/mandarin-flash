@@ -2,7 +2,8 @@
  * Writes the curated Mandarin data (scripts/data/mandarin-taiwan-readings.tsv and its
  * corrections file, mandarin-starter-words.tsv, mandarin-components.tsv,
  * mandarin-radical-strokes.tsv and the mandarin-word-set*.tsv files) into the built-in Mandarin
- * pack without rebuilding its dictionary, and rewrites its metadata
+ * pack without rebuilding its dictionary, applies the meaning corrections
+ * (src/services/languages/mandarinMeaningRemovals.ts and written-out abbreviations), and rewrites its metadata
  * (versions and licenses) from MANDARIN_PACK_METADATA. Run on a developer machine after
  * editing either file:
  *
@@ -33,6 +34,8 @@ import {
   writeStarterWords,
 } from './lib/starterWordsFile';
 import { applyTaiwanReadings, readTaiwanReadingFiles } from './lib/taiwanReadingsFile';
+import { MANDARIN_MEANING_REMOVALS } from '../src/services/languages/mandarinMeaningRemovals';
+import { applyMeaningCorrections } from './lib/packMeaningCorrections';
 import {
   findWordSetReadingNotes,
   parseWordSetEntriesFile,
@@ -55,6 +58,8 @@ function main(): void {
   const database = new Database(MANDARIN_PACK_PATH);
   const updatedCount = applyTaiwanReadings(database, taiwanReadings);
   console.log(`Gave ${updatedCount} entries their Taiwan reading.`);
+  // The pack was corrected by an earlier run, so removals that match nothing are expected here.
+  applyMeaningCorrections(database, MANDARIN_MEANING_REMOVALS);
   const problems = findStarterWordProblems(database, words);
   if (problems.length > 0) {
     console.error(problems.join('\n'));

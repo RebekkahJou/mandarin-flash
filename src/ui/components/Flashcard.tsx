@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SimplifiedDisplay } from '../../data/repositories/settingsRepository';
+import { CardFront } from '../../domain/cardFront';
+import { hideWordInMeanings } from '../../domain/hiddenWordMeanings';
 import type { StudyCardDetails } from '../../domain/studyCardDetails';
 import type { Word } from '../../domain/word';
 import type { CardFontFamily } from '../../services/fontRotation';
@@ -27,6 +29,8 @@ interface FlashcardProps {
   variantLabels: VariantLabels;
   isRevealed: boolean;
   onReveal: () => void;
+  /** Which side shows before the tap: the word, or its English meanings. */
+  front?: CardFront;
   /** The word's learning level, shown in a corner so it isn't marked Learned by accident. */
   learningLevelLabel?: string;
   /** Shows example sentences; the In a sentence button is left out when undefined. */
@@ -37,6 +41,8 @@ interface FlashcardProps {
   /** Skips a card the first time it comes up in the set; greyed out while canSkip is false. */
   onSkip: () => void;
   canSkip: boolean;
+  /** Other words whose meanings all match, shown after a meanings-first card is revealed. */
+  sameMeaningWords?: readonly Word[];
   /** For a component or zhuyin card, what it reveals instead of the reading and meanings. */
   studyDetails?: StudyCardDetails | null;
 }
@@ -60,7 +66,15 @@ const MINIMUM_CARD_FONT_SIZES = {
   meaning: fontSizes.body,
 } as const;
 
-/** Shows the character; tapping reveals pinyin/Zhuyin and English. */
+const REVEAL_HINTS: Readonly<Record<CardFront, string>> = {
+  [CardFront.Word]: 'Reveals pronunciation and meaning',
+  [CardFront.Meanings]: 'Reveals the word and its pronunciation',
+};
+
+/**
+ * Shows the character, and tapping reveals pinyin/Zhuyin and English; or, with the meanings in
+ * front, shows the English and reveals the character and its pronunciation.
+ */
 export function Flashcard({
   word,
   definitions,
@@ -68,6 +82,7 @@ export function Flashcard({
   variantLabels,
   isRevealed,
   onReveal,
+  front = CardFront.Word,
   learningLevelLabel,
   onShowSentences,
   onPreviousCard,
@@ -75,6 +90,7 @@ export function Flashcard({
   onSkip,
   canSkip,
   studyDetails = null,
+  sameMeaningWords = [],
 }: FlashcardProps) {
   // The stored setting keeps its original name; it controls whichever form is the variant.
   const { simplifiedDisplay: variantDisplay } = useSettings().settings;
@@ -104,9 +120,12 @@ export function Flashcard({
     letterSpacing: textFit.letterSpacingFor(meaningSize),
   };
   const variantText = word.variant ?? '';
-  const revealHint = isRevealed ? undefined : 'Reveals pronunciation and meaning';
+  const revealHint = isRevealed ? undefined : REVEAL_HINTS[front];
+  const isMeaningsFront = front === CardFront.Meanings;
+  // The variant form would give the answer away before a meanings-first card is revealed.
+  const isVariantHidden = isMeaningsFront && !isRevealed;
   const variantForm = variantIndicator({
-    hasVariantForm,
+    hasVariantForm: hasVariantForm && !isVariantHidden,
     variantDisplay,
     variantText,
     variantLabels,
@@ -115,25 +134,59 @@ export function Flashcard({
   const levelBadge = learningLevelLabel ? (
     <Text style={styles.levelBadge}>{learningLevelLabel}</Text>
   ) : null;
+  // Sentences show the word, so on a meanings-first card they wait for the reveal.
+  const areSentencesHidden = isVariantHidden;
   const sentencesButton = onShowSentences ? (
-    <CompactButton label="In a sentence" onPress={onShowSentences} isOutlined isSmall />
+    <CompactButton
+      label="In a sentence"
+      onPress={onShowSentences}
+      isHidden={areSentencesHidden}
+      isOutlined
+      isSmall
+    />
   ) : null;
+  const character = <ChineseText text={word.headword} font={font} style={characterStyle} />;
+  const phonetic = <PhoneticText numberedPinyin={word.reading} style={phoneticStyle} isStacked />;
+  // Some meanings quote the word itself, which would answer a meanings-first card early.
+  const shownDefinitions = isVariantHidden
+    ? hideWordInMeanings(definitions, [word.headword, variantText])
+    : definitions;
+  const meanings = shownDefinitions.map((definition) => (
+    <Text key={definition} style={meaningStyle}>
+      {definition}
+    </Text>
+  ));
   const wordAnswer = (
     <>
-      <PhoneticText numberedPinyin={word.reading} style={phoneticStyle} isStacked />
-      {definitions.map((definition) => (
-        <Text key={definition} style={meaningStyle}>
-          {definition}
-        </Text>
-      ))}
+      {phonetic}
+      {meanings}
     </>
   );
-  const revealedAnswer = studyDetails ? (
-    <StudyCardAnswer details={studyDetails} fontSizeFor={textFit.fontSizeFor} />
-  ) : (
-    wordAnswer
+  const alsoSection =
+    sameMeaningWords.length > 0 ? (
+      <View style={styles.alsoSection}>
+        <Text style={styles.alsoLabel}>Also:</Text>
+        {sameMeaningWords.map((otherWord) => (
+          <View key={otherWord.id} style={styles.alsoWord}>
+            <ChineseText text={otherWord.headword} font={font} style={styles.alsoCharacter} />
+            <PhoneticText numberedPinyin={otherWord.reading} style={styles.alsoPhonetic} />
+          </View>
+        ))}
+      </View>
+    ) : null;
+  const meaningsFrontAnswer = (
+    <>
+      {character}
+      {phonetic}
+      {alsoSection}
+    </>
   );
+  const studyAnswer = studyDetails ? (
+    <StudyCardAnswer details={studyDetails} fontSizeFor={textFit.fontSizeFor} />
+  ) : null;
+  const revealedAnswer = isMeaningsFront ? meaningsFrontAnswer : (studyAnswer ?? wordAnswer);
   const answer = isRevealed ? revealedAnswer : <Text style={styles.hint}>Tap to reveal</Text>;
+  const cardFront = isMeaningsFront ? <View style={styles.meanings}>{meanings}</View> : character;
 
   return (
     <View style={styles.card}>
@@ -150,7 +203,7 @@ export function Flashcard({
           accessibilityRole="button"
           accessibilityHint={revealHint}
         >
-          <ChineseText text={word.headword} font={font} style={characterStyle} />
+          {cardFront}
           <View style={styles.answer}>{answer}</View>
         </Pressable>
       </ScrollView>
@@ -166,13 +219,7 @@ export function Flashcard({
           isSmall
         />
         {sentencesButton}
-        <CompactButton
-          label="Skip"
-          onPress={onSkip}
-          isDisabled={!canSkip}
-          isOutlined
-          isSmall
-        />
+        <CompactButton label="Skip" onPress={onSkip} isDisabled={!canSkip} isOutlined isSmall />
       </View>
 
       <InfoModal isVisible={isVariantModalVisible} onClose={() => setIsVariantModalVisible(false)}>
@@ -264,6 +311,35 @@ const styles = StyleSheet.create({
     gap: spacing.small,
   },
   phonetic: {
+    color: colors.phonetic,
+  },
+  meanings: {
+    alignItems: 'center',
+    gap: spacing.small,
+  },
+  alsoSection: {
+    alignItems: 'center',
+    gap: spacing.small,
+    paddingTop: spacing.medium,
+  },
+  alsoLabel: {
+    fontFamily: ENGLISH_FONT_FAMILY,
+    fontSize: fontSizes.body,
+    color: colors.textSecondary,
+  },
+  alsoWord: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    alignItems: 'baseline',
+    gap: spacing.small,
+  },
+  alsoCharacter: {
+    fontSize: fontSizes.title,
+    color: colors.textPrimary,
+  },
+  alsoPhonetic: {
+    fontSize: fontSizes.body,
     color: colors.phonetic,
   },
   definition: {

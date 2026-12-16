@@ -15,6 +15,8 @@ interface CompactButtonProps {
   isDisabled?: boolean;
   /** Smaller label and padding (the tap target stays full size), for rows of several buttons. */
   isSmall?: boolean;
+  /** Invisible and not pressable but still taking its space, so the buttons beside it stay put. */
+  isHidden?: boolean;
 }
 
 /** A button sized to its label, for headings and toolbars where PrimaryButton would stretch. */
@@ -26,14 +28,17 @@ export function CompactButton({
   isExpanded,
   isDisabled = false,
   isSmall = false,
+  isHidden = false,
 }: CompactButtonProps) {
-  const accessibilityState = { expanded: isExpanded, disabled: isDisabled };
+  const accessibilityState = { expanded: isExpanded, disabled: isDisabled || isHidden };
+  const accessibilityVisibility = isHidden ? 'no-hide-descendants' : 'auto';
   const buttonStyle = ({ pressed }: PressableStateCallbackType) => [
     styles.button,
     isOutlined && styles.outlinedButton,
     isDisabled && styles.disabledButton,
     isSmall && styles.smallButton,
     pressed && styles.pressed,
+    isHidden && styles.hidden,
   ];
   const labelStyle = [
     styles.label,
@@ -44,7 +49,8 @@ export function CompactButton({
   return (
     <Pressable
       onPress={onPress}
-      disabled={isDisabled}
+      disabled={isDisabled || isHidden}
+      importantForAccessibility={accessibilityVisibility}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={accessibilityState}
@@ -72,6 +78,9 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
+  },
+  hidden: {
+    opacity: 0,
   },
   label: {
     fontSize: fontSizes.body,
