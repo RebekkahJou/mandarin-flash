@@ -4,8 +4,9 @@ import { useAppServices } from '../AppServicesContext';
 import { confirm } from '../confirm';
 
 /** What the Components list's cards are called in the Retention question. */
-const COMPONENT_CARDS_NAME = 'components';
-const HOW_TO_SHOW_AGAIN = 'To show the list again, turn on Components list in Settings.';
+const COMPONENT_CARDS_NAME = 'radicals';
+const HOW_TO_SHOW_AGAIN =
+  'To show the list again, turn on the "Radicals" list in "Settings", under "Add-on lists".';
 
 /**
  * Hiding a study list (Components) from its screen, keeping its cards and their progress. The "+"

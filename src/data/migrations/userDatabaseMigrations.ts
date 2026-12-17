@@ -200,6 +200,26 @@ export const USER_DATABASE_MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE words ADD COLUMN stats_since INTEGER NOT NULL DEFAULT 0;
   `,
+  // Phrases, Time words and the topic word set lists become topic lists, shown in their own
+  // section. The names are the app's at this version (PHRASES_LIST_NAME, TIME_WORDS_LIST_NAME,
+  // WORD_SET_TOPIC_LIST_NAMES); a list the user renamed stays general.
+  `
+  UPDATE word_lists SET kind = 'topic'
+  WHERE kind = 'general' AND name IN (
+    'Phrases', 'Time words', 'Health-related words', 'Parenting words', 'Caregiving words',
+    'Travel words', 'Food and dining words', 'Errand words', 'School words', 'Work words'
+  );
+  `,
+  // The app's own list names go sentence case, and the Components list is called Radicals, the
+  // name learners know. Only lists still carrying the app's name are renamed.
+  `
+  UPDATE word_lists SET name = 'General vocabulary'
+    WHERE kind = 'general' AND name = 'General Vocabulary';
+  UPDATE word_lists SET name = 'Focus vocabulary'
+    WHERE kind = 'general' AND name = 'Focus Vocabulary';
+  UPDATE word_lists SET name = 'New words' WHERE kind = 'new_words' AND name = 'New Words';
+  UPDATE word_lists SET name = 'Radicals' WHERE kind = 'components' AND name = 'Components';
+  `,
 ];
 
 export async function migrateUserDatabase(database: SqlDatabase): Promise<void> {

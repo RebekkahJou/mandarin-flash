@@ -7,7 +7,9 @@ import { createProfileRepository } from '../../data/repositories/profileReposito
 import { createWordListRepository } from '../../data/repositories/wordListRepository';
 import { createWordRepository } from '../../data/repositories/wordRepository';
 import { createInMemoryDatabase } from '../../data/testing/nodeSqlDatabase';
+import { FrequencyTier } from '../../domain/frequencyTier';
 import { LanguageId } from '../../domain/language';
+import { PracticeLevels } from '../../domain/practiceLevels';
 import { PracticeSession } from '../../domain/practiceSession';
 import { SessionTimer } from '../../domain/sessionTimer';
 import { PracticeStart, loadPracticeSet } from '../practiceSetLoading';
@@ -40,6 +42,32 @@ async function setUp() {
 }
 
 describe('loadPracticeSet', () => {
+  it('draws a new set from Reinforcement words only when asked, and can come up empty', async () => {
+    const { sources, wordIds, verbsId, wordRepository } = await setUp();
+    await wordRepository.setFrequencyTier(wordIds[1], FrequencyTier.MemoryReinforcement);
+
+    const narrowed = await loadPracticeSet(
+      sources,
+      verbsId,
+      20,
+      PracticeStart.New,
+      PracticeLevels.ReinforcementOnly,
+    );
+    const mixed = await loadPracticeSet(sources, verbsId, 20, PracticeStart.New);
+    await wordRepository.setFrequencyTier(wordIds[1], FrequencyTier.Retention);
+    const empty = await loadPracticeSet(
+      sources,
+      verbsId,
+      20,
+      PracticeStart.New,
+      PracticeLevels.ReinforcementOnly,
+    );
+
+    expect(narrowed.session.toSnapshot().wordIds).toEqual([wordIds[1]]);
+    expect(mixed.session.cardCount).toBe(3);
+    expect(empty.session.cardCount).toBe(0);
+  });
+
   it('resumes the paused set, keeping words that left the list and dropping deleted ones', async () => {
     const { profile, sources, wordIds, verbsId, wordListRepository, wordRepository } =
       await setUp();

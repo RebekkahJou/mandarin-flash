@@ -11,10 +11,49 @@ export interface MeaningRemoval {
   meaning: string;
 }
 
+/** A dotted abbreviation ends at a space, punctuation or the end of the meaning ("lit. to"). */
+const DOTTED_ABBREVIATION_END = String.raw`(?=[\s,;:)]|$)`;
+
+/** Dotted CC-CEDICT shorthand and what it stands for, matched whole and lower case only. */
+const DOTTED_ABBREVIATIONS: readonly (readonly [string, string])[] = [
+  ['a.k.a.', 'also known as'],
+  ['abbr.', 'abbreviation'],
+  ['approx.', 'approximately'],
+  ['arch.', 'archaic'],
+  ['cf.', 'compare'],
+  ['coll.', 'colloquial'],
+  ['derog.', 'derogatory'],
+  ['e.g.', 'for example'],
+  ['esp.', 'especially'],
+  ['expr.', 'expression'],
+  ['fig.', 'figuratively'],
+  ['i.e.', 'that is'],
+  ['incl.', 'including'],
+  ['interj.', 'interjection'],
+  ['lit.', 'literally'],
+  ['math.', 'mathematics'],
+  ['med.', 'medicine'],
+  ['onom.', 'onomatopoeia'],
+  ['pr.', 'pronounced'],
+  ['punct.', 'punctuation'],
+  ['usu.', 'usually'],
+];
+
+function dottedAbbreviationPattern(abbreviation: string): RegExp {
+  const escaped = abbreviation.replaceAll('.', String.raw`\.`);
+  return new RegExp(String.raw`\b${escaped}${DOTTED_ABBREVIATION_END}`, 'g');
+}
+
 /** CC-CEDICT's shorthand, written out so learners (and children) can read it. */
 const ABBREVIATIONS: readonly (readonly [RegExp, string])[] = [
   [/\bsb\b/g, 'somebody'],
   [/\bsth\b/g, 'something'],
+  // "c." is "century" after an ordinal ("9th c. BC") and "circa" before a year ("c. 2015").
+  [/\b(\d+(?:st|nd|rd|th)) c\.(?=\s)/g, '$1 century'],
+  [/\bc\.(?= \d)/g, 'around'],
+  ...DOTTED_ABBREVIATIONS.map(
+    ([abbreviation, meaning]) => [dottedAbbreviationPattern(abbreviation), meaning] as const,
+  ),
 ];
 
 export function expandAbbreviations(meaning: string): string {

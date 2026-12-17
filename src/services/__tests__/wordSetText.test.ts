@@ -80,10 +80,10 @@ describe('word set text', () => {
 
   it('says how many words were new and how many the profile already had', () => {
     expect(describeWordSetAddition(additionOf(2, 0))).toBe(
-      'Added 2 words to Health-related words, General Vocabulary and their word-type lists.',
+      'Added 2 words to "Health-related words", "General vocabulary" and their word-type lists.',
     );
     expect(describeWordSetAddition(additionOf(2, 1))).toBe(
-      'Added 2 words to Health-related words, General Vocabulary and their word-type lists. 1 word you already had was added to Health-related words.',
+      'Added 2 words to "Health-related words", "General vocabulary" and their word-type lists. 1 word you already had was added to Health-related words.',
     );
   });
 

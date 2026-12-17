@@ -2,6 +2,7 @@
  * Hides the word being asked for inside its own meanings. Dictionary meanings sometimes quote the
  * word, e.g. 他's "other (as in 他日 (tā rì))", which gives the answer away when the meanings are
  * the question. Each character of the word, and its syllable in a quoted reading, becomes a blank.
+ * Flashcards go further and black out every Chinese character (blackOutChinese).
  */
 
 export const HIDDEN_CHARACTER = '＿';
@@ -61,6 +62,49 @@ export function hideWordInMeaning(meaning: string, wordForms: readonly string[])
     (_match, characters: string, reading: string) => hideInQuotedWord(characters, reading, forms),
   );
   return hideRemainingCharacters(withQuotesHidden, forms);
+}
+
+export const BLACKED_OUT_CHARACTER = '■';
+
+/** A run of Chinese characters, then optionally a bracketed text after it: 企業 (qì yè). */
+const CHINESE_WITH_OPTIONAL_BRACKETS = /(\p{Script=Han}+)(?: \(([^()]+)\))?/gu;
+
+/** The longest pinyin syllable, e.g. "zhuang". */
+const MAX_PINYIN_SYLLABLE_LENGTH = 6;
+const TONE_MARKED_VOWEL = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
+
+function blackedOut(items: readonly string[]): string[] {
+  return items.map(() => BLACKED_OUT_CHARACTER);
+}
+
+/** One short syllable per character, at least one tone-marked, so "(dog)" isn't a reading. */
+function isQuotedReading(syllables: readonly string[], characterCount: number): boolean {
+  return (
+    syllables.length === characterCount &&
+    syllables.every((syllable) => syllable.length <= MAX_PINYIN_SYLLABLE_LENGTH) &&
+    syllables.some((syllable) => TONE_MARKED_VOWEL.test(syllable))
+  );
+}
+
+/**
+ * Blacks out every Chinese character in a meaning, and the reading quoted after it when it has
+ * one syllable per character ("企業 (qì yè)" becomes "■■ (■ ■)"), so a meanings-first card gives
+ * no Chinese away before the reveal. Other bracketed text ("仁 (benevolence)") stays.
+ */
+export function blackOutChinese(meaning: string): string {
+  return meaning.replace(
+    CHINESE_WITH_OPTIONAL_BRACKETS,
+    (_match, characters: string, bracketed?: string) => {
+      const characterList = [...characters];
+      const hiddenCharacters = blackedOut(characterList).join('');
+      if (bracketed === undefined) return hiddenCharacters;
+      const syllables = bracketed.split(SYLLABLE_SEPARATOR);
+      const shownBrackets = isQuotedReading(syllables, characterList.length)
+        ? blackedOut(syllables).join(SYLLABLE_SEPARATOR)
+        : bracketed;
+      return `${hiddenCharacters} (${shownBrackets})`;
+    },
+  );
 }
 
 export function hideWordInMeanings(

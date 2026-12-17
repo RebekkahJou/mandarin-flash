@@ -1,11 +1,12 @@
 import { StyleSheet, Text } from 'react-native';
 
-import { CARD_TEXT_SIZES_IN_ORDER, CardTextSize } from '../../domain/cardTextFit';
-import { colors, fontSizes } from '../theme';
-import { Checkboxes } from './Checkboxes';
-import type { Choice } from './ChoiceChips';
-import { ChoiceChips } from './ChoiceChips';
-import { SectionTitle } from './SectionTitle';
+import { CARD_TEXT_SIZES_IN_ORDER, CardTextSize } from '../../../domain/cardTextFit';
+import { useSettings } from '../../AppServicesContext';
+import { colors, fontSizes } from '../../theme';
+import { Checkboxes } from '../Checkboxes';
+import type { Choice } from '../ChoiceChips';
+import { ChoiceChips } from '../ChoiceChips';
+import { SectionTitle } from '../SectionTitle';
 
 const CARD_TEXT_SIZE_LABELS: Readonly<Record<CardTextSize, string>> = {
   [CardTextSize.Smaller]: 'Smaller',
@@ -29,24 +30,17 @@ const CARD_TEXT_SIZE_HINT =
 const SMALLER_TEXT_HINT =
   'Long cards shrink their text, down to a readable minimum, before they scroll. Turn this off to keep your chosen size and scroll instead.';
 
-interface AccessibilitySettingsProps {
-  cardTextSize: CardTextSize;
-  allowsSmallerCardText: boolean;
-  onSelectCardTextSize: (size: CardTextSize) => void;
-  onToggleSmallerCardText: () => void;
-}
-
-/** The Accessibility section of Settings: card text size and shrinking long cards. */
-export function AccessibilitySettings({
-  cardTextSize,
-  allowsSmallerCardText,
-  onSelectCardTextSize,
-  onToggleSmallerCardText,
-}: AccessibilitySettingsProps) {
+/** The Accessibility page of Settings: card text size and shrinking long cards. */
+export function AccessibilitySettings() {
+  const { settings, updateSetting } = useSettings();
+  const { cardTextSize, allowsSmallerCardText } = settings;
+  const onSelectCardTextSize = (size: CardTextSize) => updateSetting('cardTextSize', size);
+  const onToggleSmallerCardText = () =>
+    updateSetting('allowsSmallerCardText', !allowsSmallerCardText);
   const smallerTextSelection = new Set(allowsSmallerCardText ? [SMALLER_TEXT_OPTION] : []);
   return (
     <>
-      <SectionTitle title="Accessibility" />
+      <SectionTitle title="Card text size" />
       <Text style={styles.hint}>{CARD_TEXT_SIZE_HINT}</Text>
       <ChoiceChips
         choices={CARD_TEXT_SIZE_CHOICES}

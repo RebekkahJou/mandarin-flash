@@ -8,6 +8,7 @@ import { PartOfSpeech } from '../../domain/partOfSpeech';
 import { SentenceTheme } from '../../domain/sentenceThemes';
 import type { DictionaryForm } from '../dictionaryLookup';
 import { createDictionaryLookup, mergeSameReadings, partsOfSpeechOf } from '../dictionaryLookup';
+import { formatCrossReferences } from '../meaningCrossReferences';
 import { taiwanUsageMeaningsLast } from '../taiwanUsageMeanings';
 
 const TRADITIONAL_TAIWAN: DictionaryForm = {
@@ -233,6 +234,42 @@ describe('dictionaryLookup in Simplified with mainland readings', () => {
     const [traditionalTaxi] = await traditional.lookUp('出租車');
     expect(simplifiedTaxi.definitionCandidates[0].text).toBe('taxi');
     expect(traditionalTaxi.definitionCandidates[0].text).toBe('(Tw) rental car');
+  });
+});
+
+describe('meanings that quote a replaced reading', () => {
+  async function lookUpDumping(form: DictionaryForm, headword: string) {
+    const database = createInMemoryDatabase();
+    await writeTestPack(database);
+    await database.run(INSERT_PACK_ENTRY_SQL, [
+      '垃圾',
+      '',
+      'le4 se4',
+      'la1 ji1',
+      '[["trash",1]]',
+      -1,
+    ]);
+    const glosses = '[["to dump 垃圾[la1 ji1]",2]]';
+    await database.run(INSERT_PACK_ENTRY_SQL, ['倒垃圾', '', 'dao4 le4 se4', '', glosses, -1]);
+    const lookup = createDictionaryLookup(database, form, RELIABLE);
+    const [entry] = await lookup.lookUp(headword);
+    return entry.definitionCandidates[0].text;
+  }
+
+  it('quote the Taiwan reading in Traditional', async () => {
+    const form = {
+      ...TRADITIONAL_TAIWAN,
+      formatMeaning: (meaning: string) => formatCrossReferences(meaning, false),
+    };
+    expect(await lookUpDumping(form, '倒垃圾')).toBe('to dump 垃圾 (lè sè)');
+  });
+
+  it('keep the mainland reading in Simplified, which reads the mainland readings', async () => {
+    const form = {
+      ...SIMPLIFIED_MAINLAND,
+      formatMeaning: (meaning: string) => formatCrossReferences(meaning, true),
+    };
+    expect(await lookUpDumping(form, '倒垃圾')).toBe('to dump 垃圾 (lā jī)');
   });
 });
 

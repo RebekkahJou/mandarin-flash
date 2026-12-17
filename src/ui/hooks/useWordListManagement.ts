@@ -2,14 +2,29 @@ import { useState } from 'react';
 
 import type { DefaultWordListDefinition } from '../../domain/defaultWordLists';
 import { suggestedWordListsFor } from '../../domain/defaultWordLists';
+import {
+  ListSection,
+  allowsNamedLists,
+  kindForNamedList,
+  sectionOfDefinition,
+} from '../../domain/listSections';
 import type { WordList } from '../../domain/wordList';
+import { WordListKind } from '../../domain/wordList';
 import { wordListNameProblem } from '../../domain/wordListName';
 import { showHiddenListNamed } from '../../services/studyListHiding';
 import { useAppServices } from '../AppServicesContext';
 import { showMessage } from '../confirm';
 
-/** Creating new word lists and changing the order lists are shown in. */
-export function useWordListManagement(lists: readonly WordList[], onChanged: () => Promise<void>) {
+/**
+ * Creating new word lists and changing the order lists are shown in. A new list belongs to the
+ * section being shown: only that section's ready-made lists are suggested, and a named list is a
+ * topic list in Topic words.
+ */
+export function useWordListManagement(
+  lists: readonly WordList[],
+  onChanged: () => Promise<void>,
+  section: ListSection = ListSection.YourLists,
+) {
   const { profileId, languageBundle, wordListRepository } = useAppServices();
   const [isCreatorVisible, setIsCreatorVisible] = useState(false);
   const [newListName, setNewListName] = useState('');
@@ -26,7 +41,7 @@ export function useWordListManagement(lists: readonly WordList[], onChanged: () 
   const suggestedLists = suggestedWordListsFor(
     [...extraDefaultWordLists, ...extraSuggestedWordLists],
     existingNames,
-  );
+  ).filter((definition) => sectionOfDefinition(definition) === section);
 
   const addList = async (definition: DefaultWordListDefinition) => {
     await wordListRepository.createList(profileId, definition);
@@ -40,7 +55,9 @@ export function useWordListManagement(lists: readonly WordList[], onChanged: () 
       showMessage('Choose another name', problem);
       return;
     }
-    await addList({ name: newListName.trim() });
+    const kind = kindForNamedList(section);
+    const name = newListName.trim();
+    await addList(kind === WordListKind.Topic ? { name, kind } : { name });
   };
 
   /**
@@ -64,6 +81,8 @@ export function useWordListManagement(lists: readonly WordList[], onChanged: () 
   };
 
   return {
+    /** Parts of speech only offers ready-made lists, so its creator has no name box. */
+    canNameLists: allowsNamedLists(section),
     isCreatorVisible,
     openCreator,
     closeCreator: () => setIsCreatorVisible(false),

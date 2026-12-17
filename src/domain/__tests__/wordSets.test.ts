@@ -43,10 +43,10 @@ describe('word set topics', () => {
 });
 
 describe('extraListChoicesForWordSets', () => {
-  it('offers Focus Vocabulary and own lists, not lists that are filled automatically', () => {
+  it('offers Focus vocabulary and own lists, not lists that are filled automatically', () => {
     const lists = [
-      new GeneralWordList({ id: 1, profileId: 1, name: 'General Vocabulary' }),
-      new GeneralWordList({ id: 2, profileId: 1, name: 'Focus Vocabulary' }),
+      new GeneralWordList({ id: 1, profileId: 1, name: 'General vocabulary' }),
+      new GeneralWordList({ id: 2, profileId: 1, name: 'Focus vocabulary' }),
       new PartOfSpeechWordList({
         id: 3,
         profileId: 1,
@@ -55,7 +55,7 @@ describe('extraListChoicesForWordSets', () => {
       }),
       new GeneralWordList({ id: 4, profileId: 1, name: 'Phrases' }),
       new GeneralWordList({ id: 5, profileId: 1, name: 'health-related words' }),
-      new ComponentsWordList({ id: 6, profileId: 1, name: 'Components' }),
+      new ComponentsWordList({ id: 6, profileId: 1, name: 'Radicals' }),
       new GeneralWordList({ id: 7, profileId: 1, name: 'Trip to Tainan' }),
     ];
     expect(extraListChoicesForWordSets(lists).map((list) => list.id)).toEqual([2, 7]);

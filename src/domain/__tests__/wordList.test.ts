@@ -24,7 +24,7 @@ const candidates = [
 
 describe('WordList', () => {
   it('tracks length as words are added and removed, allowing duplicates', () => {
-    const list = new GeneralWordList({ id: 1, profileId: 1, name: 'General Vocabulary' });
+    const list = new GeneralWordList({ id: 1, profileId: 1, name: 'General vocabulary' });
     const word = makeWord(10, { headword: '行' });
     list.addWord({ entryId: 1, word });
     list.addWord({ entryId: 2, word });
@@ -43,7 +43,7 @@ describe('WordList', () => {
   });
 
   it('general lists pick the first 3 meanings of any kind and never warn', () => {
-    const list = new GeneralWordList({ id: 1, profileId: 1, name: 'Focus Vocabulary' });
+    const list = new GeneralWordList({ id: 1, profileId: 1, name: 'Focus vocabulary' });
     expect(list.selectDefaultMeanings(candidates)).toEqual(['to walk', 'row; line', 'capable']);
     expect(list.validateWord([PartOfSpeech.Noun], RELIABLE)).toBeNull();
   });

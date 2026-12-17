@@ -70,7 +70,7 @@ async function setUp() {
 
 async function generalVocabularyHeadwords(services: CharacterPartServices) {
   const summaries = await services.wordListRepository.listSummaries(services.profileId);
-  const general = summaries.find(({ list }) => list.name === 'General Vocabulary');
+  const general = summaries.find(({ list }) => list.name === 'General vocabulary');
   const list = await services.wordListRepository.getListWithEntries(general?.list.id ?? 0);
   return (list?.words.map((entry) => entry.word.headword) ?? []).sort();
 }
@@ -88,7 +88,7 @@ describe('characterParts', () => {
     expect(partsToAdd(parts).map((part) => part.character)).toEqual(['雜', '貨']);
   });
 
-  it('adds only the chosen characters to General Vocabulary and links all known parts', async () => {
+  it('adds only the chosen characters to "General vocabulary" and links all known parts', async () => {
     const { services, addWord } = await setUp();
     const existingShop = await addWord('店', 'dian4');
     const compound = await addWord('雜貨店', 'za2 huo4 dian4');
@@ -122,7 +122,7 @@ describe('characterParts and component cards', () => {
   it('does not count a component card as already having the character', async () => {
     const { services, addWord } = await setUp();
     const summaries = await services.wordListRepository.listSummaries(services.profileId);
-    const componentsList = summaries.find(({ list }) => list.name === 'Components');
+    const componentsList = summaries.find(({ list }) => list.name === 'Radicals');
     const shopComponent = await addWord('店', 'dian4 zi4 pang2');
     await services.wordListRepository.addWordToLists(shopComponent.id, [
       { wordListId: componentsList?.list.id ?? 0 },
@@ -160,7 +160,7 @@ describe('character part text', () => {
 
   it('asks once about a bulk add', () => {
     expect(bulkCharacterPartsQuestion(34)).toBe(
-      'Also add 34 individual characters from the new nouns to General Vocabulary, to study on their own?',
+      'Also add 34 individual characters from the new nouns to "General vocabulary", to study on their own?',
     );
   });
 });

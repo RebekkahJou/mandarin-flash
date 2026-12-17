@@ -5,6 +5,8 @@ import type { CheckboxOption } from './Checkboxes';
 import { Checkboxes } from './Checkboxes';
 import { InfoModal } from './InfoModal';
 
+const TICKED_CHARACTERS_NOTE = 'Ticked characters go to "General vocabulary".';
+
 interface CharacterPartsModalProps {
   isVisible: boolean;
   compound: string;
@@ -34,7 +36,7 @@ export function CharacterPartsModal({
   return (
     <InfoModal isVisible={isVisible} onClose={onConfirm} closeLabel="Done" onDismiss={onSkip}>
       <Text style={styles.title}>{title}</Text>
-      <Text style={styles.note}>Ticked characters go to General Vocabulary.</Text>
+      <Text style={styles.note}>{TICKED_CHARACTERS_NOTE}</Text>
       <Checkboxes options={options} selectedValues={selectedCharacters} onToggle={onToggle} />
       {note}
     </InfoModal>

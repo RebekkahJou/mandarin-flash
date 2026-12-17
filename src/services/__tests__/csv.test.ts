@@ -18,7 +18,7 @@ import { mandarinTraditionalBundle as mandarin } from '../languages/mandarinTrad
 
 const RELIABLE = [PartOfSpeech.Noun, PartOfSpeech.Verb, PartOfSpeech.Adjective];
 
-const generalList = new GeneralWordList({ id: 1, profileId: 1, name: 'General Vocabulary' });
+const generalList = new GeneralWordList({ id: 1, profileId: 1, name: 'General vocabulary' });
 
 const dictionary: Record<string, DictionaryEntry[]> = {
   軟體: [
@@ -143,12 +143,12 @@ describe('describeImportPlans', () => {
     const focusPlan = await planCsvImport(parsed, generalList, new Set(['軟體']), lookUp, RELIABLE);
     expect(
       describeImportPlans([
-        { listName: 'General Vocabulary', plan: generalPlan },
-        { listName: 'Focus Vocabulary', plan: focusPlan },
+        { listName: 'General vocabulary', plan: generalPlan },
+        { listName: 'Focus vocabulary', plan: focusPlan },
       ]).split('\n'),
     ).toEqual([
-      'General Vocabulary: 1 word to add.',
-      'Focus Vocabulary: 0 words to add, 1 already there (skipped).',
+      'General vocabulary: 1 word to add.',
+      'Focus vocabulary: 0 words to add, 1 already there (skipped).',
       '2 not found and had no meaning: 學生, 㐀',
       'Rows without Chinese characters (skipped): 2',
     ]);
@@ -161,12 +161,12 @@ describe('describeSavedImport', () => {
     const generalPlan = await planCsvImport(parsed, generalList, new Set(), lookUp, RELIABLE);
     const focusPlan = await planCsvImport(parsed, generalList, new Set(['軟體']), lookUp, RELIABLE);
     const listPlans = [
-      { listName: 'General Vocabulary', plan: generalPlan },
-      { listName: 'Focus Vocabulary', plan: focusPlan },
+      { listName: 'General vocabulary', plan: generalPlan },
+      { listName: 'Focus vocabulary', plan: focusPlan },
       { listName: 'Verbs', plan: generalPlan },
     ];
     expect(describeSavedImport(listPlans, 'imported').split('\n')).toEqual([
-      'General Vocabulary: 1 word imported.',
+      'General vocabulary: 1 word imported.',
       'Verbs: 1 word imported.',
     ]);
   });

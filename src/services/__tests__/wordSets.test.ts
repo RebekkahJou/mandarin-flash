@@ -109,7 +109,7 @@ describe('word sets', () => {
     ]);
   });
 
-  it('adds new words to the topic, General Vocabulary and word-type lists, once each', async () => {
+  it('adds new words to the topic, set, General vocabulary and word-type lists, once each', async () => {
     const services = await setUp();
     const addition = await addWordSets(services, WordSetTopic.Health, ['doctor', 'dental'], []);
     expect(addition.addedWords.map((word) => word.headword)).toEqual([
@@ -122,12 +122,14 @@ describe('word sets', () => {
     expect(addition.addedNouns.map((word) => word.headword)).toEqual(['醫生', '健保卡', '牙醫']);
     expect(addition.alreadyHadCount).toBe(0);
     expect(await headwordsByList(services)).toEqual({
-      'New Words': ['健保卡', '我不舒服', '牙醫', '看病', '醫生'],
-      'General Vocabulary': ['健保卡', '我不舒服', '牙醫', '看病', '醫生'],
+      'New words': ['健保卡', '我不舒服', '牙醫', '看病', '醫生'],
+      'General vocabulary': ['健保卡', '我不舒服', '牙醫', '看病', '醫生'],
       Nouns: ['健保卡', '牙醫', '醫生'],
       Verbs: ['看病'],
       Phrases: ['我不舒服'],
       'Health-related words': ['健保卡', '我不舒服', '牙醫', '看病', '醫生'],
+      'Going to the doctor': ['健保卡', '我不舒服', '看病', '醫生'],
+      'Dental issues': ['牙醫', '醫生'],
     });
     const doctor = await services.wordRepository.findWord(services.profileId, '醫生', 'yi1 sheng1');
     expect(doctor?.definitions).toEqual(['doctor']);
@@ -154,10 +156,10 @@ describe('word sets', () => {
     ]);
   });
 
-  it('keeps words the profile had, adding them only to the topic and extra lists', async () => {
+  it('keeps words the profile had, adding them only to the topic, set and extra lists', async () => {
     const services = await setUp();
     const { wordRepository, wordListRepository, profileId } = services;
-    const focusListId = await listIdByName(services, 'Focus Vocabulary');
+    const focusListId = await listIdByName(services, 'Focus vocabulary');
     const doctor = await wordRepository.findOrCreateWord({
       profileId,
       headword: '醫生',
@@ -169,9 +171,10 @@ describe('word sets', () => {
     expect(addition.addedWords.map((word) => word.headword)).toEqual(['牙醫']);
     expect(addition.alreadyHadCount).toBe(1);
     const lists = await headwordsByList(services);
-    expect(lists['Focus Vocabulary']).toEqual(['牙醫', '醫生']);
+    expect(lists['Focus vocabulary']).toEqual(['牙醫', '醫生']);
     expect(lists['Health-related words']).toEqual(['牙醫', '醫生']);
-    expect(lists['General Vocabulary']).toEqual(['牙醫']);
+    expect(lists['Dental issues']).toEqual(['牙醫', '醫生']);
+    expect(lists['General vocabulary']).toEqual(['牙醫']);
     expect((await wordRepository.getWord(doctor.id))?.definitions).toEqual(['physician']);
   });
 

@@ -10,7 +10,7 @@ import { ChoiceChips } from './ChoiceChips';
 import { SectionTitle } from './SectionTitle';
 
 const NAME_HINT =
-  'Type any name, or leave it blank to use the suggestion. You can change it later in Settings.';
+  'Type any name, or leave it blank to use the suggestion. You can change it later in "Settings".';
 
 interface NewProfileFieldsProps {
   languageQuestion: string;

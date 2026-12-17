@@ -14,7 +14,7 @@ const MEASURE_WORDS = { name: 'Measure words', partOfSpeech: PartOfSpeech.Measur
 describe('defaultWordListsFor', () => {
   it("adds the language's own lists after the shared ones", () => {
     const names = defaultWordListsFor([MEASURE_WORDS]).map((list) => list.name);
-    expect(names.slice(0, 3)).toEqual(['New Words', 'General Vocabulary', 'Focus Vocabulary']);
+    expect(names.slice(0, 3)).toEqual(['New words', 'General vocabulary', 'Focus vocabulary']);
     expect(names).toContain('Adverbs');
     expect(names[names.length - 1]).toBe('Measure words');
   });
@@ -38,23 +38,23 @@ describe('suggestedWordListsFor', () => {
 });
 
 describe('defaultListIdsForNewWords', () => {
-  it('selects General Vocabulary', () => {
+  it('selects General vocabulary', () => {
     const lists = [
-      new GeneralWordList({ id: 4, profileId: 1, name: 'Focus Vocabulary' }),
-      new GeneralWordList({ id: 7, profileId: 1, name: 'General Vocabulary' }),
+      new GeneralWordList({ id: 4, profileId: 1, name: 'Focus vocabulary' }),
+      new GeneralWordList({ id: 7, profileId: 1, name: 'General vocabulary' }),
     ];
     expect(defaultListIdsForNewWords(lists)).toEqual(new Set([7]));
   });
 
-  it('selects nothing when General Vocabulary is missing', () => {
+  it('selects nothing when General vocabulary is missing', () => {
     expect(defaultListIdsForNewWords([])).toEqual(new Set());
   });
 });
 
 describe('canRenameOrDeleteList', () => {
-  it('protects only General Vocabulary', () => {
-    const general = new GeneralWordList({ id: 1, profileId: 1, name: 'General Vocabulary' });
-    const focus = new GeneralWordList({ id: 2, profileId: 1, name: 'Focus Vocabulary' });
+  it('protects only General vocabulary', () => {
+    const general = new GeneralWordList({ id: 1, profileId: 1, name: 'General vocabulary' });
+    const focus = new GeneralWordList({ id: 2, profileId: 1, name: 'Focus vocabulary' });
     expect(canRenameOrDeleteList(general)).toBe(false);
     expect(canRenameOrDeleteList(focus)).toBe(true);
   });
@@ -62,12 +62,12 @@ describe('canRenameOrDeleteList', () => {
 
 describe('listKindFor', () => {
   it('uses a special kind when given, else derives it from the part of speech', () => {
-    expect(listKindFor({ name: 'Components', kind: WordListKind.Components })).toBe(
+    expect(listKindFor({ name: 'Radicals', kind: WordListKind.Components })).toBe(
       WordListKind.Components,
     );
     expect(listKindFor({ name: 'Nouns', partOfSpeech: PartOfSpeech.Noun })).toBe(
       WordListKind.PartOfSpeech,
     );
-    expect(listKindFor({ name: 'Focus Vocabulary' })).toBe(WordListKind.General);
+    expect(listKindFor({ name: 'Focus vocabulary' })).toBe(WordListKind.General);
   });
 });

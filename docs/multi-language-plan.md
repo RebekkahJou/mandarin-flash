@@ -1356,9 +1356,40 @@ Phone check of round 4 (release build, 2026-12-11, temporary profile, deleted af
   existing profile's saved words were updated on first open (somebody/something written out, no
   sb/sth left, 家 and 小 corrected).
 - Found and fixed: the word quoted in its own meanings (above).
-- Still to check on the next debug build: the hidden word on a meanings-first card (他) and in a
-  meaning match clue; meaning match not repeating a player's picks; "Also:" on a list with two
-  words whose meanings all match; list-specific meanings corrected by the update.
+- Checked on the next debug build (2026-12-16, temporary profiles, deleted after) and passed: the
+  hidden word on meanings-first cards (他 "＿日 (＿ rì) and ＿人 (＿ rén)", 企 "＿業 (＿ yè)") and in
+  a meaning match clue (他); over seven meaning match turns, no player was offered a word they
+  had already picked; "Also:" both ways on a list with 爸 and 爸爸 (both "dad"); list-specific
+  meanings corrected by the update (below).
+- Found: meanings quoted other words with CC-CEDICT's mainland readings (企 qì, but "abbr. for
+  企業 (qǐ yè)"), and kept shorthand such as "usu." and "esp." Fixed below.
+
+Meanings cleanup, 2026-12-16 (branch `meaning-readings-cleanup`, stacked on
+`sample-sentence-cleanup`):
+
+- **Taiwan readings in quoted words:** a reading quoted in a meaning that the pack replaced (its
+  entry's variant_reading) is swapped for the current one at display time:
+  "abbreviation for 企業 (qì yè)", "erhua variant of 使勁 (shǐ jìng)". It uses the same rule as
+  saved words' readings (src/domain/savedReadingUpdates.ts): swapped only when the quoted reading
+  is no longer one of the word's readings and exactly one reading replaced it. The dictionary
+  lookup reads the replaced readings once and keeps them; Simplified has none, so it keeps the
+  mainland readings. Done in the app rather than the pack so installed packs, which aren't
+  rebuilt, are fixed too. About 117 quoted readings in 116 entries change.
+- **More shorthand written out:** besides sb and sth, the dotted CC-CEDICT shorthand: a.k.a.,
+  abbr., approx., arch., cf., coll., derog., e.g., esp., expr., fig., i.e., incl., interj., lit.,
+  math., med., onom., pr., punct., usu. ("also known as", "abbreviation", … "usually"). "c." is
+  "century" after an ordinal ("9th c. BC") and "around" before a year. Whole words only, lower
+  case; rare or ambiguous ones (var., trad., spp.) stay. Pack v19, built-in copy 25.
+- **Saved meanings:** the saved-meanings update applies both fixes to saved words and
+  list-specific meanings. Its key now includes a rules version (savedDataUpdateKey), bumped when
+  the app's correction rules change, so profiles on an unchanged pack are updated once more too.
+- Phone check (debug build, 2026-12-16, temporary profile made before the change, deleted
+  after): passed. List-specific meanings "company (abbr. for 企業 (qǐ yè))", "to help sb, usu.
+  kindly" and "to go with sb" became "company (abbreviation for 企業 (qì yè))", "to help
+  somebody, usually kindly" and "to go with somebody"; the word's own meanings were fixed the
+  same way; a newly added 使勁兒 shows "erhua variant of 使勁 (shǐ jìng)".
+- Not yet checked: Android's Remove animations (reduce motion) on cards, which is a phone-wide
+  setting.
 
 ## Phases
 

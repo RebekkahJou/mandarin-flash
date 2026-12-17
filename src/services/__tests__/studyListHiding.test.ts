@@ -29,7 +29,7 @@ async function setUp() {
     wordListRepository: createWordListRepository(database),
   };
   const summaries = await services.wordListRepository.listSummaries(profile.id);
-  const componentsId = summaries.find(({ list }) => list.name === 'Components')?.list.id ?? 0;
+  const componentsId = summaries.find(({ list }) => list.name === 'Radicals')?.list.id ?? 0;
   const water = await services.wordRepository.findOrCreateWord({
     profileId: profile.id,
     headword: '氵',
@@ -43,7 +43,7 @@ async function setUp() {
 describe('hiding study lists', () => {
   it('asks about moving cards to Retention, saying levels are not restored', () => {
     const question = retentionQuestion('zhuyin cards');
-    expect(question.title).toBe('Move all zhuyin cards to Retention?');
+    expect(question.title).toBe('Move all zhuyin cards to "Retention"?');
     expect(question.message).toContain("won't move them back");
     expect(retentionQuestion('components', 'Show it again from +.').message).toMatch(
       /screen\. Show it again from \+\.$/,
@@ -51,7 +51,7 @@ describe('hiding study lists', () => {
   });
 
   it('lets only the Components list be hidden from its screen', () => {
-    expect(canHideList(new ComponentsWordList({ id: 1, profileId: 1, name: 'Components' }))).toBe(
+    expect(canHideList(new ComponentsWordList({ id: 1, profileId: 1, name: 'Radicals' }))).toBe(
       true,
     );
     expect(canHideList(new GeneralWordList({ id: 2, profileId: 1, name: 'Phrases' }))).toBe(false);
@@ -78,7 +78,7 @@ describe('hiding study lists', () => {
   it('shows the hidden list again by name, with its cards', async () => {
     const { profileId, services, componentsId } = await setUp();
     await hideStudyList(services, componentsId, false);
-    expect(await showHiddenListNamed(services.wordListRepository, profileId, 'Components')).toBe(
+    expect(await showHiddenListNamed(services.wordListRepository, profileId, 'Radicals')).toBe(
       true,
     );
     const summaries = await services.wordListRepository.listSummaries(profileId);

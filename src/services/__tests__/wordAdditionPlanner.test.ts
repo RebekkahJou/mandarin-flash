@@ -3,7 +3,7 @@ import { PartOfSpeech } from '../../domain/partOfSpeech';
 import { PartOfSpeechWordList } from '../../domain/partOfSpeechWordList';
 import { AdditionWarningKind, planWordAddition } from '../wordAdditionPlanner';
 
-const generalList = new GeneralWordList({ id: 1, profileId: 1, name: 'General Vocabulary' });
+const generalList = new GeneralWordList({ id: 1, profileId: 1, name: 'General vocabulary' });
 const verbList = new PartOfSpeechWordList({
   id: 2,
   profileId: 1,

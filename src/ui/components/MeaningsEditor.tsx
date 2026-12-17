@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { withAddedMeaning } from '../../domain/meaningsEditing';
 import {
   ENGLISH_FONT_FAMILY,
   MINIMUM_TOUCH_SIZE,
@@ -9,20 +10,23 @@ import {
   radii,
   spacing,
 } from '../theme';
+import { DraggableReorderList } from './DraggableReorderList';
 
 interface MeaningsEditorProps {
   meanings: readonly string[];
   onChange: (meanings: string[]) => void;
+  /** When given, meanings can be dragged into a new order; the screen stops scrolling meanwhile. */
+  onDragStateChange?: (isDragging: boolean) => void;
 }
 
-/** An editable list of English meanings: remove any, or type a new one. */
-export function MeaningsEditor({ meanings, onChange }: MeaningsEditorProps) {
+/** An editable list of English meanings: remove any, type a new one, and maybe reorder them. */
+export function MeaningsEditor({ meanings, onChange, onDragStateChange }: MeaningsEditorProps) {
   const [newMeaning, setNewMeaning] = useState('');
 
   const addMeaning = () => {
-    const trimmed = newMeaning.trim();
-    if (!trimmed || meanings.includes(trimmed)) return;
-    onChange([...meanings, trimmed]);
+    const updated = withAddedMeaning(meanings, newMeaning);
+    if (updated.length === meanings.length) return;
+    onChange(updated);
     setNewMeaning('');
   };
 
@@ -30,24 +34,28 @@ export function MeaningsEditor({ meanings, onChange }: MeaningsEditorProps) {
     onChange(meanings.filter((existing) => existing !== meaning));
   };
 
+  // Rows are keyed by position, since a meaning's text is its only identity.
+  const reorderItems = meanings.map((meaning, index) => ({ id: index, name: meaning }));
+  const reorder = (orderedIds: number[]) =>
+    onChange(orderedIds.flatMap((id) => meanings[id] ?? []));
+  const removeAt = (id: number) => onChange(meanings.filter((_meaning, index) => index !== id));
+  const reorderableRows = onDragStateChange ? (
+    <DraggableReorderList
+      items={reorderItems}
+      onReorder={reorder}
+      onDragStateChange={onDragStateChange}
+      onRemove={removeAt}
+      areNamesWrapped
+    />
+  ) : null;
+  const fixedRows = onDragStateChange ? null : (
+    <FixedMeaningRows meanings={meanings} onRemove={removeMeaning} />
+  );
+
   return (
     <View style={styles.container}>
-      {meanings.map((meaning) => {
-        const removeLabel = `Remove meaning ${meaning}`;
-        return (
-          <View key={meaning} style={styles.meaningRow}>
-            <Text style={styles.meaning}>{meaning}</Text>
-            <Pressable
-              onPress={() => removeMeaning(meaning)}
-              accessibilityRole="button"
-              accessibilityLabel={removeLabel}
-              style={styles.removeButton}
-            >
-              <Text style={styles.remove}>✕</Text>
-            </Pressable>
-          </View>
-        );
-      })}
+      {reorderableRows}
+      {fixedRows}
       <TextInput
         value={newMeaning}
         onChangeText={setNewMeaning}
@@ -59,6 +67,34 @@ export function MeaningsEditor({ meanings, onChange }: MeaningsEditorProps) {
         style={styles.input}
       />
     </View>
+  );
+}
+
+interface FixedMeaningRowsProps {
+  meanings: readonly string[];
+  onRemove: (meaning: string) => void;
+}
+
+function FixedMeaningRows({ meanings, onRemove }: FixedMeaningRowsProps) {
+  return (
+    <>
+      {meanings.map((meaning) => {
+        const removeLabel = `Remove meaning ${meaning}`;
+        return (
+          <View key={meaning} style={styles.meaningRow}>
+            <Text style={styles.meaning}>{meaning}</Text>
+            <Pressable
+              onPress={() => onRemove(meaning)}
+              accessibilityRole="button"
+              accessibilityLabel={removeLabel}
+              style={styles.removeButton}
+            >
+              <Text style={styles.remove}>✕</Text>
+            </Pressable>
+          </View>
+        );
+      })}
+    </>
   );
 }
 

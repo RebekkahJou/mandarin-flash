@@ -58,7 +58,7 @@ export function addWordSetsButtonLabel(selectedCount: number): string {
 /** Leaves out the new words when there were none, e.g. a set shared with a topic already added. */
 export function describeWordSetAddition(addition: WordSetAddition): string {
   const { addedWords, alreadyHadCount, topicListName } = addition;
-  const added = `Added ${formatWordCount(addedWords.length)} to ${topicListName}, General Vocabulary and their word-type lists.`;
+  const added = `Added ${formatWordCount(addedWords.length)} to "${topicListName}", "General vocabulary" and their word-type lists.`;
   if (alreadyHadCount === 0) return added;
   const isOne = alreadyHadCount === 1;
   if (addedWords.length === 0) {

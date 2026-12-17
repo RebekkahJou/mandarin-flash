@@ -47,3 +47,5 @@ export async function createProfileListFinder(
   }
   return ensureList;
 }
+
+export type ProfileListFinder = Awaited<ReturnType<typeof createProfileListFinder>>;

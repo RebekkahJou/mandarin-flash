@@ -1,5 +1,5 @@
 import type { TextStyle } from 'react-native';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import type { PhoneticDisplay } from '../../data/repositories/settingsRepository';
 import { phoneticText } from '../../services/phoneticText';
@@ -24,5 +24,16 @@ export function PhoneticText({
 }: PhoneticTextProps) {
   const { settings } = useSettings();
   const text = phoneticText(numberedPinyin, phoneticDisplay ?? settings.phoneticDisplay, isStacked);
-  return <Text style={[{ fontFamily: ENGLISH_FONT_FAMILY }, style]}>{text}</Text>;
+  const alignment = isStacked ? styles.stacked : null;
+  return <Text style={[styles.text, alignment, style]}>{text}</Text>;
 }
+
+const styles = StyleSheet.create({
+  text: {
+    fontFamily: ENGLISH_FONT_FAMILY,
+  },
+  // Centers pinyin over zhuyin, whichever line is longer.
+  stacked: {
+    textAlign: 'center',
+  },
+});

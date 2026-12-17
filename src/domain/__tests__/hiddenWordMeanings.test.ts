@@ -1,4 +1,10 @@
-import { HIDDEN_CHARACTER, hideWordInMeaning, hideWordInMeanings } from '../hiddenWordMeanings';
+import {
+  BLACKED_OUT_CHARACTER,
+  HIDDEN_CHARACTER,
+  blackOutChinese,
+  hideWordInMeaning,
+  hideWordInMeanings,
+} from '../hiddenWordMeanings';
 
 const BLANK = HIDDEN_CHARACTER;
 
@@ -44,5 +50,27 @@ describe('hideWordInMeanings', () => {
       'he',
       `as in ${BLANK}人 (${BLANK} rén)`,
     ]);
+  });
+});
+
+describe('blackOutChinese', () => {
+  const BLOCK = BLACKED_OUT_CHARACTER;
+
+  it('blacks out every Chinese character and the reading quoted after it', () => {
+    expect(blackOutChinese('company (abbreviation for 企業 (qì yè))')).toBe(
+      `company (abbreviation for ${BLOCK}${BLOCK} (${BLOCK} ${BLOCK}))`,
+    );
+    expect(blackOutChinese('used in 他們')).toBe(`used in ${BLOCK}${BLOCK}`);
+  });
+
+  it('keeps bracketed text that is not the reading', () => {
+    expect(blackOutChinese('kindness 仁 (benevolence)')).toBe(`kindness ${BLOCK} (benevolence)`);
+    expect(blackOutChinese('a 狗 (dog)')).toBe(`a ${BLOCK} (dog)`);
+    expect(blackOutChinese('as in 他日 (tārì)')).toBe(`as in ${BLOCK}${BLOCK} (tārì)`);
+  });
+
+  it('leaves meanings without Chinese alone, Latin letters and digits included', () => {
+    expect(blackOutChinese('to walk; to go')).toBe('to walk; to go');
+    expect(blackOutChinese('Gen Z (95後)')).toBe(`Gen Z (95${BLOCK})`);
   });
 });

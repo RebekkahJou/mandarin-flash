@@ -18,6 +18,8 @@ export enum WordListKind {
   ScriptStudy = 'script_study',
   /** The newest High practice words, worked out each time; holds no entries. */
   NewWords = 'new_words',
+  /** Words on a theme rather than a word type: Phrases, Time words and topic word set lists. */
+  Topic = 'topic',
 }
 
 export interface WordListValidationWarning {
@@ -121,7 +123,7 @@ export function definitionsOverrideFor(
   return [...listMeanings];
 }
 
-export const WORD_BASICS_TITLE = 'Word Basics';
+export const WORD_BASICS_TITLE = 'Word basics';
 
 const WORD_BASICS_KINDS: ReadonlySet<WordListKind> = new Set([
   WordListKind.Components,

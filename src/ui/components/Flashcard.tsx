@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SimplifiedDisplay } from '../../data/repositories/settingsRepository';
 import { CardFront } from '../../domain/cardFront';
-import { hideWordInMeanings } from '../../domain/hiddenWordMeanings';
+import { blackOutChinese } from '../../domain/hiddenWordMeanings';
 import type { StudyCardDetails } from '../../domain/studyCardDetails';
 import type { Word } from '../../domain/word';
 import type { CardFontFamily } from '../../services/fontRotation';
@@ -11,6 +11,8 @@ import { useSettings } from '../AppServicesContext';
 import { useCardTextFit } from '../hooks/useCardTextFit';
 import { ENGLISH_FONT_FAMILY, colors, fontSizes, radii, spacing } from '../theme';
 import { ChineseText } from './ChineseText';
+import { CardCornerTab } from './CardCornerTab';
+import { CardShadow } from './CardShadow';
 import { CompactButton } from './CompactButton';
 import { InfoModal } from './InfoModal';
 import { PhoneticText } from './PhoneticText';
@@ -50,6 +52,9 @@ interface FlashcardProps {
 const SINGLE_CHARACTER_LENGTH = 1;
 /** Room above the character for the level badge and the variant form in the top corners. */
 const CARD_TOP_SPACE_FOR_BADGES = 56;
+const CARD_RULE_WIDTH = 1.5;
+/** How often the card reports its scroll position, for the "More" hint. */
+const SCROLL_EVENT_INTERVAL_MS = 32;
 /**
  * The character's line height, as a share of its size. Fonts differ a lot in their own line
  * height (some leave a large gap below the character), so a fixed one keeps the character and
@@ -147,10 +152,8 @@ export function Flashcard({
   ) : null;
   const character = <ChineseText text={word.headword} font={font} style={characterStyle} />;
   const phonetic = <PhoneticText numberedPinyin={word.reading} style={phoneticStyle} isStacked />;
-  // Some meanings quote the word itself, which would answer a meanings-first card early.
-  const shownDefinitions = isVariantHidden
-    ? hideWordInMeanings(definitions, [word.headword, variantText])
-    : definitions;
+  // Chinese in a meaning (often the word itself) would answer a meanings-first card early.
+  const shownDefinitions = isVariantHidden ? definitions.map(blackOutChinese) : definitions;
   const meanings = shownDefinitions.map((definition) => (
     <Text key={definition} style={meaningStyle}>
       {definition}
@@ -187,49 +190,70 @@ export function Flashcard({
   const revealedAnswer = isMeaningsFront ? meaningsFrontAnswer : (studyAnswer ?? wordAnswer);
   const answer = isRevealed ? revealedAnswer : <Text style={styles.hint}>Tap to reveal</Text>;
   const cardFront = isMeaningsFront ? <View style={styles.meanings}>{meanings}</View> : character;
+  const moreBelowHint = textFit.hasMoreBelow ? (
+    <View style={styles.moreBelow} pointerEvents="none">
+      <Text style={styles.moreBelowLabel}>More ▾</Text>
+    </View>
+  ) : null;
 
   return (
-    <View style={styles.card}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        scrollEnabled={textFit.isScrollEnabled}
-        onLayout={textFit.onScrollLayout}
-        onContentSizeChange={textFit.onContentSizeChange}
-      >
-        <Pressable
-          style={styles.content}
-          onPress={onReveal}
-          accessibilityRole="button"
-          accessibilityHint={revealHint}
-        >
-          {cardFront}
-          <View style={styles.answer}>{answer}</View>
-        </Pressable>
-      </ScrollView>
-      {levelBadge}
-      {variantForm}
-      {/* Greyed out rather than hidden, so In a sentence never moves. Wraps at large text. */}
-      <View style={styles.cardActions}>
-        <CompactButton
-          label="Previous card"
-          onPress={onPreviousCard}
-          isDisabled={!canGoToPreviousCard}
-          isOutlined
-          isSmall
-        />
-        {sentencesButton}
-        <CompactButton label="Skip" onPress={onSkip} isDisabled={!canSkip} isOutlined isSmall />
-      </View>
+    <View style={styles.paper}>
+      <CardShadow />
+      <View style={styles.card}>
+        <View style={styles.topRule} />
+        <View style={styles.scrollArea}>
+          <ScrollView
+            key={textFit.fitKey}
+            style={styles.scroll}
+            contentContainerStyle={styles.scrollContent}
+            scrollEnabled={textFit.isScrollEnabled}
+            persistentScrollbar
+            onLayout={textFit.onScrollLayout}
+            onContentSizeChange={textFit.onContentSizeChange}
+            onScroll={textFit.onScroll}
+            scrollEventThrottle={SCROLL_EVENT_INTERVAL_MS}
+          >
+            <Pressable
+              style={styles.content}
+              onPress={onReveal}
+              accessibilityRole="button"
+              accessibilityHint={revealHint}
+            >
+              {cardFront}
+              <View style={styles.answer}>{answer}</View>
+            </Pressable>
+          </ScrollView>
+          {moreBelowHint}
+        </View>
+        {levelBadge}
+        {variantForm}
+        {/* Greyed out rather than hidden, so In a sentence never moves. Wraps at large text. */}
+        <View style={styles.cardActions}>
+          <CompactButton
+            label="Previous card"
+            onPress={onPreviousCard}
+            isDisabled={!canGoToPreviousCard}
+            isOutlined
+            isSmall
+          />
+          {sentencesButton}
+          <CompactButton label="Skip" onPress={onSkip} isDisabled={!canSkip} isOutlined isSmall />
+        </View>
 
-      <InfoModal isVisible={isVariantModalVisible} onClose={() => setIsVariantModalVisible(false)}>
-        <Text style={styles.modalLabel}>{variantLabels.name}</Text>
-        <ChineseText
-          text={variantText}
-          style={styles.modalCharacter}
-          spokenReading={word.reading}
-        />
-      </InfoModal>
+        <CardCornerTab />
+
+        <InfoModal
+          isVisible={isVariantModalVisible}
+          onClose={() => setIsVariantModalVisible(false)}
+        >
+          <Text style={styles.modalLabel}>{variantLabels.name}</Text>
+          <ChineseText
+            text={variantText}
+            style={styles.modalCharacter}
+            spokenReading={word.reading}
+          />
+        </InfoModal>
+      </View>
     </View>
   );
 }
@@ -281,6 +305,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false,
   },
+  // A sheet of index-card paper, raised a little by CardShadow behind it.
+  paper: {
+    flex: 1,
+  },
   card: {
     flex: 1,
     backgroundColor: colors.surface,
@@ -291,6 +319,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.large,
     paddingTop: CARD_TOP_SPACE_FOR_BADGES,
     paddingBottom: spacing.medium,
+  },
+  topRule: {
+    position: 'absolute',
+    top: CARD_TOP_SPACE_FOR_BADGES - spacing.small,
+    left: spacing.medium,
+    right: spacing.medium,
+    height: CARD_RULE_WIDTH,
+    backgroundColor: colors.cardRule,
+  },
+  scrollArea: {
+    flex: 1,
+    alignSelf: 'stretch',
+  },
+  moreBelow: {
+    position: 'absolute',
+    bottom: spacing.extraSmall,
+    alignSelf: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radii.large,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: spacing.medium,
+    paddingVertical: spacing.extraSmall,
+  },
+  moreBelowLabel: {
+    fontFamily: ENGLISH_FONT_FAMILY,
+    fontSize: fontSizes.small,
+    color: colors.textSecondary,
   },
   scroll: {
     flex: 1,

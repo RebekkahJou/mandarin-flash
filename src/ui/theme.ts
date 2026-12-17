@@ -54,6 +54,12 @@ export const colors = {
   warning: palette.amber,
   warningSurface: palette.paleAmber,
   overlay: 'rgba(28, 28, 28, 0.45)',
+  /** The underside of a flashcard's folded-up corner. */
+  cardFold: palette.deepCream,
+  /** The thin rule across the top of a flashcard, like an index card's. */
+  cardRule: palette.darkOrange,
+  /** A flashcard's shadow, drawn as a layer so it can follow the folded corner. */
+  cardShadow: 'rgba(28, 28, 28, 0.12)',
 } as const;
 
 /**

@@ -1,6 +1,6 @@
 import { MAX_WORD_LIST_NAME_LENGTH, wordListNameProblem } from '../wordListName';
 
-const existingNames = ['General Vocabulary', 'Verbs'];
+const existingNames = ['General vocabulary', 'Verbs'];
 
 describe('wordListNameProblem', () => {
   it('accepts a new name', () => {

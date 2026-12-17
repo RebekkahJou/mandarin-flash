@@ -80,7 +80,7 @@ export function useWordListDetail(wordListId: number) {
     if (!list) return;
     const isConfirmed = await confirm(
       'Remove words?',
-      `Remove ${formatWordCount(wordIds.size)} from ${list.name}? They stay in All words.`,
+      `Remove ${formatWordCount(wordIds.size)} from "${list.name}"? They stay in "All words".`,
       'Remove',
     );
     if (!isConfirmed) return;

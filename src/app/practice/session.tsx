@@ -4,10 +4,12 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { DEFAULT_CARD_FRONT, isCardFront, practiceCardFront } from '../../domain/cardFront';
 import { canMarkLearned } from '../../domain/frequencyTier';
+import { DEFAULT_PRACTICE_LEVELS, isPracticeLevels } from '../../domain/practiceLevels';
 import { DEFAULT_PRACTICE_SET_SIZE } from '../../domain/practiceSetBuilder';
 import { WordListKind, isWordListKind } from '../../domain/wordList';
 import type { ExampleSentence } from '../../services/dictionaryLookup';
 import { PracticeStart, isPracticeStart } from '../../services/practiceSetLoading';
+import { NO_REINFORCEMENT_WORDS_MESSAGE } from '../../services/practiceSettingsText';
 import { useAppServices } from '../../ui/AppServicesContext';
 import { SwipeAnswer } from '../../domain/practiceSwipe';
 import { CompactButton } from '../../ui/components/CompactButton';
@@ -53,11 +55,13 @@ export default function PracticeSessionScreen() {
     listName?: string;
     listKind?: string;
     cardFront?: string;
+    levels?: string;
   }>();
   const wordListId = Number(params.listId);
   const setSize = Number(params.setSize) || DEFAULT_PRACTICE_SET_SIZE;
   const start = isPracticeStart(params.start) ? params.start : PracticeStart.New;
-  const practice = usePracticeSession(wordListId, setSize, start);
+  const levels = isPracticeLevels(params.levels) ? params.levels : DEFAULT_PRACTICE_LEVELS;
+  const practice = usePracticeSession(wordListId, setSize, start, levels);
   const screenOptions = { title: practiceTitle(params.listName) };
   const listKind = isWordListKind(params.listKind) ? params.listKind : WordListKind.General;
   const chosenCardFront = isCardFront(params.cardFront) ? params.cardFront : DEFAULT_CARD_FRONT;
@@ -100,6 +104,15 @@ export default function PracticeSessionScreen() {
           onDone={() => router.back()}
           onSave={saveFromSummary}
         />
+      </ScreenContainer>
+    );
+  }
+  if (practice.hasNoCards) {
+    return (
+      <ScreenContainer>
+        <Stack.Screen options={screenOptions} />
+        <Text style={styles.emptyMessage}>{NO_REINFORCEMENT_WORDS_MESSAGE}</Text>
+        <PrimaryButton label="Back" onPress={() => router.back()} />
       </ScreenContainer>
     );
   }
@@ -225,6 +238,10 @@ const styles = StyleSheet.create({
   progress: {
     fontSize: fontSizes.body,
     color: colors.textSecondary,
+  },
+  emptyMessage: {
+    fontSize: fontSizes.body,
+    color: colors.textPrimary,
   },
   answerRows: {
     gap: spacing.small,

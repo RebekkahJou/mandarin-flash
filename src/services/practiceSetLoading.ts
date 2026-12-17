@@ -8,9 +8,11 @@ import type { WordListRepository } from '../data/repositories/wordListRepository
 import type { WordRepository } from '../data/repositories/wordRepository';
 import type { PracticeCard } from '../domain/practiceCard';
 import { distinctPracticeCards } from '../domain/practiceCard';
+import { PracticeLevels, wordsForPracticeLevels } from '../domain/practiceLevels';
 import { buildPracticeSet } from '../domain/practiceSetBuilder';
 import { PracticeSession } from '../domain/practiceSession';
 import { SessionTimer } from '../domain/sessionTimer';
+import { WordListKind } from '../domain/wordList';
 
 /** How a practice set starts; also the practice route's "start" param. */
 export enum PracticeStart {
@@ -33,13 +35,18 @@ export interface PracticeSetSources {
   practiceSessionRepository: Pick<PracticeSessionRepository, 'loadPausedSet' | 'loadSavedSet'>;
 }
 
-async function loadListCards(
-  sources: PracticeSetSources,
-  wordListId: number,
-): Promise<Map<number, PracticeCard>> {
+interface ListCards {
+  cardsByWordId: Map<number, PracticeCard>;
+  listKind: WordListKind;
+}
+
+async function loadListCards(sources: PracticeSetSources, wordListId: number): Promise<ListCards> {
   const list = await sources.wordListRepository.getListWithEntries(wordListId);
   const cards = distinctPracticeCards(list?.words ?? []);
-  return new Map(cards.map((card) => [card.word.id, card]));
+  return {
+    cardsByWordId: new Map(cards.map((card) => [card.word.id, card])),
+    listKind: list?.kind ?? WordListKind.General,
+  };
 }
 
 async function addCardsForMissingWords(
@@ -54,8 +61,13 @@ async function addCardsForMissingWords(
   }
 }
 
-function drawNewSet(cardsByWordId: Map<number, PracticeCard>, setSize: number): LoadedPracticeSet {
-  const words = [...cardsByWordId.values()].map((card) => card.word);
+function drawNewSet(
+  { cardsByWordId, listKind }: ListCards,
+  setSize: number,
+  levels: PracticeLevels,
+): LoadedPracticeSet {
+  const listWords = [...cardsByWordId.values()].map((card) => card.word);
+  const words = wordsForPracticeLevels(listWords, levels, listKind);
   const session = new PracticeSession(buildPracticeSet(words, setSize).map((word) => word.id));
   return { session, timer: new SessionTimer(), cardsByWordId, isSavedSet: false };
 }
@@ -87,20 +99,25 @@ async function startSavedSet(
   return { session, timer: new SessionTimer(), cardsByWordId, isSavedSet: true };
 }
 
-/** Falls back to a new set when the paused or saved set is gone. */
+/**
+ * Falls back to a new set when the paused or saved set is gone. Levels only narrow a new set;
+ * paused and saved sets keep their words.
+ */
 export async function loadPracticeSet(
   sources: PracticeSetSources,
   wordListId: number,
   setSize: number,
   start: PracticeStart,
+  levels: PracticeLevels = PracticeLevels.All,
 ): Promise<LoadedPracticeSet> {
-  const cardsByWordId = await loadListCards(sources, wordListId);
+  const listCards = await loadListCards(sources, wordListId);
+  const { cardsByWordId } = listCards;
   const loaders: Record<PracticeStart, () => Promise<LoadedPracticeSet | null>> = {
     [PracticeStart.New]: async () => null,
     [PracticeStart.Resume]: () => resumePausedSet(sources, wordListId, cardsByWordId),
     [PracticeStart.Saved]: () => startSavedSet(sources, wordListId, cardsByWordId),
   };
-  return (await loaders[start]()) ?? drawNewSet(cardsByWordId, setSize);
+  return (await loaders[start]()) ?? drawNewSet(listCards, setSize, levels);
 }
 
 export function isPracticeStart(value: string | undefined): value is PracticeStart {

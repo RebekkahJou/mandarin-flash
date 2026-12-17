@@ -7,14 +7,17 @@ import type { LanguageId } from '../domain/language';
 import { PartOfSpeech } from '../domain/partOfSpeech';
 import { createsListForWordType, listForStarterWordType } from '../domain/starterVocabulary';
 import type { Word } from '../domain/word';
+import { WordListKind } from '../domain/wordList';
 import type { SkippedWordSetEntries, WordSetTopic } from '../domain/wordSets';
 import {
   WORD_SET_TOPIC_LIST_NAMES,
   WORD_SET_TOPICS,
+  wordSetEntryKey,
   withoutRepeatedWords,
   withoutSkippedEntries,
 } from '../domain/wordSets';
 import type { DictionaryLookup, WordSetEntry, WordSetSummary } from './dictionaryLookup';
+import type { ProfileListFinder } from './profileListFinder';
 import { createProfileListFinder } from './profileListFinder';
 
 export interface WordSetServices {
@@ -112,10 +115,11 @@ export async function loadWordSetPreview(
 }
 
 /**
- * Adds the chosen sets, minus the words unchecked in their previews: each new word goes into General Vocabulary, the list for its curated
- * word type (created if missing), the topic's list (created if missing) and any extra lists
- * chosen, with its curated meanings. A word in several sets is added once; a word the profile
- * already has keeps its meanings and lists, and joins the topic's list and the extra lists.
+ * Adds the chosen sets, minus the words unchecked in their previews: each new word goes into
+ * General Vocabulary, the list for its curated word type (created if missing), the topic's list,
+ * the list of each chosen set it is in (named after the set; both created if missing) and any
+ * extra lists chosen, with its curated meanings. A word in several sets is added once; a word the
+ * profile already has keeps its meanings and lists, and joins the topic's, sets' and extra lists.
  */
 export async function addWordSets(
   services: WordSetServices,
@@ -125,11 +129,15 @@ export async function addWordSets(
   skipped: SkippedWordSetEntries = new Map(),
 ): Promise<WordSetAddition> {
   const { profileId, languageId, languageExtraLists } = services;
-  const setEntries = await services.dictionaryLookup.wordSetEntries(setIds, languageId);
-  const entries = withoutRepeatedWords(withoutSkippedEntries(setEntries, skipped));
+  const setEntries = withoutSkippedEntries(
+    await services.dictionaryLookup.wordSetEntries(setIds, languageId),
+    skipped,
+  );
+  const entries = withoutRepeatedWords(setEntries);
+  const wordsByKey = new Map<string, Word>();
   const ensureList = await createProfileListFinder(profileId, services.wordListRepository);
   const topicListName = WORD_SET_TOPIC_LIST_NAMES[topic];
-  const topicList = await ensureList({ name: topicListName });
+  const topicList = await ensureList({ name: topicListName, kind: WordListKind.Topic });
   const generalList = await ensureList({ name: GENERAL_VOCABULARY_LIST_NAME });
   const addition: WordSetAddition = {
     addedWords: [],
@@ -145,6 +153,7 @@ export async function addWordSets(
     );
     if (existing) {
       await addToMissingLists(services, existing, [topicList.id, ...extraListIds]);
+      wordsByKey.set(wordSetEntryKey(entry), existing);
       addition.alreadyHadCount++;
       continue;
     }
@@ -159,9 +168,30 @@ export async function addWordSets(
       topicList.id,
       ...extraListIds,
     ]);
+    wordsByKey.set(wordSetEntryKey(entry), word);
     addition.addedWords.push(word);
     if (entry.wordType === PartOfSpeech.Noun) addition.addedNouns.push(word);
   }
+  await addToSetLists(services, ensureList, topic, setEntries, wordsByKey);
   await services.wordSetRepository.recordAddedSets(profileId, services.packId, setIds);
   return addition;
+}
+
+/** Each chosen set's words, in a topic list named after the set (e.g. "Bank & ATM"). */
+async function addToSetLists(
+  services: WordSetServices,
+  ensureList: ProfileListFinder,
+  topic: WordSetTopic,
+  setEntries: readonly WordSetEntry[],
+  wordsByKey: ReadonlyMap<string, Word>,
+): Promise<void> {
+  const sets = await services.dictionaryLookup.wordSets(topic, services.languageId);
+  for (const { setId, title } of sets) {
+    const words = setEntries
+      .filter((entry) => entry.setId === setId)
+      .flatMap((entry) => wordsByKey.get(wordSetEntryKey(entry)) ?? []);
+    if (words.length === 0) continue;
+    const setList = await ensureList({ name: title, kind: WordListKind.Topic });
+    for (const word of words) await addToMissingLists(services, word, [setList.id]);
+  }
 }
