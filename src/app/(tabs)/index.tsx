@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { CardFront } from '../../domain/cardFront';
-import type { PracticeLevels } from '../../domain/practiceLevels';
+import { type PracticeLevels, canPracticeListAtLevels } from '../../domain/practiceLevels';
 import type { PracticeSetSize } from '../../domain/practiceSetBuilder';
 import { LIST_SECTION_TITLES } from '../../domain/listSections';
 import { resumePausedSetLabel } from '../../services/pausedPracticeText';
@@ -37,9 +37,6 @@ export default function PracticeSetupScreen() {
   const { summaries: allSummaries } = useWordListSummaries();
   // Summaries are empty until they load; a profile always has lists.
   const hasLoaded = allSummaries.length > 0;
-  // Empty lists have nothing to practice, so they aren't offered.
-  const summaries = allSummaries.filter((summary) => summary.length > 0);
-  const sections = useListSections(summaries);
   const { settings } = useSettings();
   const pausedSets = usePausedPracticeSets();
   const savedSets = useSavedPracticeSets();
@@ -51,6 +48,12 @@ export default function PracticeSetupScreen() {
   const cardFront = chosenCardFront ?? settings.defaultCardFront;
   const [chosenLevels, setChosenLevels] = useState<PracticeLevels | null>(null);
   const levels = chosenLevels ?? settings.defaultPracticeLevels;
+  // Empty lists, and lists with no words at the chosen levels, have nothing to practice.
+  const listsWithWords = allSummaries.filter((summary) => summary.length > 0);
+  const summaries = listsWithWords.filter((summary) =>
+    canPracticeListAtLevels(summary.list.kind, levels),
+  );
+  const sections = useListSections(summaries);
   const [isPracticeSettingsVisible, setIsPracticeSettingsVisible] = useState(false);
   const { headwordName } = useAppServices().languageBundle.definition;
   const frontChoices = cardFrontChoices(headwordName);
@@ -140,7 +143,7 @@ export default function PracticeSetupScreen() {
     </View>
   );
 
-  if (hasLoaded && summaries.length === 0) {
+  if (hasLoaded && listsWithWords.length === 0) {
     return (
       <ScreenContainer>
         <EmptyState

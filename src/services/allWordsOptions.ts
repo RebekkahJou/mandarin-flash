@@ -25,7 +25,8 @@ export interface AllWordsOptionContext {
 export function allWordsOptionChoices(context: AllWordsOptionContext): AllWordsOptionChoice[] {
   const choices: AllWordsOptionChoice[] = [];
   if (context.hasScriptStudyCards && context.scriptStudyName !== null) {
-    const label = `Show ${context.scriptStudyName.toLowerCase()} cards`;
+    // The name is a proper noun (e.g. "Zhuyin"), so it keeps its capital.
+    const label = `Show ${context.scriptStudyName} cards`;
     choices.push({ value: 'allWordsShowsScriptStudyCards', label });
   }
   if (context.hasComponents) {

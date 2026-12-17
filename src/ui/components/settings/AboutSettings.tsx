@@ -8,7 +8,7 @@ import { SectionTitle } from '../SectionTitle';
 import { settingsStyles } from './settingsStyles';
 
 const APP_DESCRIPTION =
-  'Flashcards for learning Mandarin in Traditional or Simplified characters. All data stays on this device.';
+  'Flashcards for learning languages, such as Mandarin in Traditional or Simplified characters. All data stays on this device.';
 
 /** Settings' About & licenses page: what the app is, a note about language, then licenses. */
 export function AboutSettings() {

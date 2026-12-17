@@ -12,7 +12,7 @@ export interface ScriptStudyListServices {
   wordListRepository: WordListRepository;
 }
 
-/** "Learn zhuyin" is offered only when pronunciation isn't already shown as zhuyin alone. */
+/** "Learn Zhuyin" is offered only when pronunciation isn't already shown as zhuyin alone. */
 export function isZhuyinStudyOffered(phoneticDisplay: PhoneticDisplay): boolean {
   return phoneticDisplay !== PhoneticDisplay.Zhuyin;
 }

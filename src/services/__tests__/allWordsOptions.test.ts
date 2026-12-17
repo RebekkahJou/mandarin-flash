@@ -13,7 +13,7 @@ describe('All words options', () => {
         (choice) => choice.label,
       );
     expect(labels(true, true)).toEqual([
-      'Show zhuyin cards',
+      'Show Zhuyin cards',
       'Show radicals',
       'Show Retention words',
       'Show learning level',

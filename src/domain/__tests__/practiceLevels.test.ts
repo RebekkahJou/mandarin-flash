@@ -2,6 +2,7 @@ import { FrequencyTier } from '../frequencyTier';
 import {
   DEFAULT_PRACTICE_LEVELS,
   PracticeLevels,
+  canPracticeListAtLevels,
   isPracticeLevels,
   wordsForPracticeLevels,
 } from '../practiceLevels';
@@ -35,6 +36,18 @@ describe('wordsForPracticeLevels', () => {
       WordListKind.NewWords,
     );
     expect(words).toEqual(WORDS);
+  });
+});
+
+describe('canPracticeListAtLevels', () => {
+  it('leaves New Words out of Reinforcement only, since it holds only High practice words', () => {
+    expect(canPracticeListAtLevels(WordListKind.NewWords, PracticeLevels.ReinforcementOnly)).toBe(
+      false,
+    );
+    expect(canPracticeListAtLevels(WordListKind.NewWords, PracticeLevels.All)).toBe(true);
+    expect(canPracticeListAtLevels(WordListKind.General, PracticeLevels.ReinforcementOnly)).toBe(
+      true,
+    );
   });
 });
 

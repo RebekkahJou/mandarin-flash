@@ -59,7 +59,7 @@ describe('zhuyin study cards', () => {
   });
 });
 
-describe('Learn zhuyin', () => {
+describe('Learn Zhuyin', () => {
   it('is offered unless pronunciation is shown as zhuyin alone', () => {
     expect(isZhuyinStudyOffered(PhoneticDisplay.Pinyin)).toBe(true);
     expect(isZhuyinStudyOffered(PhoneticDisplay.Both)).toBe(true);

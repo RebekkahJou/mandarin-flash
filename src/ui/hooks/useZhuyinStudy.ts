@@ -12,9 +12,9 @@ import { moveListToRetention, retentionQuestion } from '../../services/studyList
 import { useAppServices, useSettings } from '../AppServicesContext';
 import { confirm } from '../confirm';
 
-const ZHUYIN_CARDS_NAME = 'zhuyin cards';
+const ZHUYIN_CARDS_NAME = 'Zhuyin cards';
 
-/** The "Learn zhuyin" setting, keeping the Zhuyin list shown or hidden to match it. */
+/** The "Learn Zhuyin" setting, keeping the Zhuyin list shown or hidden to match it. */
 export function useZhuyinStudy() {
   const { profileId, languageBundle, wordRepository, wordListRepository } = useAppServices();
   const { settings, updateSetting } = useSettings();

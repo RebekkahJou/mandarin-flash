@@ -20,7 +20,7 @@ const INTRO =
   'Choose how to start. Everything here can be changed later in "Settings" and "Add words".';
 const LEARN_ZHUYIN = 'learnZhuyin';
 const COMPONENTS_LIST = 'componentsList';
-const ZHUYIN_OPTION = { value: LEARN_ZHUYIN, label: 'Learn zhuyin' };
+const ZHUYIN_OPTION = { value: LEARN_ZHUYIN, label: 'Learn Zhuyin' };
 const COMPONENTS_OPTION = {
   value: COMPONENTS_LIST,
   label: '"Radicals" list: the parts characters are built from',

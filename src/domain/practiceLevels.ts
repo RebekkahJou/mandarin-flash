@@ -20,6 +20,11 @@ export function isPracticeLevels(value: unknown): value is PracticeLevels {
   return (PRACTICE_LEVELS_IN_ORDER as readonly unknown[]).includes(value);
 }
 
+/** New Words holds only High practice words, so "Reinforcement only" would leave it empty. */
+export function canPracticeListAtLevels(listKind: WordListKind, levels: PracticeLevels): boolean {
+  return levels === PracticeLevels.All || listKind !== WordListKind.NewWords;
+}
+
 /**
  * The words a new set may draw from. New Words holds only new High practice words, so it always
  * uses every level.
