@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { colors, radii, spacing } from '../theme';
 import { PrimaryButton } from './PrimaryButton';
 
@@ -32,9 +33,11 @@ export function InfoModal({
   const primaryButton = primaryAction ? (
     <PrimaryButton label={primaryAction.label} onPress={primaryAction.onPress} />
   ) : null;
+  const keyboardHeight = useKeyboardHeight();
+  const overlayStyle = [styles.overlay, { paddingBottom: spacing.large + keyboardHeight }];
   return (
     <Modal visible={isVisible} transparent animationType="fade" onRequestClose={onDismiss}>
-      <Pressable style={styles.overlay} onPress={onDismiss} accessibilityLabel="Close">
+      <Pressable style={overlayStyle} onPress={onDismiss} accessibilityLabel="Close">
         <Pressable style={styles.card} onPress={() => undefined}>
           {/* Long content (e.g. many lists) scrolls, so the close button stays inside the card. */}
           <ScrollView

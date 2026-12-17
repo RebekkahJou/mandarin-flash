@@ -148,6 +148,88 @@ Not built. Ideas for the owner: since how much fits depends on text size and mea
 measure it instead of counting rows. The editor could show a small card-shaped preview of what
 the front shows (using #32's preview card), so the user sees where scrolling starts.
 
+## Phone test results (2026-12-17, Pixel, temporary profile TEMPA)
+
+Passed:
+- "Another set" really restarts (0 / 40, timer reset, new first card); Back from it returns to
+  the Practice tab, not the old summary. "Practice all levels" from the empty Reinforcement state
+  starts a set; its Back works (#39/#60).
+- Practice tab: whole settings row opens the popup (#12); chosen list filled cerulean (#14);
+  Start greyed with "Choose a list to practice." (#15).
+- Session: progress bar fills (#3); no "Save set" (#7); level tag top-left (#9).
+- Swipe preview: "→ Gotten ✓", "↑ Partly correct", "↓ Learned" show while dragging and clear on
+  release or cancel (#6).
+- End of deck popup, "End set" beside "Keep going" (#40). Summary centered, star burst, Done main,
+  "Another set" and "Save this set" below, no Missed count (#41, #42, #11).
+- Lists tab "+ New list" (#19); Reorder: filled Done, hint, dragging ☰ reorders (#20). Empty
+  list shows "Import CSV" / "Add words"; New words list doesn't (#39).
+- Word page from a list: "Meanings for General vocabulary", numbered, edit and save updates the
+  list row (#45, #23). Clear stats / Delete word / Remove list use DeleteButton (#22).
+- Import CSV "i" popup text (#56). Oversized CSV: "Couldn’t import the file" (#67).
+- Enter a word: "Chinese characters" + "Look up" (#46). Visible labels on list name, meaning,
+  find-in-text fields (#33/#64).
+- All words: search row, Options left, Select right (#43); selection bar with Add to lists,
+  Change level, Delete (#44); "No matching words" + Clear search.
+- Settings: Accessibility preview card grows with Card text size (#32); chips 48dp, cerulean
+  outline (#30); "i" buttons on Card text size and Long cards (#47). Language packs: short hint
+  with "i", Remove is a DeleteButton (#57). Profile badge menu: name header, Edit profile opens
+  Edit profile (#48).
+- Challenges (TEMPA vs TEMPB): Start pinned (#35); recent challenges as white rows (#54);
+  speed race heading + progress row, big timer, paper card, answer after tap; swipe labels only
+  Missed / Gotten and only after reveal (#51, #10); results with "★ Winner" and stars (#53);
+  "Play again" restarts with the same options; meaning match teal ✓ / rose ✗ / grey, "Not
+  quite." and Next pinned (#50).
+
+Problems found, and what became of them (owner's answers of 2026-12-17; fixes phone-tested the
+same day with a second temporary profile, deleted after):
+1. **Popups and the keyboard (#45, New list):** the keyboard covered "Add a meaning", Save and
+   the New list popup's Cancel. Fixed: InfoModal pads its bottom by the keyboard's height
+   (useKeyboardHeight), so every popup sits above the keyboard. The grey card after the keyboard
+   closed came from adb key presses (Android's focus outline outside touch mode), not the app.
+2. **List meanings popup had no Cancel:** fixed. Cancel (outlined) and Save (filled); tapping
+   outside or Back cancels.
+3. **"More text below ▾":** fixed. The hint follows the scroll position: "below" at the top,
+   "above ▴" at the bottom, "above and below" in between (services/textOverflowHint.ts).
+4. Checklist wording only: #22 buttons are cerulean with a trash icon by the color rule.
+5. Swipe labels covering the level tag: fine as is (owner).
+6. All words showing a word's meanings from every list it's in: intended (owner).
+7. Data: 五 showing "5" and 家's long meaning are fine; kids can ask a parent (owner).
+8. **Profile badge touch area (#48):** fixed, raised to 56dp by owner's choice (measured 126px
+   = 56dp). The badge's spoken label moved onto the button.
+9. Language packs shows version 18 while the code says 19: the debug APK's built-in pack is
+   older; needs a native rebuild, not a code change.
+
+New card motion (owner's requests of 2026-12-17), phone-tested:
+- Both bottom corners fold up and are drag handles, so a right swipe can start at the left
+  corner. Checked clear of Previous card and Skip.
+- An answered swipe flies the card off the screen (180ms) with a blank card underneath until
+  the next card appears. A button answer during the flight doesn't answer the next card twice.
+- Revealing turns the card over (rotateY, two 140ms halves); the answer side shows from the
+  edge-on point. It replaces the 150ms fade (#5), so FadeIn was removed.
+- Reduce motion (all animation scales 0): reveal and swipe happen at once.
+- "Can't mark Learned" shows on a Retention card's long down-drag; letting go springs back.
+
+Found at the largest system font (2.0), fixed and phone-checked at 2.0 and 1.15:
+- List rows cut off their word count: rows now wrap, putting the count under the name.
+- The level tag crossed the card's orange rule: PaperCard has a header slot (level tag left,
+  variant button right) and the rule sits below it, so it moves down only when the text needs
+  it. At 1.15 the rule stays put on every card, also with the variant button (drawn shorter,
+  48dp touch area by hit slop).
+- "Accessi / bility" in the Settings side menu: above font scale 1.15 the menu widens with the
+  font (up to 1.4 times), then hyphenates. The Word lists heading no longer squeezes beside
+  "+ New list"; the button wraps under it.
+- The checkbox tick is hidden from screen readers; the row reads "Allow smaller font…, checked".
+
+TalkBack: on this phone its spoken text can't be read back, so the screen-reader items were
+checked in the accessibility tree instead. Chips report checked or not checked (#30); the 學
+preview card is hidden (#32); checkbox rows are 62dp (#66). Headings (#61), the Start hint (#15) and announcements
+(#50, #55) still need a listen with TalkBack by the owner.
+
+Not checked yet: long-card "More ▾" (#8), variant button vs level tag (#9, needs simplified
+shown), ripples, Reorder handle size (#26), topic word sets Back (#68), "word is gone" state
+(#59), first run (#49), .mfpack install and bad pack (#58, #67), handoff badge emoji (#52), "No
+one to challenge yet". One tap on "Add 50 common words" didn't register (a retry worked).
+
 ## To test on the phone next time
 
 Everything below is untested on a phone: only `npm run check` has run (tsc, lint and 900 Jest

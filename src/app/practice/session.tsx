@@ -191,6 +191,7 @@ export default function PracticeSessionScreen() {
       </View>
 
       <SwipeableCard
+        cardKey={practice.currentCard}
         onSwipe={answerBySwipe}
         disabledAnswers={disabledSwipes}
         previews={SWIPE_PREVIEWS}

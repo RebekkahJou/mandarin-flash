@@ -63,6 +63,7 @@ function WordMeaningsSection({
   const title = `Meanings for ${listEntry.listName}`;
   const isEditorVisible = listEntry.draft !== null;
   const draft = listEntry.draft ?? [];
+  const saveAction = { label: 'Save', onPress: () => void listEntry.saveDraft() };
   return (
     <>
       <SectionTitle title={title} />
@@ -76,8 +77,9 @@ function WordMeaningsSection({
       </View>
       <InfoModal
         isVisible={isEditorVisible}
-        onClose={() => void listEntry.saveDraft()}
-        closeLabel="Save"
+        onClose={listEntry.cancelEditing}
+        closeLabel="Cancel"
+        primaryAction={saveAction}
       >
         <PopupTitle title={title} />
         <MeaningsEditor meanings={draft} onChange={listEntry.setDraft} />

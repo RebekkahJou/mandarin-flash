@@ -7,14 +7,15 @@ import { CARD_FOLD_SIZE } from './CardCornerTab';
 const SHADOW_OFFSET = 3;
 
 /**
- * A soft shadow just below the flashcard, with the same folded-away corner, so the shadow ends
- * along the fold's diagonal instead of drawing a square corner past it. Android's own elevation
+ * A soft shadow just below the flashcard, with the same folded-away corners, so the shadow ends
+ * along each fold's diagonal instead of drawing a square corner past it. Android's own elevation
  * shadow always follows the card's rectangle, which is why this is drawn by hand.
  */
 export function CardShadow() {
   return (
     <View style={styles.shadow} pointerEvents="none">
-      <View style={styles.cornerCut} />
+      <View style={styles.leftCornerCut} />
+      <View style={styles.rightCornerCut} />
     </View>
   );
 }
@@ -29,9 +30,20 @@ const styles = StyleSheet.create({
     borderRadius: radii.large,
     backgroundColor: colors.cardShadow,
   },
-  // The bottom-right half of the corner square takes the screen's color; the top-left half stays
-  // shadow, so the shadow's corner is cut on the same diagonal as the card's fold.
-  cornerCut: {
+  // The outer half of each corner square takes the screen's color; the inner half stays shadow,
+  // so the shadow's corners are cut on the same diagonals as the card's folds.
+  leftCornerCut: {
+    position: 'absolute',
+    left: 0,
+    bottom: 0,
+    width: 0,
+    height: 0,
+    borderTopWidth: CARD_FOLD_SIZE,
+    borderLeftWidth: CARD_FOLD_SIZE,
+    borderTopColor: 'transparent',
+    borderLeftColor: colors.background,
+  },
+  rightCornerCut: {
     position: 'absolute',
     right: 0,
     bottom: 0,

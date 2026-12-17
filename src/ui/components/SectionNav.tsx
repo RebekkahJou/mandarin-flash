@@ -1,12 +1,19 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, ripples, spacing } from '../theme';
 
 /**
- * Wide enough for the longest single word ("Accessibility") on one line at the default font size;
- * names wrap between words, and further at large text.
+ * Wide enough for the longest single word ("Accessibility") on one line up to the font scale
+ * below; names wrap between words.
  */
 const NAV_WIDTH = 124;
+/** The largest phone font scale at which NAV_WIDTH still fits "Accessibility" (checked on a Pixel). */
+const NAV_WIDTH_FONT_SCALE = 1.15;
+/**
+ * Above that font scale the menu widens with it, up to this many times, so the page beside it
+ * keeps room; past that, long words are hyphenated rather than broken without a mark.
+ */
+const MAX_NAV_GROWTH = 1.4;
 
 /** One entry in the side menu: its value and the name shown for it. */
 export interface SectionNavItem<Section extends string> {
@@ -26,6 +33,9 @@ export function SectionNav<Section extends string>({
   selectedSection,
   onSelect,
 }: SectionNavProps<Section>) {
+  const { fontScale } = useWindowDimensions();
+  const navGrowth = Math.min(Math.max(fontScale / NAV_WIDTH_FONT_SCALE, 1), MAX_NAV_GROWTH);
+  const navStyle = [styles.nav, { width: NAV_WIDTH * navGrowth }];
   const entries = items.map(({ section, title }) => {
     const isSelected = section === selectedSection;
     const itemStyle = isSelected ? [styles.item, styles.selectedItem] : styles.item;
@@ -41,12 +51,14 @@ export function SectionNav<Section extends string>({
         accessibilityRole="tab"
         accessibilityState={accessibilityState}
       >
-        <Text style={labelStyle}>{title}</Text>
+        <Text style={labelStyle} android_hyphenationFrequency="normal">
+          {title}
+        </Text>
       </Pressable>
     );
   });
   return (
-    <View style={styles.nav} accessibilityRole="tablist">
+    <View style={navStyle} accessibilityRole="tablist">
       {entries}
     </View>
   );
@@ -54,7 +66,6 @@ export function SectionNav<Section extends string>({
 
 const styles = StyleSheet.create({
   nav: {
-    width: NAV_WIDTH,
     gap: spacing.small,
   },
   item: {

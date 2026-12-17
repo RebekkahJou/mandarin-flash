@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import type {
   LayoutChangeEvent,
+  ScrollEvent,
   TextInputContentSizeChangeEvent,
   TextInputProps,
 } from 'react-native';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { textOverflowHint } from '../../services/textOverflowHint';
 import { colors, fontSizes, radii, spacing, textStyles } from '../theme';
 
 /** How big the typed text is: ordinary text, pasted Chinese, or a word's characters. */
@@ -31,21 +33,20 @@ interface TextFieldProps extends Omit<TextInputProps, 'style' | 'placeholderText
   fieldStyle?: TextInputProps['style'];
 }
 
-/** A little slack, so rounding doesn't show the hint when the text just fits. */
-const OVERFLOW_TOLERANCE = 2;
-
 /**
- * Whether a multi-line field holds more text than it shows. Android draws no lasting scrollbar
- * in a text field, so the field says so in words.
+ * Where a multi-line field hides text, in words: Android draws no lasting scrollbar in a text
+ * field, and the hint changes as the text is scrolled.
  */
 function useTextOverflow() {
   const [boxHeight, setBoxHeight] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
+  const [scrollOffset, setScrollOffset] = useState(0);
   return {
-    hasMoreText: boxHeight > 0 && contentHeight > boxHeight + OVERFLOW_TOLERANCE,
+    hint: textOverflowHint({ boxHeight, contentHeight, scrollOffset }),
     onLayout: (event: LayoutChangeEvent) => setBoxHeight(event.nativeEvent.layout.height),
     onContentSizeChange: (event: TextInputContentSizeChangeEvent) =>
       setContentHeight(event.nativeEvent.contentSize.height),
+    onScroll: (event: ScrollEvent) => setScrollOffset(event.nativeEvent.contentOffset.y),
   };
 }
 
@@ -65,8 +66,8 @@ export function TextField({
   const overflow = useTextOverflow();
   const inputStyle = [styles.input, { fontSize: FONT_SIZES[size] }, fieldStyle];
   const overflowHint =
-    inputProps.multiline && overflow.hasMoreText ? (
-      <Text style={styles.overflowHint}>More text below ▾ Scroll inside the box to see it.</Text>
+    inputProps.multiline && overflow.hint ? (
+      <Text style={styles.overflowHint}>{overflow.hint}</Text>
     ) : null;
   return (
     <View style={styles.container}>
@@ -77,6 +78,7 @@ export function TextField({
         style={inputStyle}
         onLayout={overflow.onLayout}
         onContentSizeChange={overflow.onContentSizeChange}
+        onScroll={overflow.onScroll}
         {...inputProps}
       />
       {overflowHint}

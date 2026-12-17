@@ -179,8 +179,10 @@ const styles = StyleSheet.create({
   reorderRow: {
     flexDirection: 'row',
   },
+  // Grows but never shrinks below its text, so at large text "+ New list" wraps underneath
+  // instead of squeezing the title mid-word.
   listsTitle: {
-    flex: 1,
+    flexGrow: 1,
   },
   lists: {
     gap: spacing.small,

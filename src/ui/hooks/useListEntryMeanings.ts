@@ -15,6 +15,8 @@ export interface ListEntryMeanings {
   startEditing: () => void;
   setDraft: (meanings: string[]) => void;
   saveDraft: () => Promise<void>;
+  /** Closes the popup without saving. */
+  cancelEditing: () => void;
 }
 
 /**
@@ -61,5 +63,6 @@ export function useListEntryMeanings(
     startEditing: () => setDraft(definitionsForEntry(entry)),
     setDraft,
     saveDraft,
+    cancelEditing: () => setDraft(null),
   };
 }

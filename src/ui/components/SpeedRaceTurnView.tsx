@@ -57,6 +57,8 @@ export function SpeedRaceTurnView({
   const isAnswerDisabled = !isRevealed;
   // Until the card is revealed a swipe does nothing, so nothing is previewed.
   const swipePreviews = isRevealed ? SWIPE_PREVIEWS : {};
+  // The same word comes up once per player, so the turn and progress tell the cards apart.
+  const cardKey = `${heading}:${progressText}`;
   // Games have no Learned, so a downward swipe does nothing.
   const answerBySwipe = (answer: SwipeAnswer) => {
     if (!isRevealed) return;
@@ -70,7 +72,7 @@ export function SpeedRaceTurnView({
         <Text style={styles.progress}>{progressText}</Text>
       </View>
       <TimerDisplay elapsedMs={elapsedMs} isProminent />
-      <SwipeableCard onSwipe={answerBySwipe} previews={swipePreviews}>
+      <SwipeableCard cardKey={cardKey} onSwipe={answerBySwipe} previews={swipePreviews}>
         <GameCard
           word={word}
           front={front}

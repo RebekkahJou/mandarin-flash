@@ -48,10 +48,14 @@ export function WordListRow({
 }
 
 const styles = StyleSheet.create({
+  // Wraps, so at large font sizes the count moves under the name instead of being cut off.
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    rowGap: spacing.extraSmall,
+    columnGap: spacing.small,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
@@ -73,12 +77,14 @@ const styles = StyleSheet.create({
     color: colors.onPrimary,
   },
   name: {
+    flexShrink: 1,
     fontSize: fontSizes.body,
     color: colors.textPrimary,
     fontWeight: '500',
   },
+  // Space only on the right, so a count wrapped under the name lines up with it.
   countBadge: {
-    paddingHorizontal: spacing.small,
+    paddingRight: spacing.small,
   },
   count: textStyles.note,
 });

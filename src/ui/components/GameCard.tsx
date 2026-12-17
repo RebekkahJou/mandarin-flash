@@ -1,15 +1,15 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 
 import type { PhoneticDisplay } from '../../data/repositories/settingsRepository';
 import type { GameWord } from '../../domain/sharedWords';
 import { SpeedRaceCardFront } from '../../domain/speedRace';
 import type { CardFontFamily } from '../../services/fontRotation';
+import { useCardFlip } from '../hooks/useCardFlip';
 import { useCardTextFit } from '../hooks/useCardTextFit';
 import { ENGLISH_FONT_FAMILY, colors, fontSizes, spacing } from '../theme';
 import { CardScrollArea } from './CardScrollArea';
 import { cardTextSizes } from './cardTextStyles';
 import { ChineseText } from './ChineseText';
-import { FadeIn } from './FadeIn';
 import { PaperCard } from './PaperCard';
 import { PhoneticText } from './PhoneticText';
 
@@ -36,7 +36,9 @@ export function GameCard({
   isRevealed,
   onReveal,
 }: GameCardProps) {
-  const textFit = useCardTextFit(`${word.id}:${String(isRevealed)}`);
+  const { isFaceRevealed, flipStyle } = useCardFlip(isRevealed);
+  const flipCardStyle = [styles.flipCard, flipStyle];
+  const textFit = useCardTextFit(`${word.id}:${String(isFaceRevealed)}`);
   const textSizes = cardTextSizes(textFit, word.headword);
   const characterStyle = { ...styles.character, ...textSizes.character };
   const phoneticStyle = { ...styles.phonetic, ...textSizes.phonetic };
@@ -59,28 +61,33 @@ export function GameCard({
   const shownFirst = isWordFirst ? headword : <View style={styles.answer}>{meanings}</View>;
   const revealedMeanings = isWordFirst ? meanings : null;
   const revealedHeadword = isWordFirst ? null : headword;
-  const answer = isRevealed ? (
-    <FadeIn>
+  const answer = isFaceRevealed ? (
+    <View style={styles.answer}>
       {revealedHeadword}
       {reading}
       {revealedMeanings}
-    </FadeIn>
+    </View>
   ) : (
     <Text style={styles.hint}>Tap to reveal</Text>
   );
   const revealHint = isRevealed ? undefined : 'Reveals the answer';
 
   return (
-    <PaperCard>
-      <CardScrollArea textFit={textFit} onPress={onReveal} accessibilityHint={revealHint}>
-        {shownFirst}
-        {answer}
-      </CardScrollArea>
-    </PaperCard>
+    <Animated.View style={flipCardStyle}>
+      <PaperCard>
+        <CardScrollArea textFit={textFit} onPress={onReveal} accessibilityHint={revealHint}>
+          {shownFirst}
+          {answer}
+        </CardScrollArea>
+      </PaperCard>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  flipCard: {
+    flex: 1,
+  },
   character: {
     color: colors.textPrimary,
     textAlign: 'center',

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SimplifiedDisplay } from '../../data/repositories/settingsRepository';
 import { CardFront } from '../../domain/cardFront';
@@ -8,13 +8,13 @@ import type { StudyCardDetails } from '../../domain/studyCardDetails';
 import type { Word } from '../../domain/word';
 import type { CardFontFamily } from '../../services/fontRotation';
 import { useSettings } from '../AppServicesContext';
+import { useCardFlip } from '../hooks/useCardFlip';
 import { useCardTextFit } from '../hooks/useCardTextFit';
 import { ENGLISH_FONT_FAMILY, colors, fontSizes, radii, spacing } from '../theme';
 import { CardScrollArea } from './CardScrollArea';
 import { cardTextSizes } from './cardTextStyles';
 import { ChineseText } from './ChineseText';
 import { CompactButton } from './CompactButton';
-import { FadeIn } from './FadeIn';
 import { InfoModal } from './InfoModal';
 import { PaperCard } from './PaperCard';
 import { PhoneticText } from './PhoneticText';
@@ -52,6 +52,13 @@ interface FlashcardProps {
 }
 
 const LEVEL_TAG_VERTICAL_PADDING = 2;
+/** The variant button is drawn short to fit above the card's rule; its touch area stays 48dp. */
+const VARIANT_BUTTON_HIT_SLOP = {
+  top: spacing.small,
+  bottom: spacing.small,
+  left: spacing.extraSmall,
+  right: spacing.extraSmall,
+};
 
 const REVEAL_HINTS: Readonly<Record<CardFront, string>> = {
   [CardFront.Word]: 'Reveals pronunciation and meaning',
@@ -82,7 +89,9 @@ export function Flashcard({
   // The stored setting keeps its original name; it controls whichever form is the variant.
   const { simplifiedDisplay: variantDisplay } = useSettings().settings;
   const [isVariantModalVisible, setIsVariantModalVisible] = useState(false);
-  const textFit = useCardTextFit(`${word.id}:${String(isRevealed)}`);
+  const { isFaceRevealed, flipStyle } = useCardFlip(isRevealed);
+  const flipCardStyle = [styles.flipCard, flipStyle];
+  const textFit = useCardTextFit(`${word.id}:${String(isFaceRevealed)}`);
   const hasVariantForm = word.variant !== undefined && word.variant !== word.headword;
   const textSizes = cardTextSizes(textFit, word.headword);
   const characterStyle = { ...styles.character, ...textSizes.character };
@@ -92,7 +101,7 @@ export function Flashcard({
   const revealHint = isRevealed ? undefined : REVEAL_HINTS[front];
   const isMeaningsFront = front === CardFront.Meanings;
   // The variant form would give the answer away before a meanings-first card is revealed.
-  const isVariantHidden = isMeaningsFront && !isRevealed;
+  const isVariantHidden = isMeaningsFront && !isFaceRevealed;
   const variantForm = variantIndicator({
     hasVariantForm: hasVariantForm && !isVariantHidden,
     variantDisplay,
@@ -154,43 +163,52 @@ export function Flashcard({
     <StudyCardAnswer details={studyDetails} fontSizeFor={textFit.fontSizeFor} />
   ) : null;
   const revealedAnswer = isMeaningsFront ? meaningsFrontAnswer : (studyAnswer ?? wordAnswer);
-  const answer = isRevealed ? (
-    <FadeIn>{revealedAnswer}</FadeIn>
+  const answer = isFaceRevealed ? (
+    <View style={styles.revealedAnswer}>{revealedAnswer}</View>
   ) : (
     <Text style={styles.hint}>Tap to reveal</Text>
   );
   const cardFront = isMeaningsFront ? <View style={styles.meanings}>{meanings}</View> : character;
-
-  return (
-    <PaperCard>
-      <CardScrollArea textFit={textFit} onPress={onReveal} accessibilityHint={revealHint}>
-        {cardFront}
-        <View style={styles.answer}>{answer}</View>
-      </CardScrollArea>
+  const cardHeader = (
+    <>
       {levelBadge}
       {variantForm}
-      {/* Greyed out rather than hidden, so In a sentence never moves. Wraps at large text. */}
-      <View style={styles.cardActions}>
-        <CompactButton
-          label="Previous card"
-          onPress={onPreviousCard}
-          isDisabled={!canGoToPreviousCard}
-          isOutlined
-          isSmall
-        />
-        {sentencesButton}
-        <CompactButton label="Skip" onPress={onSkip} isDisabled={!canSkip} isOutlined isSmall />
-      </View>
+    </>
+  );
 
-      <InfoModal isVisible={isVariantModalVisible} onClose={() => setIsVariantModalVisible(false)}>
-        <Text style={styles.modalLabel}>{variantLabels.name}</Text>
-        <ChineseText
-          text={variantText}
-          style={styles.modalCharacter}
-          spokenReading={word.reading}
-        />
-      </InfoModal>
-    </PaperCard>
+  return (
+    <Animated.View style={flipCardStyle}>
+      <PaperCard header={cardHeader}>
+        <CardScrollArea textFit={textFit} onPress={onReveal} accessibilityHint={revealHint}>
+          {cardFront}
+          <View style={styles.answer}>{answer}</View>
+        </CardScrollArea>
+        {/* Greyed out rather than hidden, so In a sentence never moves. Wraps at large text. */}
+        <View style={styles.cardActions}>
+          <CompactButton
+            label="Previous card"
+            onPress={onPreviousCard}
+            isDisabled={!canGoToPreviousCard}
+            isOutlined
+            isSmall
+          />
+          {sentencesButton}
+          <CompactButton label="Skip" onPress={onSkip} isDisabled={!canSkip} isOutlined isSmall />
+        </View>
+
+        <InfoModal
+          isVisible={isVariantModalVisible}
+          onClose={() => setIsVariantModalVisible(false)}
+        >
+          <Text style={styles.modalLabel}>{variantLabels.name}</Text>
+          <ChineseText
+            text={variantText}
+            style={styles.modalCharacter}
+            spokenReading={word.reading}
+          />
+        </InfoModal>
+      </PaperCard>
+    </Animated.View>
   );
 }
 
@@ -224,6 +242,7 @@ function variantIndicator({
     return (
       <Pressable
         style={styles.simplifiedButton}
+        hitSlop={VARIANT_BUTTON_HIT_SLOP}
         onPress={onShowModal}
         accessibilityRole="button"
         accessibilityLabel={buttonLabel}
@@ -236,6 +255,13 @@ function variantIndicator({
 }
 
 const styles = StyleSheet.create({
+  flipCard: {
+    flex: 1,
+  },
+  revealedAnswer: {
+    alignItems: 'center',
+    gap: spacing.small,
+  },
   character: {
     color: colors.textPrimary,
     textAlign: 'center',
@@ -290,9 +316,6 @@ const styles = StyleSheet.create({
   },
   // Outlined like the variant button opposite, but grey: it's information, not a control.
   levelTag: {
-    position: 'absolute',
-    top: spacing.medium,
-    left: spacing.medium,
     borderWidth: 1,
     borderColor: colors.controlBorder,
     borderRadius: radii.small,
@@ -314,22 +337,18 @@ const styles = StyleSheet.create({
     // Reaches into the card's side padding, so the three buttons fit on one line more often.
     marginHorizontal: -spacing.medium,
   },
+  // Pushed to the right of the header, also when there's no level tag.
   simplifiedBadge: {
-    position: 'absolute',
-    top: spacing.medium,
-    right: spacing.medium,
+    marginLeft: 'auto',
     fontSize: fontSizes.title,
     color: colors.textSecondary,
   },
   simplifiedButton: {
-    position: 'absolute',
-    top: spacing.medium,
-    right: spacing.medium,
+    marginLeft: 'auto',
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radii.small,
     paddingHorizontal: spacing.small,
-    paddingVertical: spacing.extraSmall,
   },
   simplifiedButtonLabel: {
     fontSize: fontSizes.title,

@@ -2,11 +2,13 @@ import { useState } from 'react';
 import type { ColorValue } from 'react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MINIMUM_TOUCH_SIZE } from '../theme';
 import { InfoModal } from './InfoModal';
 import { PopupTitle } from './PopupTitle';
 import { PrimaryButton } from './PrimaryButton';
 import { ProfileBadge } from './ProfileBadge';
+
+/** The badge sits in a header, where a larger target than the usual 48dp is easy to hit. */
+const BADGE_TOUCH_SIZE = 56;
 
 interface ProfileBadgeMenuProps {
   name: string;
@@ -30,6 +32,7 @@ export function ProfileBadgeMenu({
   onEditProfile,
 }: ProfileBadgeMenuProps) {
   const [isMenuVisible, setIsMenuVisible] = useState(false);
+  const badgeLabel = `Profile: ${name}`;
   const closeMenu = () => setIsMenuVisible(false);
   const switchProfile = () => {
     closeMenu();
@@ -45,6 +48,7 @@ export function ProfileBadgeMenu({
         style={styles.touchArea}
         onPress={() => setIsMenuVisible(true)}
         accessibilityRole="button"
+        accessibilityLabel={badgeLabel}
         accessibilityHint="Opens a menu to switch or edit profiles"
       >
         <ProfileBadge name={name} icon={icon} color={color} />
@@ -65,8 +69,10 @@ export function ProfileBadgeMenu({
 const styles = StyleSheet.create({
   // The badge is short, so the touch area around it is grown to the full size.
   touchArea: {
-    minHeight: MINIMUM_TOUCH_SIZE,
+    minHeight: BADGE_TOUCH_SIZE,
+    minWidth: BADGE_TOUCH_SIZE,
     justifyContent: 'center',
+    alignItems: 'center',
   },
   buttonRow: {
     flexDirection: 'row',
