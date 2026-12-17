@@ -2,12 +2,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { WordList } from '../../domain/wordList';
 import type { WordSetTopic } from '../../domain/wordSets';
-import { colors, fontSizes, spacing } from '../theme';
+import { MINIMUM_TOUCH_SIZE, colors, fontSizes, spacing, textStyles } from '../theme';
 import { CheckboxMark } from './CheckboxMark';
 import type { CheckboxOption } from './Checkboxes';
 import { CompactButton } from './CompactButton';
 import { InfoModal } from './InfoModal';
 import { ListCheckboxes } from './ListCheckboxes';
+import { PopupTitle } from './PopupTitle';
 import { PrimaryButton } from './PrimaryButton';
 import type { WordSetPreviewListProps } from './WordSetPreviewList';
 import { WordSetPreviewList } from './WordSetPreviewList';
@@ -158,20 +159,27 @@ function ModalContent(props: WordSetsModalProps) {
   return <SetChoices {...props} />;
 }
 
+/** Android's back gesture (or a tap outside) goes up one level, closing only from the topics. */
+function stepBack({ preview, isChoosingTopic, onBack, onDismiss }: WordSetsModalProps) {
+  if (preview) preview.onBack();
+  else if (!isChoosingTopic) onBack();
+  else onDismiss();
+}
+
 /**
  * Picks a topic (health, parenting…), then word sets to add and other lists for their words. A
  * set's preview shows its words to uncheck, then returns to the sets with every choice kept.
  */
 export function WordSetsModal(props: WordSetsModalProps) {
-  const { isVisible, title, hint, confirmLabel, onConfirm, onDismiss } = props;
+  const { isVisible, title, hint, confirmLabel, onConfirm } = props;
   return (
     <InfoModal
       isVisible={isVisible}
       onClose={onConfirm}
       closeLabel={confirmLabel}
-      onDismiss={onDismiss}
+      onDismiss={() => stepBack(props)}
     >
-      <Text style={styles.title}>{title}</Text>
+      <PopupTitle title={title} />
       <Text style={styles.hint}>{hint}</Text>
       <ModalContent {...props} />
     </InfoModal>
@@ -179,20 +187,12 @@ export function WordSetsModal(props: WordSetsModalProps) {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
   subtitle: {
     fontSize: fontSizes.body,
     fontWeight: '600',
     color: colors.textPrimary,
   },
-  hint: {
-    fontSize: fontSizes.small,
-    color: colors.textSecondary,
-  },
+  hint: textStyles.note,
   topics: {
     gap: spacing.small,
   },
@@ -212,6 +212,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.medium,
+    minHeight: MINIMUM_TOUCH_SIZE,
     paddingVertical: spacing.small,
   },
   setLabel: {

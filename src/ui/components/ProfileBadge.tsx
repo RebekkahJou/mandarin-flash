@@ -16,12 +16,11 @@ interface ProfileBadgeProps {
 
 /** The active profile's icon and name in a screen header, so it's clear whose words are showing. */
 export function ProfileBadge({ name, icon, color }: ProfileBadgeProps) {
-  const accessibilityLabel = `Profile: ${name}`;
   const text = icon ? `${icon} ${name}` : name;
   const badgeStyle = [styles.badge, { borderColor: color }];
   const labelStyle = [styles.label, { color }];
   return (
-    <View accessible accessibilityLabel={accessibilityLabel} style={badgeStyle}>
+    <View style={badgeStyle}>
       <Text style={labelStyle} numberOfLines={1}>
         {text}
       </Text>

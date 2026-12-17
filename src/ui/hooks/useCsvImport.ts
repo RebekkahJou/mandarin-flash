@@ -34,8 +34,10 @@ export function useCsvImport() {
       return isImported ? CsvImportResult.Imported : CsvImportResult.NotImported;
     } catch (error) {
       const message =
-        error instanceof CsvTooLargeError ? error.message : 'This file could not be read as a CSV.';
-      showMessage('Import failed', message);
+        error instanceof CsvTooLargeError
+          ? error.message
+          : 'This file couldn’t be read as a CSV. Check that it’s saved as CSV (comma-separated) text, then try again.';
+      showMessage('Couldn’t import the file', message);
       return CsvImportResult.NotImported;
     }
   };

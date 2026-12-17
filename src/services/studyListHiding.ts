@@ -22,11 +22,11 @@ export interface RetentionQuestion {
 }
 
 /**
- * Asked before a study list is hidden; e.g. cardsName "zhuyin cards". howToShowAgain is added
+ * Asked before a study list is hidden; e.g. cardsName "Zhuyin cards". howToShowAgain is added
  * when it isn't obvious, e.g. for a list hidden from its own screen.
  */
 export function retentionQuestion(cardsName: string, howToShowAgain = ''): RetentionQuestion {
-  const levelsNote = `They'll come up rarely in practice and can be hidden from "All words". Showing the list again won't move them back; you can change a card's learning level on its screen.`;
+  const levelsNote = `They'll come up rarely in practice and can be hidden from "All words". Showing the list again won't move them back; you can change a card's learning level on its screen opened from a word list on the "Word lists" tab.`;
   return {
     title: `Move all ${cardsName} to "Retention"?`,
     message: [levelsNote, howToShowAgain].filter((sentence) => sentence !== '').join(' '),

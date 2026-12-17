@@ -52,7 +52,10 @@ export function useStarterVocabulary(onAdded: () => void) {
       onAdded();
     } catch (error) {
       console.error(error);
-      showMessage('Could not add starter words', 'Something went wrong. Please try again.');
+      showMessage(
+        'Couldn’t add the starter words',
+        'The words weren’t saved. Close and reopen the app, then try again.',
+      );
     } finally {
       setIsAdding(false);
       await refresh();

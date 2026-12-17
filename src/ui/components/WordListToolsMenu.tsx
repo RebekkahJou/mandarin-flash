@@ -3,11 +3,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { spacing } from '../theme';
 import { CompactButton } from './CompactButton';
+import { DeleteButton } from './DeleteButton';
 
 /** One tool in the menu. */
 export interface WordListTool {
   label: string;
   onPress: () => void;
+  /** Removes something (e.g. Remove list): drawn as a DeleteButton, apart from the others. */
+  isDestructive?: boolean;
 }
 
 interface WordListToolsMenuProps {
@@ -24,15 +27,22 @@ export function WordListToolsMenu({ tools, onSort }: WordListToolsMenuProps) {
     setIsOpen(false);
     tool.onPress();
   };
+  const ordinaryTools = tools.filter((tool) => !tool.isDestructive);
+  const destructiveTools = tools.filter((tool) => tool.isDestructive);
   const menu = isOpen ? (
-    <View style={styles.menu}>
-      {tools.map((tool) => (
-        <CompactButton
-          key={tool.label}
-          label={tool.label}
-          onPress={() => runTool(tool)}
-          isOutlined
-        />
+    <View style={styles.menuArea}>
+      <View style={styles.menu}>
+        {ordinaryTools.map((tool) => (
+          <CompactButton
+            key={tool.label}
+            label={tool.label}
+            onPress={() => runTool(tool)}
+            isOutlined
+          />
+        ))}
+      </View>
+      {destructiveTools.map((tool) => (
+        <DeleteButton key={tool.label} label={tool.label} onPress={() => runTool(tool)} />
       ))}
     </View>
   ) : null;
@@ -60,6 +70,9 @@ const styles = StyleSheet.create({
   toggleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  menuArea: {
+    gap: spacing.large,
   },
   menu: {
     flexDirection: 'row',

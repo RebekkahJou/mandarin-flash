@@ -24,6 +24,7 @@ export function useWordEditor(wordId: number) {
   const [word, setWord] = useState<Word | null>(null);
   const [lists, setLists] = useState<WordList[]>([]);
   const [memberListIds, setMemberListIds] = useState<ReadonlySet<number>>(new Set());
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const reload = useCallback(async () => {
     const summaries = await wordListRepository.listSummaries(profileId);
@@ -31,6 +32,7 @@ export function useWordEditor(wordId: number) {
     setMemberListIds(new Set(await wordListRepository.listIdsContainingWord(wordId)));
     setStats(await reviewEventRepository.practiceStatsForWord(wordId));
     setWord(await wordRepository.getWord(wordId));
+    setIsLoaded(true);
   }, [profileId, wordId, wordRepository, wordListRepository, reviewEventRepository]);
 
   useFocusEffect(
@@ -98,6 +100,8 @@ export function useWordEditor(wordId: number) {
 
   return {
     word,
+    /** False until the first load; a loaded null word was deleted. */
+    isLoaded,
     stats,
     lists,
     memberListIds,

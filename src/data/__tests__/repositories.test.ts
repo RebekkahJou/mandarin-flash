@@ -732,7 +732,7 @@ describe('settings', () => {
     );
   });
 
-  it('keeps Learn zhuyin off by default and remembers it', async () => {
+  it('keeps Learn Zhuyin off by default and remembers it', async () => {
     const { database, profile } = await setUp();
     const settingsRepository = createSettingsRepository(database);
     expect((await settingsRepository.loadSettings(profile.id)).learnZhuyin).toBe(false);

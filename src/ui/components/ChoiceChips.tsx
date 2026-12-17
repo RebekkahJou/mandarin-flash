@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSizes, radii, spacing } from '../theme';
+import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, ripples, spacing } from '../theme';
 
 export interface Choice<Value> {
   value: Value;
@@ -23,7 +23,9 @@ export function ChoiceChips<Value extends string | number>({
     <View style={styles.row} accessibilityRole="radiogroup">
       {choices.map((choice) => {
         const isSelected = choice.value === selectedValue;
-        const accessibilityState = { selected: isSelected };
+        // TalkBack reads "checked" for radio buttons, not "selected".
+        const accessibilityState = { checked: isSelected };
+        const ripple = isSelected ? ripples.onFilled : ripples.onSurface;
         const chipStyle = [styles.chip, isSelected && styles.selectedChip];
         const labelStyle = [styles.label, isSelected && styles.selectedLabel];
         return (
@@ -32,6 +34,7 @@ export function ChoiceChips<Value extends string | number>({
             accessibilityRole="radio"
             accessibilityState={accessibilityState}
             onPress={() => onSelect(choice.value)}
+            android_ripple={ripple}
             style={chipStyle}
           >
             <Text style={labelStyle}>{choice.label}</Text>
@@ -49,12 +52,15 @@ const styles = StyleSheet.create({
     gap: spacing.small,
   },
   chip: {
+    minHeight: MINIMUM_TOUCH_SIZE,
+    justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.primary,
     backgroundColor: colors.surface,
     borderRadius: radii.large,
     paddingHorizontal: spacing.medium,
     paddingVertical: spacing.small,
+    overflow: 'hidden',
   },
   selectedChip: {
     borderColor: colors.primary,
@@ -62,7 +68,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: fontSizes.body,
-    color: colors.textPrimary,
+    color: colors.primary,
   },
   selectedLabel: {
     color: colors.onPrimary,

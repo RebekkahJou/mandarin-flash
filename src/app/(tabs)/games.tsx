@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { GameKind } from '../../domain/gamePlayers';
 import { MEANING_MATCH_ROUND_COUNTS } from '../../domain/meaningMatch';
@@ -11,15 +11,18 @@ import {
 import {
   GAME_NAMES,
   NO_OTHER_PROFILE_TEXT,
+  NO_RECENT_GAMES_HINT,
+  NO_RECENT_GAMES_TEXT,
   SPEED_RACE_CARD_FRONT_LABELS,
 } from '../../services/gameText';
 import { ChoiceChips } from '../../ui/components/ChoiceChips';
+import { EmptyState } from '../../ui/components/EmptyState';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
 import { SectionTitle } from '../../ui/components/SectionTitle';
 import { useGamesSetup } from '../../ui/hooks/useGamesSetup';
 import { useGamesTabText } from '../../ui/hooks/useGamesTabText';
-import { colors, fontSizes, spacing } from '../../ui/theme';
+import { colors, fontSizes, radii, spacing, textStyles } from '../../ui/theme';
 
 const GAME_CHOICES = Object.values(GameKind).map((game) => ({
   value: game,
@@ -48,11 +51,12 @@ export default function GamesScreen() {
 
   if (!setup.opponent) {
     return (
-      <ScreenContainer isScrollable>
-        <Text style={styles.body}>{NO_OTHER_PROFILE_TEXT}</Text>
-        <View style={styles.buttonRow}>
-          <PrimaryButton label="Add a new user" onPress={() => router.push('/profiles/add')} />
-        </View>
+      <ScreenContainer>
+        <EmptyState
+          title="No one to challenge yet"
+          hint={NO_OTHER_PROFILE_TEXT}
+          primaryAction={{ label: 'Add a new user', onPress: () => router.push('/profiles/add') }}
+        />
       </ScreenContainer>
     );
   }
@@ -94,45 +98,91 @@ export default function GamesScreen() {
     <Text style={styles.warning}>{text.notEnoughWords}</Text>
   ) : null;
 
-  return (
-    <ScreenContainer isScrollable>
-      <SectionTitle title="Play with" />
-      <ChoiceChips
-        choices={text.opponentChoices}
-        selectedValue={setup.opponent.id}
-        onSelect={setup.chooseOpponent}
-      />
-      <Text style={styles.hint}>{text.sharedWords}</Text>
-
-      <SectionTitle title="Challenge" />
-      <ChoiceChips choices={GAME_CHOICES} selectedValue={setup.game} onSelect={setup.chooseGame} />
-      <Text style={styles.hint}>{text.gameDescription}</Text>
-      {speedRaceOptions}
-      {meaningMatchOptions}
-
-      {notEnoughWords}
-      <View style={styles.buttonRow}>
-        <PrimaryButton label={text.startLabel} onPress={setup.start} isDisabled={!text.canStart} />
+  const recentChallenges =
+    text.recentLines.length === 0 ? (
+      <EmptyState title={NO_RECENT_GAMES_TEXT} hint={NO_RECENT_GAMES_HINT} isCentered={false} />
+    ) : (
+      <View style={styles.recentRows}>
+        {text.recentLines.map((line) => (
+          <View key={line.key} style={styles.recentRow}>
+            <Text style={styles.recentOutcome}>{line.outcome}</Text>
+            <Text style={styles.hint}>{line.details}</Text>
+          </View>
+        ))}
       </View>
+    );
 
-      <SectionTitle title="Recent challenges" />
-      {text.recentLines.map((line) => (
-        <Text key={line.key} style={styles.body}>
-          {line.text}
-        </Text>
-      ))}
+  return (
+    <ScreenContainer>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+        <SectionTitle title="Play with" />
+        <ChoiceChips
+          choices={text.opponentChoices}
+          selectedValue={setup.opponent.id}
+          onSelect={setup.chooseOpponent}
+        />
+        <Text style={styles.hint}>{text.sharedWords}</Text>
+
+        <SectionTitle title="Challenge" />
+        <ChoiceChips
+          choices={GAME_CHOICES}
+          selectedValue={setup.game}
+          onSelect={setup.chooseGame}
+        />
+        <Text style={styles.hint}>{text.gameDescription}</Text>
+        {speedRaceOptions}
+        {meaningMatchOptions}
+
+        <SectionTitle title="Recent challenges" />
+        {recentChallenges}
+      </ScrollView>
+
+      {/* Pinned, so Start stays in reach whatever options are open. */}
+      <View style={styles.footer}>
+        {notEnoughWords}
+        <View style={styles.buttonRow}>
+          <PrimaryButton
+            label={text.startLabel}
+            onPress={setup.start}
+            isDisabled={!text.canStart}
+          />
+        </View>
+      </View>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  body: {
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
+  scroll: {
+    flex: 1,
   },
-  hint: {
+  scrollContent: {
+    gap: spacing.medium,
+    paddingBottom: spacing.medium,
+  },
+  footer: {
+    gap: spacing.small,
+    paddingTop: spacing.small,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  hint: textStyles.hint,
+  recentRows: {
+    gap: spacing.small,
+  },
+  // Not tappable, so white rows without cerulean.
+  recentRow: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.medium,
+    padding: spacing.medium,
+    gap: spacing.extraSmall,
+  },
+  recentOutcome: {
     fontSize: fontSizes.body,
-    color: colors.textSecondary,
+    fontWeight: '600',
+    color: colors.textPrimary,
   },
   warning: {
     fontSize: fontSizes.body,

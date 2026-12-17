@@ -2,7 +2,9 @@ import { router, Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { listsForAddingWords } from '../../domain/newWordsList';
+import { csvImportHelp } from '../../services/csvFormat';
 import { FIND_IN_PHOTO } from '../../services/sharedText';
+import { useAppServices } from '../../ui/AppServicesContext';
 import { HeaderBackButton } from '../../ui/components/HeaderBackButton';
 import { ListPickerModal } from '../../ui/components/ListPickerModal';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
@@ -28,6 +30,8 @@ export default function AddWordsScreen() {
   const starterVocabulary = useStarterVocabulary(() => void refresh());
   const wordSets = useWordSets(() => void refresh());
   const back = useBackToWordListsTab();
+  const { languageBundle } = useAppServices();
+  const csvInfo = { topic: 'CSV files', text: csvImportHelp(languageBundle.csvHeaders) };
   const photoText = usePhotoTextAvailability();
 
   const ownBackButton = () => <HeaderBackButton onPress={back.goToWordListsTab} />;
@@ -90,6 +94,7 @@ export default function AddWordsScreen() {
         onClose={csvImport.chooseFileAndImport}
         onDismiss={csvImport.cancel}
         closeLabel="Choose CSV file"
+        info={csvInfo}
       />
       <WordSetsModal {...wordSets.modal} />
     </ScreenContainer>

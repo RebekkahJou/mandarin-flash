@@ -9,6 +9,7 @@ import {
 import { useAppServices, useSettings } from '../../AppServicesContext';
 import { ChoiceChips } from '../ChoiceChips';
 import { SectionTitle } from '../SectionTitle';
+import { TitleWithInfo } from '../TitleWithInfo';
 import { settingsStyles } from './settingsStyles';
 
 const SET_SIZE_CHOICES = PRACTICE_SET_SIZES.map((size) => ({ value: size, label: `${size}` }));
@@ -36,8 +37,7 @@ export function PracticeDefaultsSettings() {
         selectedValue={settings.defaultCardFront}
         onSelect={(value) => updateSetting('defaultCardFront', value)}
       />
-      <SectionTitle title="Default words to practice" />
-      <Text style={settingsStyles.hint}>{PRACTICE_LEVELS_HINT}</Text>
+      <TitleWithInfo title="Default words to practice" hint={PRACTICE_LEVELS_HINT} />
       <ChoiceChips
         choices={PRACTICE_LEVELS_CHOICES}
         selectedValue={settings.defaultPracticeLevels}

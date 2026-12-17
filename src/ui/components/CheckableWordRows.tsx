@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ENGLISH_FONT_FAMILY, colors, fontSizes, spacing } from '../theme';
+import { ENGLISH_FONT_FAMILY, MINIMUM_TOUCH_SIZE, colors, fontSizes, spacing } from '../theme';
 import { CheckboxMark } from './CheckboxMark';
 import { ChineseText } from './ChineseText';
 import { PhoneticText } from './PhoneticText';
@@ -75,6 +75,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.medium,
+    minHeight: MINIMUM_TOUCH_SIZE,
     paddingVertical: spacing.small,
   },
   headword: {

@@ -11,6 +11,8 @@ export enum AdditionWarningKind {
 export interface AdditionWarning {
   kind: AdditionWarningKind;
   wordListId: number;
+  /** The question asked, e.g. "Add 跑 to Nouns?". */
+  title: string;
   message: string;
 }
 
@@ -43,10 +45,12 @@ export interface WordAdditionRequest {
 export function planWordAddition(request: WordAdditionRequest): PlannedListAddition[] {
   return request.selectedLists.map((list) => {
     const warnings: AdditionWarning[] = [];
+    const title = `Add ${request.headword} to ${list.name}?`;
     if (request.listIdsAlreadyContainingWord.has(list.id)) {
       warnings.push({
         kind: AdditionWarningKind.AlreadyInList,
         wordListId: list.id,
+        title,
         message: `${request.headword} is already in ${list.name}. Add it again?`,
       });
     }
@@ -58,6 +62,7 @@ export function planWordAddition(request: WordAdditionRequest): PlannedListAddit
       warnings.push({
         kind: AdditionWarningKind.PartOfSpeechMismatch,
         wordListId: list.id,
+        title,
         message: partOfSpeechWarning.message,
       });
     }

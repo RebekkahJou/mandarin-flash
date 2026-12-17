@@ -3,23 +3,25 @@ import { LanguageId } from '../../domain/language';
 import {
   answerFeedbackTitle,
   gameProgressText,
-  gameResultText,
-  meaningMatchScoreLine,
+  gameResultParts,
+  meaningMatchScores,
   meaningOptionLabel,
   notEnoughSharedWordsText,
   opponentLabel,
   passPhoneText,
+  playerResultRows,
   pickWordHint,
   playerTurnTitle,
   roundText,
   sharedWordsText,
   speedRaceRoundLine,
   speedRaceStartLabel,
-  speedRaceTotalLine,
+  speedRaceTotalScores,
   startGameLabel,
   turnTimeNote,
   turnText,
   winnerText,
+  winningPlayers,
 } from '../gameText';
 
 const NAMES: Record<number, string> = { 1: 'Me', 2: 'Kid' };
@@ -58,9 +60,12 @@ describe('game text', () => {
       winner: GameWinner.First,
       playedAtMs: 0,
     };
-    expect(gameResultText(result, nameForProfile)).toBe('Speed race: Me 1:56, Kid 2:10. Me won.');
+    expect(gameResultParts(result, nameForProfile)).toEqual({
+      outcome: 'Me won',
+      details: 'Speed race: Me 1:56, Kid 2:10',
+    });
     expect(
-      gameResultText(
+      gameResultParts(
         {
           ...result,
           game: GameKind.MeaningMatch,
@@ -70,7 +75,7 @@ describe('game text', () => {
         },
         nameForProfile,
       ),
-    ).toBe('Meaning match: Me 4, Kid 4. A tie.');
+    ).toEqual({ outcome: 'A tie', details: 'Meaning match: Me 4, Kid 4' });
   });
 
   it('describes turns, times and scores during a game', () => {
@@ -80,15 +85,16 @@ describe('game text', () => {
       speedRaceRoundLine(0, { firstPlayerMs: 83_000, secondPlayerMs: 100_000 }, 'Me', 'Kid'),
     ).toBe('Round 1: Me 1:23, Kid 1:40');
     expect(
-      speedRaceTotalLine(
-        { firstPlayerTotalMs: 83_000, secondPlayerTotalMs: 100_000, winner: GameWinner.First },
-        'Me',
-        'Kid',
-      ),
-    ).toBe('Total: Me 1:23, Kid 1:40');
-    expect(
-      meaningMatchScoreLine({ firstPlayerCorrect: 4, secondPlayerCorrect: 3 }, 'Me', 'Kid'),
-    ).toBe('Me 4 right, Kid 3 right');
+      speedRaceTotalScores({
+        firstPlayerTotalMs: 83_000,
+        secondPlayerTotalMs: 100_000,
+        winner: GameWinner.First,
+      }),
+    ).toEqual(['1:23', '1:40']);
+    expect(meaningMatchScores({ firstPlayerCorrect: 4, secondPlayerCorrect: 3 })).toEqual([
+      '4 right',
+      '3 right',
+    ]);
     expect(answerFeedbackTitle(false)).toBe('Not quite.');
     expect(speedRaceStartLabel(20)).toBe('Start (20 words)');
     expect(gameProgressText(3, 20)).toBe('3 / 20 done');
@@ -108,5 +114,21 @@ describe('game text', () => {
     const kid = { ...me, id: 3, name: 'Kid' };
     expect(opponentLabel(kid, [me, kid])).toBe('Kid');
     expect(opponentLabel(meSimplified, [me, meSimplified])).toBe('Me · Mandarin (Simplified)');
+  });
+
+  it('marks the winner in words, with badges before names', () => {
+    const players = [{ name: 'Me', icon: '🐼' }, { name: 'Kid' }] as const;
+    expect(playerResultRows(players, ['1:23', '1:40'], GameWinner.Second)).toEqual([
+      { key: '0', label: '🐼 Me', value: '1:23', mark: undefined },
+      { key: '1', label: 'Kid', value: '1:40', mark: '★ Winner' },
+    ]);
+    const tieRows = playerResultRows(players, ['3 right', '3 right'], GameWinner.Tie);
+    expect(tieRows.every((row) => row.mark === undefined)).toBe(true);
+  });
+
+  it('celebrates the winner, or both players in a tie', () => {
+    const players = [{ name: 'Me' }, { name: 'Kid' }] as const;
+    expect(winningPlayers(players, GameWinner.First)).toEqual([{ name: 'Me' }]);
+    expect(winningPlayers(players, GameWinner.Tie)).toHaveLength(2);
   });
 });

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
 import { activeProfileBadge } from '../../domain/profileGroups';
@@ -12,7 +13,7 @@ interface HeaderRightProps {
 
 /**
  * Header options that show the active profile's name, when there are several profiles; tapping it
- * offers to switch profiles. Hidden
+ * offers to switch profiles or edit this one. Hidden
  * while the welcome screen asks who is practicing, since the last profile is still active then.
  */
 export function useProfileBadgeHeader() {
@@ -29,6 +30,7 @@ export function useProfileBadgeHeader() {
         color={badgeColor}
         profileSummary={profileSummary}
         onSwitchProfile={chooseAnotherProfile}
+        onEditProfile={() => router.push('/profiles/edit')}
       />
     );
   };

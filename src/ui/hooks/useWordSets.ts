@@ -157,7 +157,10 @@ export function useWordSets(onAdded: () => void) {
       showMessage('Word sets added', describeWordSetAddition(addition));
     } catch (error) {
       console.error(error);
-      showMessage('Could not add the word sets', 'Something went wrong. Please try again.');
+      showMessage(
+        'Couldn’t add the word sets',
+        'Some words may not have been saved. Close and reopen the app, then add the sets again.',
+      );
     } finally {
       setIsAdding(false);
       await refresh();

@@ -22,10 +22,33 @@ const PRACTICE_LEVELS_LABELS: Readonly<Record<PracticeLevels, string>> = {
 };
 
 export const PRACTICE_LEVELS_HINT =
-  '"All levels" mixes "High practice", "Reinforcement" and "Retention" words. "Reinforcement only" practices the words you are still reinforcing. "New words" always uses all levels.';
+  '"All levels" mixes "High practice", "Reinforcement" and "Retention" words. "Reinforcement only" practices the words you are still reinforcing. "New words" only has "High practice" words, so it is hidden with "Reinforcement only".';
 
-export const NO_REINFORCEMENT_WORDS_MESSAGE =
-  'This list has no "Reinforcement" words yet. Choose "All levels" in "Practice settings" to practice it.';
+export const PRACTICE_ALL_LEVELS_LABEL = 'Practice all levels';
+export const CHOOSE_A_LIST_HINT = 'Choose a list to practice.';
+
+/** What a practice set with no cards says, and whether practicing all levels would help. */
+export interface EmptyPracticeText {
+  title: string;
+  message: string;
+  canPracticeAllLevels: boolean;
+}
+
+/** With "Reinforcement only", other levels may still have words; otherwise the list is empty. */
+export function emptyPracticeText(levels: PracticeLevels): EmptyPracticeText {
+  if (levels === PracticeLevels.ReinforcementOnly) {
+    return {
+      title: 'No "Reinforcement" words in this list',
+      message: 'Practice every level of this list instead, or go back and choose another list.',
+      canPracticeAllLevels: true,
+    };
+  }
+  return {
+    title: 'No words to practice',
+    message: 'Add words to this list to practice it.',
+    canPracticeAllLevels: false,
+  };
+}
 
 export function practiceLevelsChoices(): { value: PracticeLevels; label: string }[] {
   return PRACTICE_LEVELS_IN_ORDER.map((levels) => ({

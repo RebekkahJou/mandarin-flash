@@ -42,11 +42,11 @@ async function setUp() {
 
 describe('hiding study lists', () => {
   it('asks about moving cards to Retention, saying levels are not restored', () => {
-    const question = retentionQuestion('zhuyin cards');
-    expect(question.title).toBe('Move all zhuyin cards to "Retention"?');
+    const question = retentionQuestion('Zhuyin cards');
+    expect(question.title).toBe('Move all Zhuyin cards to "Retention"?');
     expect(question.message).toContain("won't move them back");
     expect(retentionQuestion('components', 'Show it again from +.').message).toMatch(
-      /screen\. Show it again from \+\.$/,
+      /tab\. Show it again from \+\.$/,
     );
   });
 

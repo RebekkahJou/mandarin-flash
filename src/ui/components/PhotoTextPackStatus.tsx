@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { StorePack } from '../../domain/storePacks';
 import type { StorePackRowData } from '../hooks/useStorePacks';
-import { colors, fontSizes, spacing } from '../theme';
+import { spacing, textStyles } from '../theme';
 import { LanguagePackRow } from './LanguagePackRow';
 import { PrimaryButton } from './PrimaryButton';
 
@@ -15,7 +15,7 @@ interface PhotoTextPackStatusProps {
   onInstallFile: () => void;
 }
 
-const READY_HINT = "The photo text pack is installed. Add words now has 'Find words in a photo'.";
+const READY_HINT = 'The photo text pack is installed. "Add words" now has "Find words in a photo".';
 const NEEDS_PACK_HINT =
   'Reading photos needs the photo text pack. Install its .mfpack file. Photos are read on this phone and never leave it.';
 const NEEDS_PACK_WITH_STORE_HINT =
@@ -35,7 +35,7 @@ export function PhotoTextPackStatus({
   const installLabel = isInstalling ? 'Installing…' : 'Install a pack file';
   const renderStoreRow = (row: StorePackRowData) => {
     const getAction = row.actionLabel
-      ? { label: row.actionLabel, onPress: () => onGet(row.storePack), isOutlined: false }
+      ? { label: row.actionLabel, onPress: () => onGet(row.storePack), isDestructive: false }
       : null;
     return (
       <LanguagePackRow key={row.key} title={row.title} details={row.details} action={getAction} />
@@ -46,7 +46,12 @@ export function PhotoTextPackStatus({
       <Text style={styles.hint}>{hint}</Text>
       {storeRows.map(renderStoreRow)}
       <View style={styles.buttonRow}>
-        <PrimaryButton label={installLabel} onPress={onInstallFile} isOutlined />
+        <PrimaryButton
+          label={installLabel}
+          onPress={onInstallFile}
+          isDisabled={isInstalling}
+          isOutlined
+        />
       </View>
     </View>
   );
@@ -56,10 +61,7 @@ const styles = StyleSheet.create({
   container: {
     gap: spacing.small,
   },
-  hint: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
+  hint: textStyles.hint,
   buttonRow: {
     flexDirection: 'row',
   },

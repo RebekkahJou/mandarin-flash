@@ -1,12 +1,17 @@
-import { StyleSheet, Text } from 'react-native';
+import { View } from 'react-native';
 
-import { CARD_TEXT_SIZES_IN_ORDER, CardTextSize } from '../../../domain/cardTextFit';
-import { useSettings } from '../../AppServicesContext';
-import { colors, fontSizes } from '../../theme';
+import {
+  CARD_TEXT_SIZES_IN_ORDER,
+  CARD_TEXT_SIZE_SCALES,
+  CardTextSize,
+} from '../../../domain/cardTextFit';
+import { phoneticText } from '../../../services/phoneticText';
+import { useAppServices, useSettings } from '../../AppServicesContext';
+import { CardPreview } from '../CardPreview';
 import { Checkboxes } from '../Checkboxes';
 import type { Choice } from '../ChoiceChips';
 import { ChoiceChips } from '../ChoiceChips';
-import { SectionTitle } from '../SectionTitle';
+import { TitleWithInfo } from '../TitleWithInfo';
 
 const CARD_TEXT_SIZE_LABELS: Readonly<Record<CardTextSize, string>> = {
   [CardTextSize.Smaller]: 'Smaller',
@@ -38,28 +43,32 @@ export function AccessibilitySettings() {
   const onToggleSmallerCardText = () =>
     updateSetting('allowsSmallerCardText', !allowsSmallerCardText);
   const smallerTextSelection = new Set(allowsSmallerCardText ? [SMALLER_TEXT_OPTION] : []);
+  const { languageBundle } = useAppServices();
+  const sample = languageBundle.sampleWord;
+  const sampleReading = phoneticText(sample.reading, settings.phoneticDisplay);
   return (
     <>
-      <SectionTitle title="Card text size" />
-      <Text style={styles.hint}>{CARD_TEXT_SIZE_HINT}</Text>
+      <TitleWithInfo title="Card text size" hint={CARD_TEXT_SIZE_HINT} />
       <ChoiceChips
         choices={CARD_TEXT_SIZE_CHOICES}
         selectedValue={cardTextSize}
         onSelect={onSelectCardTextSize}
       />
+      {/* Decorative: the chips above are the control, and their labels say the size. */}
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <CardPreview
+          character={sample.headword}
+          readingText={sampleReading}
+          caption={sample.meaning}
+          textSizeScale={CARD_TEXT_SIZE_SCALES[cardTextSize]}
+        />
+      </View>
+      <TitleWithInfo title="Long cards" hint={SMALLER_TEXT_HINT} />
       <Checkboxes
         options={SMALLER_TEXT_OPTIONS}
         selectedValues={smallerTextSelection}
         onToggle={onToggleSmallerCardText}
       />
-      <Text style={styles.hint}>{SMALLER_TEXT_HINT}</Text>
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  hint: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
-});

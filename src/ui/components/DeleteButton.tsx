@@ -1,7 +1,6 @@
-import type { PressableStateCallbackType } from 'react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, spacing } from '../theme';
+import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, ripples, spacing } from '../theme';
 
 /** The drawn trash can's parts, in dp. */
 const LID_WIDTH = 14;
@@ -11,7 +10,6 @@ const HANDLE_HEIGHT = 2;
 const CAN_WIDTH = 11;
 const CAN_HEIGHT = 12;
 const LINE_WIDTH = 1.5;
-const PRESSED_OPACITY = 0.6;
 
 interface DeleteButtonProps {
   label: string;
@@ -34,12 +32,11 @@ function TrashIcon() {
  * icon, so it isn't pressed by mistake.
  */
 export function DeleteButton({ label, onPress }: DeleteButtonProps) {
-  const buttonStyle = ({ pressed }: PressableStateCallbackType) =>
-    pressed ? [styles.button, styles.pressed] : styles.button;
   return (
     <Pressable
-      style={buttonStyle}
+      style={styles.button}
       onPress={onPress}
+      android_ripple={ripples.onSurface}
       accessibilityRole="button"
       accessibilityLabel={label}
     >
@@ -61,9 +58,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.medium,
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
+    overflow: 'hidden',
   },
   label: {
     fontSize: fontSizes.body,

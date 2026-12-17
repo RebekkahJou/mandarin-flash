@@ -1,5 +1,3 @@
-import { Text } from 'react-native';
-
 import {
   NEW_WORDS_LIST_SIZES,
   NEW_WORDS_NO_SEEN_LIMIT,
@@ -7,8 +5,7 @@ import {
 } from '../../../domain/newWordsList';
 import { useSettings } from '../../AppServicesContext';
 import { ChoiceChips } from '../ChoiceChips';
-import { SectionTitle } from '../SectionTitle';
-import { settingsStyles } from './settingsStyles';
+import { TitleWithInfo } from '../TitleWithInfo';
 
 const NEW_WORDS_SIZE_CHOICES = NEW_WORDS_LIST_SIZES.map((size) => ({
   value: size,
@@ -31,15 +28,13 @@ export function NewWordsSettings() {
   const { settings, updateSetting } = useSettings();
   return (
     <>
-      <SectionTitle title="List size" />
-      <Text style={settingsStyles.hint}>{NEW_WORDS_HINT}</Text>
+      <TitleWithInfo title="List size" hint={NEW_WORDS_HINT} />
       <ChoiceChips
         choices={NEW_WORDS_SIZE_CHOICES}
         selectedValue={settings.newWordsListSize}
         onSelect={(value) => updateSetting('newWordsListSize', value)}
       />
-      <SectionTitle title="Times seen before leaving" />
-      <Text style={settingsStyles.hint}>{NEW_WORDS_SEEN_LIMIT_HINT}</Text>
+      <TitleWithInfo title="Times seen before leaving" hint={NEW_WORDS_SEEN_LIMIT_HINT} />
       <ChoiceChips
         choices={NEW_WORDS_SEEN_LIMIT_CHOICES}
         selectedValue={settings.newWordsSeenLimit}

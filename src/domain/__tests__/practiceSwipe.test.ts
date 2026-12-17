@@ -1,4 +1,9 @@
-import { SWIPE_ANSWER_DISTANCE, SwipeAnswer, swipeAnswerFor } from '../practiceSwipe';
+import {
+  SWIPE_ANSWER_DISTANCE,
+  SwipeAnswer,
+  swipeAnswerFor,
+  swipeExitOffset,
+} from '../practiceSwipe';
 
 const far = SWIPE_ANSWER_DISTANCE;
 
@@ -19,5 +24,19 @@ describe('swipeAnswerFor', () => {
   it('uses the larger direction for diagonal swipes', () => {
     expect(swipeAnswerFor(far * 1.5, far)).toBe(SwipeAnswer.Gotten);
     expect(swipeAnswerFor(-far, far * 1.5)).toBe(SwipeAnswer.Learned);
+  });
+});
+
+describe('swipeExitOffset', () => {
+  const screenSize = { x: 400, y: 900 };
+
+  it('sends the card off the side it was swiped to', () => {
+    expect(swipeExitOffset(SwipeAnswer.Missed, screenSize)).toEqual({ x: -400, y: 0 });
+    expect(swipeExitOffset(SwipeAnswer.Gotten, screenSize)).toEqual({ x: 400, y: 0 });
+  });
+
+  it('sends the card off the top or bottom', () => {
+    expect(swipeExitOffset(SwipeAnswer.PartlyCorrect, screenSize)).toEqual({ x: 0, y: -900 });
+    expect(swipeExitOffset(SwipeAnswer.Learned, screenSize)).toEqual({ x: 0, y: 900 });
   });
 });

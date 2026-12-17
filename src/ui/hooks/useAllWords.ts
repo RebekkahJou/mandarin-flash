@@ -18,8 +18,7 @@ import {
   selectedAllWordsOptions,
 } from '../../services/allWordsOptions';
 import { WordSortPlace } from '../../services/wordSorting';
-import { addSelectedToListsLabel } from '../../services/wordCount';
-import { deleteSelectedButtonLabel, deleteWordsPrompt } from '../../services/wordDeletionText';
+import { deleteWordsPrompt } from '../../services/wordDeletionText';
 import { useAppServices, useSettings } from '../AppServicesContext';
 import { confirm } from '../confirm';
 import { useAddSelectedToLists } from './useAddSelectedToLists';
@@ -75,7 +74,7 @@ export function useAllWords() {
   });
 
   const selection = useWordSelection(refresh);
-  const { selectedWordIds, selectedCount } = selection;
+  const { selectedWordIds } = selection;
 
   const selectedWords = words
     .filter(({ word }) => selectedWordIds?.has(word.id))
@@ -105,9 +104,7 @@ export function useAllWords() {
     countText: allWordsCountText(shownWords.length, words.length - shownWords.length),
     selection: {
       ...selection,
-      deleteLabel: deleteSelectedButtonLabel(selectedCount),
       deleteSelected: () => void deleteSelected(),
-      addToListsLabel: addSelectedToListsLabel(selectedCount),
     },
     listAddition,
     options: {

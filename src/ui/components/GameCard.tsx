@@ -1,14 +1,17 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 
 import type { PhoneticDisplay } from '../../data/repositories/settingsRepository';
 import type { GameWord } from '../../domain/sharedWords';
 import { SpeedRaceCardFront } from '../../domain/speedRace';
 import type { CardFontFamily } from '../../services/fontRotation';
-import { ENGLISH_FONT_FAMILY, colors, fontSizes, radii, spacing } from '../theme';
+import { useCardFlip } from '../hooks/useCardFlip';
+import { useCardTextFit } from '../hooks/useCardTextFit';
+import { ENGLISH_FONT_FAMILY, colors, fontSizes, spacing } from '../theme';
+import { CardScrollArea } from './CardScrollArea';
+import { cardTextSizes } from './cardTextStyles';
 import { ChineseText } from './ChineseText';
+import { PaperCard } from './PaperCard';
 import { PhoneticText } from './PhoneticText';
-
-const SINGLE_CHARACTER_LENGTH = 1;
 
 interface GameCardProps {
   word: GameWord;
@@ -21,7 +24,10 @@ interface GameCardProps {
   onReveal: () => void;
 }
 
-/** A game flashcard: the word or its meaning first, and tapping reveals the rest. */
+/**
+ * A game flashcard on the same paper as practice cards: the word or its meaning first, and tapping
+ * reveals the rest. Long text shrinks, then scrolls.
+ */
 export function GameCard({
   word,
   front,
@@ -30,22 +36,24 @@ export function GameCard({
   isRevealed,
   onReveal,
 }: GameCardProps) {
-  const characterSize =
-    [...word.headword].length <= SINGLE_CHARACTER_LENGTH
-      ? fontSizes.flashcardCharacter
-      : fontSizes.flashcardPhrase;
-  const characterStyle = { ...styles.character, fontSize: characterSize };
+  const { isFaceRevealed, flipStyle } = useCardFlip(isRevealed);
+  const flipCardStyle = [styles.flipCard, flipStyle];
+  const textFit = useCardTextFit(`${word.id}:${String(isFaceRevealed)}`);
+  const textSizes = cardTextSizes(textFit, word.headword);
+  const characterStyle = { ...styles.character, ...textSizes.character };
+  const phoneticStyle = { ...styles.phonetic, ...textSizes.phonetic };
+  const meaningStyle = { ...styles.definition, ...textSizes.meaning };
   const headword = <ChineseText text={word.headword} font={font} style={characterStyle} />;
   const reading = (
     <PhoneticText
       numberedPinyin={word.reading}
       phoneticDisplay={phoneticDisplay}
-      style={styles.phonetic}
+      style={phoneticStyle}
       isStacked
     />
   );
   const meanings = word.definitions.map((definition) => (
-    <Text key={definition} style={styles.definition}>
+    <Text key={definition} style={meaningStyle}>
       {definition}
     </Text>
   ));
@@ -53,7 +61,7 @@ export function GameCard({
   const shownFirst = isWordFirst ? headword : <View style={styles.answer}>{meanings}</View>;
   const revealedMeanings = isWordFirst ? meanings : null;
   const revealedHeadword = isWordFirst ? null : headword;
-  const answer = isRevealed ? (
+  const answer = isFaceRevealed ? (
     <View style={styles.answer}>
       {revealedHeadword}
       {reading}
@@ -65,45 +73,35 @@ export function GameCard({
   const revealHint = isRevealed ? undefined : 'Reveals the answer';
 
   return (
-    <Pressable
-      style={styles.card}
-      onPress={onReveal}
-      accessibilityRole="button"
-      accessibilityHint={revealHint}
-    >
-      {shownFirst}
-      {answer}
-    </Pressable>
+    <Animated.View style={flipCardStyle}>
+      <PaperCard>
+        <CardScrollArea textFit={textFit} onPress={onReveal} accessibilityHint={revealHint}>
+          {shownFirst}
+          {answer}
+        </CardScrollArea>
+      </PaperCard>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  flipCard: {
     flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radii.large,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.large,
-    gap: spacing.large,
   },
   character: {
     color: colors.textPrimary,
     textAlign: 'center',
+    includeFontPadding: false,
   },
   answer: {
     alignItems: 'center',
     gap: spacing.small,
   },
   phonetic: {
-    fontSize: fontSizes.heading,
     color: colors.phonetic,
   },
   definition: {
     fontFamily: ENGLISH_FONT_FAMILY,
-    fontSize: fontSizes.title,
     color: colors.textPrimary,
     textAlign: 'center',
   },

@@ -24,6 +24,7 @@ export const mandarinSimplifiedBundle: LanguageAdapter = {
   // The bundled fonts are Traditional subsets; Simplified cards use the system font until a
   // pack brings Simplified fonts.
   usesBundledFonts: false,
+  sampleWord: { headword: '学', reading: 'xue2', meaning: 'to study' },
   normalizeHeadword: toMainlandSimplified,
   studyCardDetails: (word, listKind) =>
     mandarinStudyCardDetails(word, listKind, toMainlandSimplified),

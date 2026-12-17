@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 
-import { colors, fontSizes } from '../theme';
+import { textStyles } from '../theme';
 
 export function SectionTitle({ title }: { title: string }) {
   return (
@@ -11,9 +11,5 @@ export function SectionTitle({ title }: { title: string }) {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
+  title: textStyles.title,
 });

@@ -18,7 +18,16 @@ export function CheckboxMark({ isChecked, isDisabled = false }: CheckboxMarkProp
       ✓
     </Text>
   ) : null;
-  return <View style={boxStyle}>{checkmark}</View>;
+  // Hidden from screen readers: the row says checked or not checked, so the tick isn't read out.
+  return (
+    <View
+      style={boxStyle}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
+      {checkmark}
+    </View>
+  );
 }
 
 const CHECKBOX_SIZE = 24;

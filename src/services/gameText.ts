@@ -49,7 +49,8 @@ export function startGameLabel(game: GameKind): string {
 }
 
 export const COUNTING_SHARED_WORDS_TEXT = 'Counting the words you both study…';
-export const NO_RECENT_GAMES_TEXT = 'No challenges yet.';
+export const NO_RECENT_GAMES_TEXT = 'No challenges yet';
+export const NO_RECENT_GAMES_HINT = 'Finished challenges show here, with who won.';
 
 export const SPEED_RACE_CARD_FRONT_LABELS: Readonly<Record<SpeedRaceCardFront, string>> = {
   [SpeedRaceCardFront.Meaning]: 'English meaning',
@@ -105,21 +106,61 @@ export function speedRaceRoundLine(
   return `Round ${roundIndex + 1}: ${firstName} ${formatDuration(times.firstPlayerMs)}, ${secondName} ${formatDuration(times.secondPlayerMs)}`;
 }
 
-export function speedRaceTotalLine(
-  outcome: SpeedRaceOutcome,
-  firstName: string,
-  secondName: string,
-): string {
-  return `Total: ${firstName} ${formatDuration(outcome.firstPlayerTotalMs)}, ${secondName} ${formatDuration(outcome.secondPlayerTotalMs)}`;
+/** Who played, as shown in results: their badge icon, when they have one, then their name. */
+export interface ResultPlayer {
+  name: string;
+  icon?: string;
 }
 
-/** "Me 4 right, Kid 3 right" */
-export function meaningMatchScoreLine(
-  scores: MeaningMatchScores,
-  firstName: string,
-  secondName: string,
-): string {
-  return `${firstName} ${scores.firstPlayerCorrect} right, ${secondName} ${scores.secondPlayerCorrect} right`;
+/** One player's line in a game's results. */
+export interface PlayerResultRow {
+  key: string;
+  label: string;
+  value: string;
+  /** WINNER_MARK on the winner's row; both rows in a tie have none. */
+  mark?: string;
+}
+
+/** Said in words, so the winner isn't marked by color or a symbol alone. */
+export const WINNER_MARK = '★ Winner';
+
+export function resultPlayerLabel(player: ResultPlayer): string {
+  return player.icon ? `${player.icon} ${player.name}` : player.name;
+}
+
+/** Each player's score (a total time, or "4 right"), with the winner marked. */
+export function playerResultRows(
+  players: readonly [ResultPlayer, ResultPlayer],
+  scores: readonly [string, string],
+  winner: GameWinner,
+): PlayerResultRow[] {
+  const winnerIndex = { [GameWinner.First]: 0, [GameWinner.Second]: 1, [GameWinner.Tie]: -1 }[
+    winner
+  ];
+  return players.map((player, index) => ({
+    key: String(index),
+    label: resultPlayerLabel(player),
+    value: scores[index],
+    mark: index === winnerIndex ? WINNER_MARK : undefined,
+  }));
+}
+
+/** The winner, or both players in a tie, for the big badges under the results. */
+export function winningPlayers(
+  players: readonly [ResultPlayer, ResultPlayer],
+  winner: GameWinner,
+): ResultPlayer[] {
+  if (winner === GameWinner.First) return [players[0]];
+  if (winner === GameWinner.Second) return [players[1]];
+  return [...players];
+}
+
+export function speedRaceTotalScores(outcome: SpeedRaceOutcome): [string, string] {
+  return [formatDuration(outcome.firstPlayerTotalMs), formatDuration(outcome.secondPlayerTotalMs)];
+}
+
+export function meaningMatchScores(scores: MeaningMatchScores): [string, string] {
+  return [`${scores.firstPlayerCorrect} right`, `${scores.secondPlayerCorrect} right`];
 }
 
 export function pickWordTitle(playerName: string): string {
@@ -157,14 +198,24 @@ function scoreText(game: GameKind, score: number): string {
   return game === GameKind.SpeedRace ? formatDuration(score) : `${score}`;
 }
 
-/** One line for the recent games list, e.g. "Speed race: Me 1:56, Kid 2:10. Me won." */
-export function gameResultText(result: GameResult, nameForProfile: (id: number) => string): string {
+/** A finished game in the recent list: who won, then the game and scores. */
+export interface GameResultParts {
+  /** e.g. "Me won" or "A tie". */
+  outcome: string;
+  /** e.g. "Speed race: Me 1:56, Kid 2:10". */
+  details: string;
+}
+
+export function gameResultParts(
+  result: GameResult,
+  nameForProfile: (id: number) => string,
+): GameResultParts {
   const firstName = nameForProfile(result.firstProfileId);
   const secondName = nameForProfile(result.secondProfileId);
   const scores = `${firstName} ${scoreText(result.game, result.firstScore)}, ${secondName} ${scoreText(result.game, result.secondScore)}`;
   const outcome =
     result.winner === GameWinner.Tie
-      ? 'A tie.'
-      : `${result.winner === GameWinner.First ? firstName : secondName} won.`;
-  return `${GAME_NAMES[result.game]}: ${scores}. ${outcome}`;
+      ? 'A tie'
+      : `${result.winner === GameWinner.First ? firstName : secondName} won`;
+  return { outcome, details: `${GAME_NAMES[result.game]}: ${scores}` };
 }

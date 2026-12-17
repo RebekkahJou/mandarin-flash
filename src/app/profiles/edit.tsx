@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { PROFILE_ICONS } from '../../domain/profileIcons';
 import { MAX_PROFILE_NAME_LENGTH } from '../../domain/profileName';
@@ -8,7 +8,8 @@ import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
 import { SectionTitle } from '../../ui/components/SectionTitle';
 import { useEditProfile } from '../../ui/hooks/useEditProfile';
-import { colors, fontSizes, radii, spacing } from '../../ui/theme';
+import { spacing, textStyles } from '../../ui/theme';
+import { TextField } from '../../ui/components/TextField';
 
 /** The chip that clears the icon; icons themselves are never empty. */
 const NO_ICON = '';
@@ -33,13 +34,12 @@ export default function EditProfileScreen() {
   const chooseIcon = (icon: string) => profile.chooseIcon(icon === NO_ICON ? null : icon);
   return (
     <ScreenContainer isScrollable>
-      <SectionTitle title="Display name" />
-      <TextInput
+      <TextField
+        label="Display name"
         value={profile.name}
         onChangeText={profile.setName}
         onSubmitEditing={profile.save}
         maxLength={MAX_PROFILE_NAME_LENGTH}
-        style={styles.input}
         returnKeyType="done"
       />
       <SectionTitle title="Language" />
@@ -55,24 +55,8 @@ export default function EditProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  input: {
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.controlBorder,
-    borderRadius: radii.small,
-    paddingHorizontal: spacing.medium,
-    paddingVertical: spacing.small,
-  },
-  hint: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
-  body: {
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
-  },
+  hint: textStyles.hint,
+  body: textStyles.body,
   deleteArea: {
     marginTop: spacing.extraLarge,
   },

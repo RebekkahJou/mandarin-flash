@@ -2,6 +2,7 @@ import { CardFront } from '../../domain/cardFront';
 import { PracticeLevels } from '../../domain/practiceLevels';
 import {
   cardFrontChoices,
+  emptyPracticeText,
   practiceLevelsChoices,
   practiceSettingsSummary,
 } from '../practiceSettingsText';
@@ -35,5 +36,16 @@ describe('practice settings text', () => {
     expect(practiceSettingsSummary(20, CardFront.Word, 'character', PracticeLevels.All)).toBe(
       '20 cards, character first',
     );
+  });
+
+  it('offers all levels when Reinforcement only finds nothing', () => {
+    expect(emptyPracticeText(PracticeLevels.ReinforcementOnly).canPracticeAllLevels).toBe(true);
+    expect(emptyPracticeText(PracticeLevels.ReinforcementOnly).title).toContain('Reinforcement');
+  });
+
+  it('asks for words when a list has none to practice', () => {
+    const text = emptyPracticeText(PracticeLevels.All);
+    expect(text.canPracticeAllLevels).toBe(false);
+    expect(text.message).toBe('Add words to this list to practice it.');
   });
 });

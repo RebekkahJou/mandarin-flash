@@ -1,24 +1,58 @@
 import { Stack, router } from 'expo-router';
 import type { ListRenderItemInfo } from 'react-native';
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import type { WordWithListIds } from '../../data/repositories/wordRepository';
+import { formatWordCount } from '../../services/wordCount';
 import { Checkboxes } from '../../ui/components/Checkboxes';
+import { DeleteButton } from '../../ui/components/DeleteButton';
+import { EmptyState } from '../../ui/components/EmptyState';
 import { CompactButton } from '../../ui/components/CompactButton';
 import { InfoModal } from '../../ui/components/InfoModal';
 import { LevelPickerModal } from '../../ui/components/LevelPickerModal';
 import { ListPickerModal } from '../../ui/components/ListPickerModal';
+import { PopupTitle } from '../../ui/components/PopupTitle';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
 import { WordRow } from '../../ui/components/WordRow';
+import { WordSelectionBar } from '../../ui/components/WordSelectionBar';
 import { WordSortPicker } from '../../ui/components/WordSortPicker';
 import { useAllWords } from '../../ui/hooks/useAllWords';
-import { colors, fontSizes, radii, spacing } from '../../ui/theme';
+import { colors, fontSizes, spacing, textStyles } from '../../ui/theme';
+import { TextField } from '../../ui/components/TextField';
 
 const wordKey = ({ word }: WordWithListIds) => String(word.id);
 
 const OPEN_WORD_HINT = "Change this word's lists and learning level";
 const SELECT_WORD_HINT = 'Selects this word to add to lists, change its level or delete';
+
+function openAddWords() {
+  router.push('/words/add-words');
+}
+
+/** No words at all offers adding some; a search or view with no matches offers clearing it. */
+function allWordsEmptyState(totalWordCount: number, searchQuery: string, clearSearch: () => void) {
+  if (totalWordCount === 0) {
+    return (
+      <EmptyState
+        title="No words yet"
+        hint="Words you add to any list show here."
+        primaryAction={{ label: 'Add words', onPress: openAddWords }}
+        isCentered={false}
+      />
+    );
+  }
+  const clearAction =
+    searchQuery.length > 0 ? { label: 'Clear search', onPress: clearSearch } : undefined;
+  return (
+    <EmptyState
+      title="No matching words"
+      hint="Nothing matches your search or view options."
+      primaryAction={clearAction}
+      isCentered={false}
+    />
+  );
+}
 
 export default function AllWordsScreen() {
   const {
@@ -35,19 +69,28 @@ export default function AllWordsScreen() {
     sortChoices,
   } = useAllWords();
   const screenOptions = { title: 'All words' };
-  const emptyMessage =
-    totalWordCount === 0 ? 'No words yet.' : 'No words match your search or view options.';
-  const selectLabel = selection.isSelecting ? 'Cancel' : 'Select';
-  const selectionButtons = selection.hasSelection ? (
-    <View style={styles.selectionRow}>
-      <PrimaryButton label={selection.addToListsLabel} onPress={listAddition.open} isOutlined />
-      <PrimaryButton
-        label={selection.levelPicker.buttonLabel}
-        onPress={selection.levelPicker.open}
-        isOutlined
-      />
-      <PrimaryButton label={selection.deleteLabel} onPress={selection.deleteSelected} />
+  const emptyState = allWordsEmptyState(totalWordCount, searchQuery, () => setSearchQuery(''));
+  // While selecting, the selection bar's Cancel takes Select's place.
+  const selectButton = selection.isSelecting ? null : (
+    <CompactButton label="Select" onPress={selection.toggleSelecting} isOutlined />
+  );
+  // Delete is set apart and never the loudest button, so it isn't pressed by mistake.
+  const selectionActions = selection.hasSelection ? (
+    <View style={styles.selectionActions}>
+      <View style={styles.selectionRow}>
+        <PrimaryButton label="Add to lists" onPress={listAddition.open} isOutlined />
+        <PrimaryButton label="Change level" onPress={selection.levelPicker.open} isOutlined />
+      </View>
+      <DeleteButton label="Delete" onPress={selection.deleteSelected} />
     </View>
+  ) : null;
+  const selectionCountText = `${formatWordCount(selection.selectedCount)} selected`;
+  const selectionBar = selection.isSelecting ? (
+    <WordSelectionBar
+      countText={selectionCountText}
+      onCancel={selection.stopSelecting}
+      actions={selectionActions}
+    />
   ) : null;
   const renderWord = ({ item }: ListRenderItemInfo<WordWithListIds>) => {
     const openWord = () =>
@@ -73,29 +116,30 @@ export default function AllWordsScreen() {
   return (
     <ScreenContainer>
       <Stack.Screen options={screenOptions} />
+      <TextField
+        label="Search words"
+        isLabelHidden
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        placeholder="Search characters, pinyin or meaning"
+        autoCapitalize="none"
+        autoCorrect={false}
+        returnKeyType="search"
+      />
+      {/* Options on the left and Select on the right, nearer the thumb. */}
       <View style={styles.toolbar}>
-        <TextInput
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          placeholder="Search characters, pinyin or meaning"
-          placeholderTextColor={colors.textSecondary}
-          style={styles.searchInput}
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-        />
-        <CompactButton label={selectLabel} onPress={selection.toggleSelecting} isOutlined />
         <CompactButton label="Options" onPress={options.open} isOutlined />
+        {selectButton}
       </View>
       <Text style={styles.note}>{countText}</Text>
-      {selectionButtons}
+      {selectionBar}
       <FlatList
         data={matchingWords}
         extraData={selection.selectedWordIds}
         keyExtractor={wordKey}
         contentContainerStyle={styles.words}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Text style={styles.empty}>{emptyMessage}</Text>}
+        ListEmptyComponent={emptyState}
         renderItem={renderWord}
       />
 
@@ -116,7 +160,7 @@ export default function AllWordsScreen() {
         closeLabel="Add words"
       />
       <InfoModal isVisible={options.isVisible} onClose={options.close} closeLabel="Done">
-        <Text style={styles.optionsTitle}>View options</Text>
+        <PopupTitle title="View options" />
         <WordSortPicker {...sortChoices} />
         <Text style={styles.optionsHeading}>Show</Text>
         <Checkboxes
@@ -132,19 +176,13 @@ export default function AllWordsScreen() {
 const styles = StyleSheet.create({
   toolbar: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
     gap: spacing.small,
   },
-  searchInput: {
+  selectionActions: {
     flex: 1,
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.controlBorder,
-    borderRadius: radii.medium,
-    paddingHorizontal: spacing.medium,
-    paddingVertical: spacing.small,
+    gap: spacing.medium,
   },
   words: {
     gap: spacing.small,
@@ -155,22 +193,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.small,
   },
-  note: {
-    fontSize: fontSizes.small,
-    color: colors.textSecondary,
-  },
-  optionsTitle: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
+  note: textStyles.note,
   optionsHeading: {
     fontSize: fontSizes.body,
     fontWeight: '600',
     color: colors.textPrimary,
-  },
-  empty: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
   },
 });

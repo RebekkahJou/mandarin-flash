@@ -1,9 +1,11 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { WordList } from '../../domain/wordList';
-import { colors, fontSizes } from '../theme';
+import { spacing } from '../theme';
+import { InfoButton } from './InfoButton';
 import { InfoModal } from './InfoModal';
 import { ListCheckboxes } from './ListCheckboxes';
+import { PopupTitle } from './PopupTitle';
 
 const DEFAULT_TITLE = 'Add to which lists?';
 
@@ -16,6 +18,8 @@ interface ListPickerModalProps {
   title?: string;
   closeLabel?: string;
   onDismiss?: () => void;
+  /** An explanation behind an info button beside the title, e.g. what a CSV file holds. */
+  info?: { topic: string; text: string };
 }
 
 /** Multi-select of the lists new words should be added to. */
@@ -28,7 +32,18 @@ export function ListPickerModal({
   title = DEFAULT_TITLE,
   closeLabel = 'Done',
   onDismiss,
+  info,
 }: ListPickerModalProps) {
+  const titleRow = info ? (
+    <View style={styles.titleRow}>
+      <View style={styles.title}>
+        <PopupTitle title={title} />
+      </View>
+      <InfoButton topic={info.topic} text={info.text} />
+    </View>
+  ) : (
+    <PopupTitle title={title} />
+  );
   return (
     <InfoModal
       isVisible={isVisible}
@@ -36,7 +51,7 @@ export function ListPickerModal({
       closeLabel={closeLabel}
       onDismiss={onDismiss}
     >
-      <Text style={styles.title}>{title}</Text>
+      {titleRow}
       <ListCheckboxes
         lists={lists}
         selectedListIds={selectedListIds}
@@ -47,9 +62,12 @@ export function ListPickerModal({
 }
 
 const styles = StyleSheet.create({
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.extraSmall,
+  },
   title: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
+    flexShrink: 1,
   },
 });

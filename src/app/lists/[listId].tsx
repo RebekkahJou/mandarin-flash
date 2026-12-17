@@ -6,11 +6,11 @@ import { FlatList, StyleSheet, Text } from 'react-native';
 import type { WordListEntry } from '../../domain/wordList';
 import { definitionsForEntry } from '../../domain/wordList';
 import { formatWordCount, removeSelectedButtonLabel } from '../../services/wordCount';
-import { ChineseText } from '../../ui/components/ChineseText';
+import { EmptyState } from '../../ui/components/EmptyState';
 import { InfoModal } from '../../ui/components/InfoModal';
 import { LevelPickerModal } from '../../ui/components/LevelPickerModal';
 import { ListNameModal } from '../../ui/components/ListNameModal';
-import { MeaningsEditor } from '../../ui/components/MeaningsEditor';
+import { PopupTitle } from '../../ui/components/PopupTitle';
 import { PrimaryButton } from '../../ui/components/PrimaryButton';
 import { ScreenContainer } from '../../ui/components/ScreenContainer';
 import type { WordListTool } from '../../ui/components/WordListToolsMenu';
@@ -25,7 +25,7 @@ import {
 import { useListHiding } from '../../ui/hooks/useListHiding';
 import { useWordListDetail } from '../../ui/hooks/useWordListDetail';
 import { useWordSelection } from '../../ui/hooks/useWordSelection';
-import { colors, fontSizes, spacing } from '../../ui/theme';
+import { colors, fontSizes, spacing, textStyles } from '../../ui/theme';
 
 const entryKey = (entry: WordListEntry) => String(entry.entryId);
 
@@ -36,8 +36,10 @@ const SORT_HINT = 'Every word list uses this order. "All words" keeps its own.';
 
 const SELECT_WORD_HINT = 'Selects this word to change its level or remove it from the list';
 
-function openWord(wordId: number) {
-  router.push({ pathname: '/words/[wordId]', params: { wordId: String(wordId) } });
+/** With the list's entry, the word page shows and edits the meanings this list uses. */
+function openWord(wordId: number, entry?: { listId: number; entryId: number }) {
+  const listParams = entry ? { listId: String(entry.listId), entryId: String(entry.entryId) } : {};
+  router.push({ pathname: '/words/[wordId]', params: { wordId: String(wordId), ...listParams } });
 }
 
 export default function WordListScreen() {
@@ -50,7 +52,6 @@ export default function WordListScreen() {
     mismatchWarning,
     removeEntry,
     removeWords,
-    setEntryMeanings,
     exportCsv,
     importCsv,
     reload,
@@ -58,20 +59,8 @@ export default function WordListScreen() {
   } = useWordListDetail(Number(listId));
   const renameDelete = useWordListRenameDelete(list, reload);
   const listHiding = useListHiding(list);
-  const [editingEntry, setEditingEntry] = useState<WordListEntry | null>(null);
-  const [editedMeanings, setEditedMeanings] = useState<string[]>([]);
   const [isSortVisible, setIsSortVisible] = useState(false);
   const selection = useWordSelection(reload);
-
-  const startEditing = (entry: WordListEntry) => {
-    setEditingEntry(entry);
-    setEditedMeanings(definitionsForEntry(entry));
-  };
-
-  const finishEditing = async () => {
-    if (editingEntry) await setEntryMeanings(editingEntry, editedMeanings);
-    setEditingEntry(null);
-  };
 
   const deleteList = async () => {
     if ((await renameDelete.deleteList()) === ListDeletionResult.Deleted) router.back();
@@ -92,7 +81,7 @@ export default function WordListScreen() {
     ...(renameDelete.canRenameOrDelete
       ? [
           { label: 'Rename', onPress: renameDelete.openRename },
-          { label: 'Remove list', onPress: () => void deleteList() },
+          { label: 'Remove list', onPress: () => void deleteList(), isDestructive: true },
         ]
       : []),
     ...(listHiding.canHide ? [{ label: 'Hide list', onPress: () => void hideList() }] : []),
@@ -133,20 +122,23 @@ export default function WordListScreen() {
         to edit its meanings.
       </Text>
     ) : null;
+  // New Words fills itself, so it offers no way to add words.
+  const importAction = isFilledAutomatically
+    ? undefined
+    : { label: 'Import CSV', onPress: importCsv };
+  const addWordsAction = isFilledAutomatically
+    ? undefined
+    : { label: 'Add words', onPress: () => router.push('/words/add-words') };
+  const emptyState = (
+    <EmptyState
+      title="No words in this list yet"
+      primaryAction={addWordsAction}
+      secondaryAction={importAction}
+      isCentered={false}
+    />
+  );
   const automaticNote = isFilledAutomatically ? (
     <Text style={styles.empty}>{NEW_WORDS_NOTE}</Text>
-  ) : null;
-  const isEditorVisible = editingEntry !== null;
-  const editorContent = editingEntry ? (
-    <>
-      <ChineseText
-        text={editingEntry.word.headword}
-        style={styles.editingCharacter}
-        spokenReading={editingEntry.word.reading}
-      />
-      <Text style={styles.empty}>Meanings in this list only</Text>
-      <MeaningsEditor meanings={editedMeanings} onChange={setEditedMeanings} />
-    </>
   ) : null;
 
   const renderEntry = ({ item }: ListRenderItemInfo<WordListEntry>) => {
@@ -167,11 +159,14 @@ export default function WordListScreen() {
         />
       );
     }
-    // New Words has no entries to edit or remove, so its rows open the word instead.
-    const onPress = isFilledAutomatically ? () => openWord(item.word.id) : () => startEditing(item);
+    // New Words has no entries of its own, so its words open without list meanings.
+    const listEntry = isFilledAutomatically
+      ? undefined
+      : { listId: Number(listId), entryId: item.entryId };
+    const onPress = () => openWord(item.word.id, listEntry);
     const pressHint = isFilledAutomatically
       ? "Change this word's lists and learning level"
-      : 'Edit meanings in this list';
+      : 'Opens the word: its meanings in this list, lists and learning level';
     const onRemove = isFilledAutomatically
       ? undefined
       : () => removeEntry(item.entryId, item.word.headword);
@@ -200,7 +195,7 @@ export default function WordListScreen() {
         extraData={selection.selectedWordIds}
         keyExtractor={entryKey}
         contentContainerStyle={styles.entries}
-        ListEmptyComponent={<Text style={styles.empty}>No words in this list yet.</Text>}
+        ListEmptyComponent={emptyState}
         renderItem={renderEntry}
       />
 
@@ -224,23 +219,15 @@ export default function WordListScreen() {
         onClose={() => setIsSortVisible(false)}
         closeLabel="Done"
       >
-        <Text style={styles.sortTitle}>Sort word lists</Text>
+        <PopupTitle title="Sort word lists" />
         <Text style={styles.empty}>{SORT_HINT}</Text>
         <WordSortPicker {...sortChoices} />
-      </InfoModal>
-      <InfoModal isVisible={isEditorVisible} onClose={finishEditing} closeLabel="Save">
-        {editorContent}
       </InfoModal>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  sortTitle: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
   entries: {
     gap: spacing.small,
     paddingBottom: spacing.large,
@@ -249,13 +236,5 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.small,
     color: colors.warning,
   },
-  empty: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
-  editingCharacter: {
-    fontSize: fontSizes.flashcardPhrase,
-    color: colors.textPrimary,
-    textAlign: 'center',
-  },
+  empty: textStyles.hint,
 });

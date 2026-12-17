@@ -8,19 +8,38 @@ interface GameHandoffProps {
   stepLabel: string;
   /** Who plays next, e.g. "Pass the phone to Kid". */
   title: string;
+  /** The next player's badge icon, shown big so a child who can't read yet sees it's their turn. */
+  icon?: string;
   /** What just happened or what to do, e.g. "Me took 1:23." */
   note: string | null;
   startLabel: string;
   onStart: () => void;
 }
 
+const HANDOFF_BADGE_SIZE = 72;
+
 /** Between turns: tells the players whose turn is next and waits for them to start. */
-export function GameHandoff({ stepLabel, title, note, startLabel, onStart }: GameHandoffProps) {
+export function GameHandoff({
+  stepLabel,
+  title,
+  icon,
+  note,
+  startLabel,
+  onStart,
+}: GameHandoffProps) {
   const noteText = note ? <Text style={styles.note}>{note}</Text> : null;
+  const badge = icon ? (
+    <Text style={styles.icon} accessibilityElementsHidden importantForAccessibility="no">
+      {icon}
+    </Text>
+  ) : null;
   return (
     <View style={styles.container}>
       <Text style={styles.step}>{stepLabel}</Text>
-      <Text style={styles.title}>{title}</Text>
+      {badge}
+      <Text style={styles.title} accessibilityRole="header">
+        {title}
+      </Text>
       {noteText}
       <View style={styles.buttonRow}>
         <PrimaryButton label={startLabel} onPress={onStart} isProminent />
@@ -38,6 +57,10 @@ const styles = StyleSheet.create({
   step: {
     fontSize: fontSizes.body,
     color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  icon: {
+    fontSize: HANDOFF_BADGE_SIZE,
     textAlign: 'center',
   },
   title: {

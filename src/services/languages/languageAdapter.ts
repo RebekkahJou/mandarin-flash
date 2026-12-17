@@ -14,6 +14,8 @@ export interface LanguageAdapter {
   dictionaryForm: DictionaryForm;
   /** False when the bundled fonts don't cover this script, so cards use the system font only. */
   usesBundledFonts: boolean;
+  /** One familiar word for previews, such as the card text size preview in Settings. */
+  sampleWord: { headword: string; reading: string; meaning: string };
   /** Converts typed or imported text to the stored headword form, e.g. Simplified to Traditional. */
   normalizeHeadword(text: string): string;
   /** True when the text has at least one character of the language's script. */

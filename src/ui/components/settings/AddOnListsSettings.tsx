@@ -20,7 +20,7 @@ const LEARN_ZHUYIN_OPTION = 'learnZhuyin';
 const LEARN_ZHUYIN_OPTIONS = [
   {
     value: LEARN_ZHUYIN_OPTION,
-    label: 'Learn zhuyin: adds a "Zhuyin" list of the 37 symbols and tone marks',
+    label: 'Learn Zhuyin: adds a "Zhuyin" list of the 37 symbols and tone marks',
   },
 ];
 

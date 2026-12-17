@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ENGLISH_FONT_FAMILY, MINIMUM_TOUCH_SIZE, colors, fontSizes } from '../theme';
+import { ENGLISH_FONT_FAMILY, MINIMUM_TOUCH_SIZE, colors, fontSizes, textStyles } from '../theme';
 import { InfoModal } from './InfoModal';
 
 /** The drawn circle around the "i"; the touch area around it is larger. */
@@ -28,11 +28,16 @@ export function InfoButton({ topic, text }: InfoButtonProps) {
         accessibilityLabel={accessibilityLabel}
       >
         <View style={styles.icon}>
-          <Text style={styles.letter}>i</Text>
+          {/* A drawing, like the tab icons: it keeps its size so it stays inside the circle. */}
+          <Text style={styles.letter} allowFontScaling={false}>
+            i
+          </Text>
         </View>
       </Pressable>
       <InfoModal isVisible={isVisible} onClose={() => setIsVisible(false)}>
-        <Text style={styles.title}>{topic}</Text>
+        <Text style={styles.title} accessibilityRole="header">
+          {topic}
+        </Text>
         <Text style={styles.text}>{text}</Text>
       </InfoModal>
     </>
@@ -62,13 +67,6 @@ const styles = StyleSheet.create({
     color: colors.primary,
     includeFontPadding: false,
   },
-  title: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  text: {
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
-  },
+  title: textStyles.title,
+  text: textStyles.body,
 });

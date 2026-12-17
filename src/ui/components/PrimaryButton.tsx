@@ -1,7 +1,6 @@
-import type { PressableStateCallbackType } from 'react-native';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, fontSizes, radii, spacing } from '../theme';
+import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, ripples, spacing } from '../theme';
 
 const PROMINENT_BUTTON_HEIGHT = 72;
 
@@ -12,6 +11,8 @@ interface PrimaryButtonProps {
   label: string;
   /** Read aloud instead of the label, e.g. when the label starts with a symbol. */
   accessibilityLabel?: string;
+  /** Read after the label, e.g. why the button is greyed out. */
+  accessibilityHint?: string;
   onPress: () => void;
   /** Fill color, or the outline and label color when outlined. Must be readable under white. */
   color?: string;
@@ -33,7 +34,7 @@ function buttonColors({
   isOutlined = false,
 }: Omit<
   PrimaryButtonProps,
-  'label' | 'accessibilityLabel' | 'onPress' | 'isProminent'
+  'label' | 'accessibilityLabel' | 'accessibilityHint' | 'onPress' | 'isProminent'
 >): ButtonColors {
   if (isOutlined) {
     const outlineColor = isDisabled ? colors.disabled : color;
@@ -57,6 +58,7 @@ function buttonColors({
 export function PrimaryButton({
   label,
   accessibilityLabel = label,
+  accessibilityHint,
   onPress,
   color,
   isDisabled = false,
@@ -65,14 +67,14 @@ export function PrimaryButton({
 }: PrimaryButtonProps) {
   const resolvedColors = buttonColors({ color, isDisabled, isOutlined });
   const accessibilityState = { disabled: isDisabled };
-  const buttonStyle = ({ pressed }: PressableStateCallbackType) => [
+  const ripple = isOutlined ? ripples.onSurface : ripples.onFilled;
+  const buttonStyle = [
     styles.button,
     isProminent && styles.prominentButton,
     {
       borderColor: resolvedColors.borderColor,
       backgroundColor: resolvedColors.backgroundColor,
     },
-    pressed && styles.pressed,
   ];
   const labelStyle = [
     styles.label,
@@ -83,9 +85,11 @@ export function PrimaryButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
       accessibilityState={accessibilityState}
       disabled={isDisabled}
       onPress={onPress}
+      android_ripple={ripple}
       style={buttonStyle}
     >
       <Text
@@ -103,7 +107,8 @@ export function PrimaryButton({
 const styles = StyleSheet.create({
   button: {
     flex: 1,
-    minHeight: 48,
+    minHeight: MINIMUM_TOUCH_SIZE,
+    overflow: 'hidden',
     borderWidth: 2,
     borderRadius: radii.medium,
     paddingHorizontal: spacing.medium,
@@ -113,9 +118,6 @@ const styles = StyleSheet.create({
   },
   prominentButton: {
     minHeight: PROMINENT_BUTTON_HEIGHT,
-  },
-  pressed: {
-    opacity: 0.7,
   },
   label: {
     fontSize: fontSizes.body,

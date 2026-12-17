@@ -12,8 +12,9 @@ import { useOwnerPermissions } from './useOwnerPermissions';
 const NO_TEXT_TITLE = 'No text found';
 const NO_TEXT_MESSAGE =
   'No text could be read in this photo. Try again closer, straight on and in good light.';
-const NOT_READ_TITLE = 'Photo not read';
-const NOT_READ_MESSAGE = 'The photo could not be read. Please try another photo.';
+const NOT_READ_TITLE = 'Couldn’t read the photo';
+const NOT_READ_MESSAGE =
+  'The text in it couldn’t be made out. Try a sharper, closer photo with good light.';
 
 /**
  * Whether photos can be read: the "Read text in photos" add-on is on, the phone's owner allows it

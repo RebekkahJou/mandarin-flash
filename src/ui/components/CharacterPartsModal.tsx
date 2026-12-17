@@ -1,9 +1,10 @@
 import { StyleSheet, Text } from 'react-native';
 
-import { colors, fontSizes } from '../theme';
+import { textStyles } from '../theme';
 import type { CheckboxOption } from './Checkboxes';
 import { Checkboxes } from './Checkboxes';
 import { InfoModal } from './InfoModal';
+import { PopupTitle } from './PopupTitle';
 
 const TICKED_CHARACTERS_NOTE = 'Ticked characters go to "General vocabulary".';
 
@@ -35,7 +36,7 @@ export function CharacterPartsModal({
   const note = alreadyAddedNote ? <Text style={styles.note}>{alreadyAddedNote}</Text> : null;
   return (
     <InfoModal isVisible={isVisible} onClose={onConfirm} closeLabel="Done" onDismiss={onSkip}>
-      <Text style={styles.title}>{title}</Text>
+      <PopupTitle title={title} />
       <Text style={styles.note}>{TICKED_CHARACTERS_NOTE}</Text>
       <Checkboxes options={options} selectedValues={selectedCharacters} onToggle={onToggle} />
       {note}
@@ -44,13 +45,5 @@ export function CharacterPartsModal({
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSizes.title,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  note: {
-    fontSize: fontSizes.small,
-    color: colors.textSecondary,
-  },
+  note: textStyles.note,
 });

@@ -1,7 +1,6 @@
-import type { PressableStateCallbackType } from 'react-native';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, spacing } from '../theme';
+import { MINIMUM_TOUCH_SIZE, colors, fontSizes, radii, ripples, spacing } from '../theme';
 
 interface CompactButtonProps {
   label: string;
@@ -32,12 +31,12 @@ export function CompactButton({
 }: CompactButtonProps) {
   const accessibilityState = { expanded: isExpanded, disabled: isDisabled || isHidden };
   const accessibilityVisibility = isHidden ? 'no-hide-descendants' : 'auto';
-  const buttonStyle = ({ pressed }: PressableStateCallbackType) => [
+  const ripple = isOutlined || isDisabled ? ripples.onSurface : ripples.onFilled;
+  const buttonStyle = [
     styles.button,
     isOutlined && styles.outlinedButton,
     isDisabled && styles.disabledButton,
     isSmall && styles.smallButton,
-    pressed && styles.pressed,
     isHidden && styles.hidden,
   ];
   const labelStyle = [
@@ -49,6 +48,7 @@ export function CompactButton({
   return (
     <Pressable
       onPress={onPress}
+      android_ripple={ripple}
       disabled={isDisabled || isHidden}
       importantForAccessibility={accessibilityVisibility}
       accessibilityRole="button"
@@ -72,12 +72,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   outlinedButton: {
     backgroundColor: colors.surface,
-  },
-  pressed: {
-    opacity: 0.7,
   },
   hidden: {
     opacity: 0,

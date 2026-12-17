@@ -1,13 +1,14 @@
-import { StyleSheet, Text, TextInput } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import type { LanguageId } from '../../domain/language';
 import { LANGUAGE_DEFINITIONS } from '../../domain/language';
 import { MAX_PROFILE_NAME_LENGTH } from '../../domain/profileName';
-import { colors, fontSizes, radii, spacing } from '../theme';
+import { textStyles } from '../theme';
 import { Checkboxes } from './Checkboxes';
 import type { Choice } from './ChoiceChips';
 import { ChoiceChips } from './ChoiceChips';
 import { SectionTitle } from './SectionTitle';
+import { TextField } from './TextField';
 
 const NAME_HINT =
   'Type any name, or leave it blank to use the suggestion. You can change it later in "Settings".';
@@ -66,14 +67,12 @@ export function NewProfileFields({
       />
       <Text style={styles.hint}>{languageDescription}</Text>
 
-      <SectionTitle title="Name" />
-      <TextInput
+      <TextField
+        label="Name"
         value={name}
         onChangeText={onChangeName}
         placeholder={namePlaceholder}
-        placeholderTextColor={colors.textSecondary}
         maxLength={MAX_PROFILE_NAME_LENGTH}
-        style={styles.input}
         returnKeyType="done"
       />
       <Text style={styles.hint}>{NAME_HINT}</Text>
@@ -83,18 +82,5 @@ export function NewProfileFields({
 }
 
 const styles = StyleSheet.create({
-  hint: {
-    fontSize: fontSizes.body,
-    color: colors.textSecondary,
-  },
-  input: {
-    fontSize: fontSizes.body,
-    color: colors.textPrimary,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.controlBorder,
-    borderRadius: radii.small,
-    paddingHorizontal: spacing.medium,
-    paddingVertical: spacing.small,
-  },
+  hint: textStyles.hint,
 });

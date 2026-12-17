@@ -15,6 +15,8 @@ import { useProfileSession } from '../ProfileSessionContext';
 export interface GamePlayerInfo {
   profileId: number;
   name: string;
+  /** The player's badge icon (an emoji); undefined when they haven't chosen one. */
+  icon?: string;
   /** The player's own pinyin or zhuyin setting. */
   phoneticDisplay: PhoneticDisplay;
   /** The fonts the player's cards rotate through. */
@@ -44,6 +46,7 @@ export function useGamePlayers(opponentId: number): LoadedGamePlayers | null {
     const playerInfo = async (profile: Profile): Promise<GamePlayerInfo> => ({
       profileId: profile.id,
       name: profile.name,
+      icon: profile.icon,
       phoneticDisplay: (await settingsRepository.loadSettings(profile.id)).phoneticDisplay,
       cardFonts: cardFontRotation(languageBundleFor(profile.languageId).usesBundledFonts, []),
     });
